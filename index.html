@@ -18,7 +18,7 @@ img { max-width: 100%; }
 [hidden] { display: none !important; }
 </style>
 <script>
-window.FL_BUILD = "20261129192727";
+window.FL_BUILD = "20261201202502";
 window.FL_RELAY = "wss://relay-production-5e78c1a2.up.railway.app/ws";
 window.FL_STATS = "https://relay-production-5e78c1a2.up.railway.app/t";
 window.FL_FEEDBACK = "https://relay-production-5e78c1a2.up.railway.app/feedback";
@@ -3698,6 +3698,7 @@ window.FLFeedback = (function () {
       '<li>When you catch the pelota (ball), throw it with a shot button.</li>' +
       (window.FL_MUSIC ? '<li>Music: tap \u266a Music to play, again to pause (a second tap if the first does not start it). Sign in to Spotify in this browser for full songs; otherwise you hear 30-second previews.</li>' : '') + '</ul>';
     el.querySelector('.mt-body').innerHTML = html;
+    if (PROMO && PROMO.dania && PM && (PM.wait || PM.open)) { PM.mt = true; return; }   // Dania: How to Play first, then How to Move
     el.hidden = false; tipOpen = true;
   }
   moveTip.seen = [false, false];
@@ -5303,8 +5304,9 @@ window.FLFeedback = (function () {
     if (!cfg.table) { setView(promoMode); cfg.view = view; }
     applyTeams();
     promoEl.hidden = true; document.body.classList.remove('promo-open');
+    if (PROMO.dania) PM.wait = true;                               // How to Move holds until the Dania rules are closed
     unlock(); tryStart();
-    if (PROMO.dania) setTimeout(pmRules, 700);
+    if (PROMO.dania) setTimeout(pmRules, 700);   // How to Move holds until the Dania rules are closed
   }
   function promoPaint() {                                          // the art, the names and the team marks follow who is picked, in which uniform, and who you play
     if (PROMO.dania) return dPaint();
@@ -5371,7 +5373,7 @@ window.FLFeedback = (function () {
     if (!el) { el = document.createElement('div'); el.id = 'pmRules'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'pmRulesH'); document.body.appendChild(el);
       el.addEventListener('click', function (e) { if (e.target.closest('button')) { el.hidden = true; PM.open = false; if (PM.mt) { PM.mt = false; var mt = $('moveTip'); if (mt) { mt.hidden = false; tipOpen = true; } } if (window.Table && window.Table.isOpen()) window.Table.resume(); } }); }
     el.innerHTML = '<div class="pb-in"><h3 id="pmRulesH">How to Play</h3><p class="pr-t">First team to 7 points takes the win! Points double after the first round, and 2nd and 3rd place are decided by the remaining scores\u2014with a quick playoff to break any ties.</p><div class="pb-go"><button type="button">Let\u2019s Play</button></div></div>';
-    var mt = $('moveTip'); PM.mt = !!(mt && !mt.hidden); if (PM.mt) { mt.hidden = true; tipOpen = false; }   // How to Move waits until How to Play is closed
+    PM.wait = false; var mt = $('moveTip'); PM.mt = PM.mt || !!(mt && !mt.hidden); if (PM.mt) { mt.hidden = true; tipOpen = false; }   // How to Move waits until How to Play is closed
     PM.open = true; el.hidden = false; if (window.Table && window.Table.isOpen()) window.Table.pause();
     try { el.querySelector('button').focus(); } catch (e) { /* ignore */ }
   }
