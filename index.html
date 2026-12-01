@@ -18,7 +18,7 @@ img { max-width: 100%; }
 [hidden] { display: none !important; }
 </style>
 <script>
-window.FL_BUILD = "20261201202502";
+window.FL_BUILD = "20261201202944";
 window.FL_RELAY = "wss://relay-production-5e78c1a2.up.railway.app/ws";
 window.FL_STATS = "https://relay-production-5e78c1a2.up.railway.app/t";
 window.FL_FEEDBACK = "https://relay-production-5e78c1a2.up.railway.app/feedback";
@@ -799,6 +799,7 @@ html.fight-on.speed-on .pad .fightb { left: calc(var(--sc, 70px) * -.4); positio
 /* Fight is shown as the \1F4A5 symbol, the size of the joystick ball */
 .pad .fightb, .pad .fightb.on { width: calc(var(--sc, 70px) * .67); height: calc(var(--sc, 70px) * .67); padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; font-size: calc(var(--sc, 70px) * .56); line-height: 1; letter-spacing: 0; display: flex; align-items: center; justify-content: center; filter: drop-shadow(0 0 5px rgba(255, 90, 40, .55)); }
 .pad .fightb:active { transform: scale(.88); }
+.pad .fightb .snk { width: 1.05em; height: 1.05em; display: block; margin: auto; pointer-events: none; }
 .pad .shotrow { position: relative; display: block; }   /* Fight beside Cut, Speed beside Side Wall */
 .pad .shotrow > .throw { width: 100%; }
 html .pad .shots .shotrow .fightb { position: absolute !important; left: calc(100% + 8px) !important; top: 50% !important; margin: calc(var(--sc, 70px) * -.335) 0 0 0 !important; width: calc(var(--sc, 70px) * .67) !important; height: calc(var(--sc, 70px) * .67) !important; padding: 0 !important; border: 0 !important; border-radius: 50% !important; background: none !important; box-shadow: none !important; overflow: visible !important; font-size: calc(var(--sc, 70px) * .56) !important; line-height: 1 !important; }
@@ -2722,6 +2723,7 @@ window.FLFeedback = (function () {
   var AV_HM = [{x:128.1,y:0.0,w:320,h:406,fx:347.0,fy:44.8,fh:85.9,hairL:29,ax:347.6,ay:74.1,k:1.0},{x:128.1,y:0.0,w:320,h:406,fx:347.5,fy:40.6,fh:90.2,hairL:23,ax:346.3,ay:70.7,k:1.0},{x:128.1,y:0.0,w:320,h:406,fx:345.9,fy:41.6,fh:88.6,hairL:25,ax:344.5,ay:70.8,k:1.0},{x:128.1,y:0.0,w:320,h:406,fx:345.9,fy:38.4,fh:91.8,hairL:24,ax:344.1,ay:70.0,k:1.0},{x:128.1,y:0.0,w:320,h:406,fx:345.9,fy:81.7,fh:88.6,hairL:20,ax:333.7,ay:97.0,k:1.1},{x:128.1,y:0.0,w:320,h:406,fx:346.4,fy:41.6,fh:88.1,hairL:16,ax:347.0,ay:84.5,k:1.0},{x:128.1,y:0.0,w:320,h:406,fx:345.4,fy:37.9,fh:92.9,hairL:21,ax:345.5,ay:71.2,k:1.0},{x:128.1,y:0.0,w:320,h:406,fx:345.4,fy:38.4,fh:91.8,hairL:17,ax:345.8,ay:72.6,k:1.0}];   // the male hair layers (in builder order): crop box, face reference, hair light level
   var AV_FH = ['none', 'moustache', 'full beard'], AV_FHI = [-1, 1, 2];   // cut from the France, Euskadi and Mexico players until the facial hair pictures come in
   var AV_FHM = [{x:359,y:127,w:92,h:46,mx:413.4,my:161.5,nd:49.4,hairL:22},{x:387,y:128,w:57,h:41,mx:421.2,my:157.7,nd:43.7,hairL:16},{x:359,y:135,w:95,h:89,mx:437.1,my:160.9,nd:38.9,hairL:8}];
+  var SNKR = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJ1cCIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzVmZTBmZiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzEzNmZkMCIvPjwvbGluZWFyR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IGlkPSJib2x0IiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZmZmN2IwIi8+PHN0b3Agb2Zmc2V0PSIuNSIgc3RvcC1jb2xvcj0iI2ZmZDIxZiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2ZmOTUwMCIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxnIHN0cm9rZT0iIzlmZThmZiIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWNhcD0icm91bmQiPjxwYXRoIGQ9Ik0xIDI2IEw5IDI2Ii8+PHBhdGggZD0iTTAgMzQgTDcgMzQiLz48cGF0aCBkPSJNMiA0MiBMOCA0MiIvPjwvZz48cGF0aCBkPSJNMTAgNTAgTDEwIDI0IEMxMCAxOCAxMyAxNCAxOSAxNCBMMjcgMTQgQzMwIDE0IDMxIDE2IDMxIDE5IEwzMSAyNSBDMzUgMjkgNDIgMzEgNDkgMzMgQzU2IDM1IDYxIDM5IDYxIDQ1IEw2MSA1MCBaIiBmaWxsPSJ1cmwoI3VwKSIgc3Ryb2tlPSIjMGEyYTRhIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik04IDQ5IEw2MiA0OSBDNjMgNTMgNjEgNTcgNTcgNTcgTDEyIDU3IEM5IDU3IDcgNTQgOCA0OSBaIiBmaWxsPSIjZjRmMmVjIiBzdHJva2U9IiMwYTJhNGEiIHN0cm9rZS13aWR0aD0iMi40IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTTEwIDUzLjUgTDYwIDUzLjUiIHN0cm9rZT0iI2I5YzJjYyIgc3Ryb2tlLXdpZHRoPSIxLjYiLz48ZyBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iMi40IiBzdHJva2UtbGluZWNhcD0icm91bmQiPjxwYXRoIGQ9Ik0zMSAyNyBMMzYgMjUiLz48cGF0aCBkPSJNMzUgMzAgTDQwIDI4Ii8+PC9nPjxjaXJjbGUgY3g9IjE1IiBjeT0iMjAiIHI9IjIuNCIgZmlsbD0iIzBhMmE0YSIgb3BhY2l0eT0iLjUiLz48cGF0aCBkPSJNMjcgMTggTDEzIDM4IEwyMSAzOCBMMTYgNTIgTDM0IDMwIEwyNSAzMCBMMzEgMTggWiIgZmlsbD0idXJsKCNib2x0KSIgc3Ryb2tlPSIjN2EzYTAwIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48L3N2Zz4=';   // the Speed button: a sneaker with a lightning bolt
   var AV_HAT = ['none', 'baseball cap', 'trucker hat'], AV_EAR = ['none', 'diamond', 'cross', 'small hoop', 'big hoops'];
   var AV_GEO = {                                                    // 640 x 700 picture coordinates
     f: { cx: 280, half: 62, neck: 150, waist: 405, skinL: 132, hairL: 39, fabL: 47, ceL: 162, ceOrig: 1, btL: 15, ht: 3, head: [312, 64, 42, 52], chin: [348, 134], hat: [318, 58, 64, 50], lobe: [287, 101], chain: [[292, 152], [348, 149], [322, 186]], wrist: [430, 421, 0.36, 30] },
@@ -3444,7 +3446,7 @@ window.FLFeedback = (function () {
         return out + langBtn();
       };
       var fBtn = function (only) { return '<button type="button" class="fightb" data-seat="' + s + '" data-fo="' + only + '" data-act="F" title="Fight \u2014 run at the other side and swing your cesta at him; keep tapping to keep fighting" aria-label="Fight">\ud83d\udca5</button>'; };
-      var zBtn = function (only) { return '<button type="button" class="fightb speedb" data-seat="' + s + '" data-fo="' + only + '" data-act="Z" title="Speed \u2014 dash to where the ball will land; keep tapping to bounce around the walls" aria-label="Speed">\u2744\ufe0f</button>'; };
+      var zBtn = function (only) { return '<button type="button" class="fightb speedb" data-seat="' + s + '" data-fo="' + only + '" data-act="Z" title="Speed \u2014 dash to where the ball will land; keep tapping to bounce around the walls" aria-label="Speed"><img class="snk" src="' + SNKR + '" alt=""></button>'; };
       var serveBall = function (only, beside) { return sb(only, 0, ' ball') + (beside ? '' : fBtn(only) + zBtn(only)); };   // Fight and Speed sit under Serve, or beside Cut and Side Wall when those are on the pad
       var besideShots = function (only, html) {                    // the one-player pad: Fight to the right of Cut, Speed to the right of Side Wall
         var wrap = function (h, cls, extra) { return h.replace(new RegExp('(<button type="button" class="throw idle ' + cls + '[^>]*>[^<]*</button>)'), '<span class="shotrow">$1' + extra + '</span>'); };
@@ -3752,7 +3754,7 @@ window.FLFeedback = (function () {
   }, { passive: false });
   // ---- secret code box. Tap the VS on any match-up screen twice to open it. The code \ud83d\udca5 unlocks the Fight button on this device.
   var CHEATS = { fight: ['\ud83d\udca5', 'Fight Unlocked', 'The \ud83d\udca5 button under Serve (E on a keyboard). Your player runs at the opponent about to field the ball and swings his cesta for 3 seconds: keep tapping to keep fighting. A player being hit can barely move or catch, so landing a hit first can win you the point.'],
-    speed: ['\u2744', 'Speed Unlocked', 'The \u2744\ufe0f button under Serve (Q on a keyboard). Your player runs, lightning fast, to where the opponent\u2019s ball is going to land. Keep tapping and he keeps bouncing around the four walls of the fronton at lightning speed.'] };
+    speed: ['\u2744', 'Speed Unlocked', 'The sneaker \u26a1 button under Serve (Q on a keyboard). Your player runs, lightning fast, to where the opponent\u2019s ball is going to land. Keep tapping and he keeps bouncing around the four walls of the fronton at lightning speed.'] };
   function cheatOn(n) {
     var w = 'FL_' + n.toUpperCase() + '_ON'; if (window[w]) return true;
     try { if (localStorage.getItem('flja-' + n) === '1') return (window[w] = true); } catch (e) { /* storage blocked */ }
@@ -3776,7 +3778,7 @@ window.FLFeedback = (function () {
       codeBox.next = function () {
         var hit = codeBox.queue && codeBox.queue.shift(); if (!hit) return false;
         box.classList.add('won'); box.querySelector('h3').textContent = CHEATS[hit][1]; $('codeX').textContent = 'Got It';
-        $('codeMsg').innerHTML = '<span class="code-boom">' + CHEATS[hit][0] + (hit === 'speed' ? '\ufe0f' : '') + '</span><br>' + CHEATS[hit][2];
+        $('codeMsg').innerHTML = '<span class="code-boom">' + (hit === 'speed' ? '<img src="' + SNKR + '" alt="" style="width:1.1em;height:1.1em;vertical-align:-.15em">' : CHEATS[hit][0]) + '</span><br>' + CHEATS[hit][2];
         return true;
       };
       box.addEventListener('click', function (e) { if (e.target === box || e.target.id === 'codeX') { if (!codeBox.next()) box.hidden = true; } });
@@ -6159,6 +6161,7 @@ window.FLFeedback = (function () {
    other mode: the main game opens it with Table.open(settings); on the test page it opens itself with the defaults.
    Everything is drawn on one canvas so the table keeps facing you even if the phone flips to landscape. */
 window.Table = (function () {
+  var SNK = new Image(); SNK.src = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJ1cCIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzVmZTBmZiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzEzNmZkMCIvPjwvbGluZWFyR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IGlkPSJib2x0IiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZmZmN2IwIi8+PHN0b3Agb2Zmc2V0PSIuNSIgc3RvcC1jb2xvcj0iI2ZmZDIxZiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2ZmOTUwMCIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxnIHN0cm9rZT0iIzlmZThmZiIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWNhcD0icm91bmQiPjxwYXRoIGQ9Ik0xIDI2IEw5IDI2Ii8+PHBhdGggZD0iTTAgMzQgTDcgMzQiLz48cGF0aCBkPSJNMiA0MiBMOCA0MiIvPjwvZz48cGF0aCBkPSJNMTAgNTAgTDEwIDI0IEMxMCAxOCAxMyAxNCAxOSAxNCBMMjcgMTQgQzMwIDE0IDMxIDE2IDMxIDE5IEwzMSAyNSBDMzUgMjkgNDIgMzEgNDkgMzMgQzU2IDM1IDYxIDM5IDYxIDQ1IEw2MSA1MCBaIiBmaWxsPSJ1cmwoI3VwKSIgc3Ryb2tlPSIjMGEyYTRhIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik04IDQ5IEw2MiA0OSBDNjMgNTMgNjEgNTcgNTcgNTcgTDEyIDU3IEM5IDU3IDcgNTQgOCA0OSBaIiBmaWxsPSIjZjRmMmVjIiBzdHJva2U9IiMwYTJhNGEiIHN0cm9rZS13aWR0aD0iMi40IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTTEwIDUzLjUgTDYwIDUzLjUiIHN0cm9rZT0iI2I5YzJjYyIgc3Ryb2tlLXdpZHRoPSIxLjYiLz48ZyBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iMi40IiBzdHJva2UtbGluZWNhcD0icm91bmQiPjxwYXRoIGQ9Ik0zMSAyNyBMMzYgMjUiLz48cGF0aCBkPSJNMzUgMzAgTDQwIDI4Ii8+PC9nPjxjaXJjbGUgY3g9IjE1IiBjeT0iMjAiIHI9IjIuNCIgZmlsbD0iIzBhMmE0YSIgb3BhY2l0eT0iLjUiLz48cGF0aCBkPSJNMjcgMTggTDEzIDM4IEwyMSAzOCBMMTYgNTIgTDM0IDMwIEwyNSAzMCBMMzEgMTggWiIgZmlsbD0idXJsKCNib2x0KSIgc3Ryb2tlPSIjN2EzYTAwIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48L3N2Zz4=';   // the Speed button: a sneaker with a lightning bolt
   'use strict';
   var C = Core.C, cv = null, ctx = null, O = null, running = false, raf = 0, bound = false;
   var DEF = { teams: [{ n: 'Square Groupers', logo: 'team-a.png', c1: '#c6ee32', c2: '#fcfc04' }, { n: 'Peloteros', logo: 'team-b.png', c1: '#f52f9b', c2: '#3cb5e4' }], singles: true, target: 15, level: 'normal', pace: 0.88, rebHold: 2, sound: true, score: null, intro: true, ads: 0, hooks: {}, names: ['Serve', 'Throw', 'Rebound', 'Cut', 'Two-Wall', 'Side Wall'] };   // names[0] is the serve, then the five shots in core order; English unless the game hands over others
@@ -6408,7 +6411,7 @@ window.Table = (function () {
     fIdx.forEach(function (i) {                                       // Fight: red, and pulsing while the fight is on (tap again to keep it going)
         var fb = btnPos(i), zB = BTNS[i].s === 'Z', fon = game && game.players.some(function (q) { return q.human && (zB ? q.speedT : q.fightT) > game.t; }), fp = fon ? 0.5 + 0.5 * Math.sin(T * 12.5) : 0, fh = pressed === i && T - pressT < 0.18;
         var fz = Math.min(L.jr * 0.84, fb.r * 1.75) * (fh ? 0.88 : 1 + 0.12 * fp);   // sized to the gap it sits in, so it never touches the joystick or the button beside it;                // the \ud83d\udca5 symbol, as big as the joystick ball
-        ctx.save(); ctx.globalAlpha = mode === 'play' && !paused ? 1 : 0.4; ctx.shadowColor = zB ? '#7fd8ff' : '#ff3a2a'; ctx.shadowBlur = 5 + 14 * fp; ctx.font = fz + 'px system-ui,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(zB ? '\u2744\ufe0f' : '\ud83d\udca5', fb.x, fb.y + fz * 0.06); ctx.restore();
+        ctx.save(); ctx.globalAlpha = mode === 'play' && !paused ? 1 : 0.4; ctx.shadowColor = zB ? '#7fd8ff' : '#ff3a2a'; ctx.shadowBlur = 5 + 14 * fp; ctx.font = fz + 'px system-ui,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; if (zB) { if (SNK.complete && SNK.naturalWidth) ctx.drawImage(SNK, fb.x - fz * 0.6, fb.y - fz * 0.6, fz * 1.2, fz * 1.2); } else ctx.fillText('\ud83d\udca5', fb.x, fb.y + fz * 0.06); ctx.restore();
     });
   }
   function drawFx(dt) {
