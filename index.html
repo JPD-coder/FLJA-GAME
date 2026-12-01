@@ -18,7 +18,7 @@ img { max-width: 100%; }
 [hidden] { display: none !important; }
 </style>
 <script>
-window.FL_BUILD = "20261201202944";
+window.FL_BUILD = "20261201203612";
 window.FL_RELAY = "wss://relay-production-5e78c1a2.up.railway.app/ws";
 window.FL_STATS = "https://relay-production-5e78c1a2.up.railway.app/t";
 window.FL_FEEDBACK = "https://relay-production-5e78c1a2.up.railway.app/feedback";
@@ -3970,7 +3970,15 @@ window.FLFeedback = (function () {
       if (Math.abs(d) >= 1) { z.style.position = 'relative'; z.style.top = ((parseFloat(z.style.top) || 0) + d) + 'px'; }
     });
   }
-  var alignServeRaw = alignServe; alignServe = function () { alignServeRaw(); alignFight(); alignCheats(); };
+  function alignMinis() {                                            // upright one-player pad: Menu, Mode, Music and Pause line up with the top of the second shot button
+    [].forEach.call(document.querySelectorAll('.pad.tall'), function (pad) {
+      var bx = pad.querySelector(':scope > .shotbox'), sh = pad.querySelectorAll('.shots .throw:not(.ball)');
+      if (!bx || !bx.offsetParent || sh.length < 2 || !sh[1].offsetParent) return;
+      var cur = parseFloat(bx.style.top) || 0, d = Math.round(cur + sh[1].getBoundingClientRect().top - bx.getBoundingClientRect().top);
+      if (Math.abs(d - cur) >= 1) { bx.style.position = 'relative'; bx.style.top = d + 'px'; }
+    });
+  }
+  var alignServeRaw = alignServe; alignServe = function () { alignServeRaw(); alignFight(); alignCheats(); alignMinis(); };
   setInterval(alignServe, 400);                                      // and a check now and then, for a late change of size
   var drawRaw = draw;                                                // a fighting player swings his cesta: every view draws him in the throwing pose, over and over
   draw = function () {
