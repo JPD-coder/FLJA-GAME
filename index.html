@@ -18,7 +18,7 @@ img { max-width: 100%; }
 [hidden] { display: none !important; }
 </style>
 <script>
-window.FL_BUILD = "20261202071554";
+window.FL_BUILD = "20261202072336";
 window.FL_RELAY = "wss://relay-production-5e78c1a2.up.railway.app/ws";
 window.FL_STATS = "https://relay-production-5e78c1a2.up.railway.app/t";
 window.FL_FEEDBACK = "https://relay-production-5e78c1a2.up.railway.app/feedback";
@@ -3473,7 +3473,7 @@ window.FLFeedback = (function () {
         html += '<div class="pad ' + (sidesOn ? 'land' : 'tall') + (beside ? '' : ' srvtop') + ' t' + (s >> 1) + '">' +
           '<div class="shots round">' + (beside ? besideShots(-1, four(-1)) : four(-1)) + '</div>' +
           '<div class="shotbox">' + minis + '</div>' +
-          '<div class="righthand">' + (beside ? moveR + serveBall(-1, true) : sb(-1, 0, ' ball') + moveR + fBtn(-1) + zBtn(-1)) + '</div></div>';   // outside Professional: Serve over the joystick, Fight and Speed stacked under it
+          '<div class="righthand">' + (beside ? moveR + serveBall(-1, true) : fBtn(-1) + zBtn(-1) + moveR + sb(-1, 0, ' ball')) + '</div></div>';   // outside Professional: Fight, then Speed, stacked over the joystick; Serve under it
         return;
       }
       html += '<div class="pad t' + (s >> 1) + '"><div class="pad-label"><i>' + (hs.length === 1 ? 'You \u00b7 ' + esc(cfg.names[s >> 1]) : 'P' + n + ' \u00b7 ' + esc(cfg.names[s >> 1])) + '</i></div>' +
