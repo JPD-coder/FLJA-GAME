@@ -209,8 +209,9 @@ var Core = (function () {
     var P = g.players, o = 1 - team;
     g.phase = 'serve'; g.server = team; g.lastTeam = team; g.rally = 0; g.pred = null;
     P[team * 2].x = C.LINES[10] - 14; P[team * 2 + 1].x = C.LINES[13];
-    P[o * 2].x = g.cfg.singles ? C.LINES[7] : (C.LINES[5] + C.LINES[6]) / 2; P[o * 2 + 1].x = C.LINES[12] - 20;
+    P[o * 2].x = g.cfg.singles ? C.LINES[12] : (C.LINES[5] + C.LINES[6]) / 2; P[o * 2 + 1].x = C.LINES[12] - 20;   // singles: the receiver waits near the back wall
     P.forEach(function (p) { p.holdT = 0; p.cool = 0; p.vx = 0; p.anim = 0; p.ai = {}; p.z = p.zh; p.fightT = 0; p.fightTgt = -1; p.swing = 0; p.speedT = 0; p.trail = null; p.stun = 0; });
+    if (!g.cfg.singles) P[team * 2].z = 0.84;                       // doubles: the server stands on the outside (open-side) part of the court
     g.holder = team * 2;
     if (g.cfg.solo[0]) g.act[0] = 0;
     if (g.cfg.solo[1]) g.act[1] = 2;
@@ -282,7 +283,8 @@ var Core = (function () {
     var s = pr.s, i, tF = 0, mx = -1e9, tB = pr.endT || (s.length ? s[s.length - 1].t : 1), tS = 0.3, z0 = p.z, zT, shot = f.shot | 0;
     for (i = 0; i < s.length; i++) if (s[i].x > mx) { mx = s[i].x; tF = s[i].t; }
     for (i = 0; i < s.length; i++) if (s[i].n >= 1) { tB = s[i].t; break; }
-    if (p.human) zT = shot === 2 ? (lat < 0 ? 0.1 : lat > 0 ? 0.34 : 0.2) : shot === 4 ? (lat < 0 ? 0.14 : lat > 0 ? 0.44 : 0.28) : shot >= 2 ? (lat < 0 ? 0.42 : lat > 0 ? 0.88 : 0.66) : (lat < 0 ? 0.2 : lat > 0 ? 0.8 : 0.5);
+    if (f.serve && !g.cfg.singles) zT = p.human ? (lat < 0 ? 0.12 : lat > 0 ? 0.3 : 0.2) : 0.12 + 0.18 * Math.random();   // doubles serve: off the front wall and in along the side wall, never the middle or the outside
+    else if (p.human) zT = shot === 2 ? (lat < 0 ? 0.1 : lat > 0 ? 0.34 : 0.2) : shot === 4 ? (lat < 0 ? 0.14 : lat > 0 ? 0.44 : 0.28) : shot >= 2 ? (lat < 0 ? 0.42 : lat > 0 ? 0.88 : 0.66) : (lat < 0 ? 0.2 : lat > 0 ? 0.8 : 0.5);
     else if (shot === 2) zT = 0.08 + 0.24 * Math.random();                       // the cortada dies along the side wall
     else if (shot === 4) zT = 0.16 + 0.24 * Math.random();                       // the costado runs back deep down the side-wall half
     else if (shot >= 2) zT = 0.66 + 0.22 * Math.random();                       // dos paredes angles away across to the open side
@@ -394,6 +396,7 @@ var Core = (function () {
       // a player who starts a point outside his half (the server, back at line 10) may walk back into it, never further out.
       var lo = C.PMIN, hi = C.PMAX;
       if (!g.cfg.singles && !(p.fightT > g.t)) { if (i % 2 === 0) lo = C.LINES[10]; else hi = C.LINES[7]; }   // a fight goes wherever the other man is
+      if (g.cfg.singles && g.flags.serve && p.team !== g.server && (g.phase === 'serve' || g.phase === 'rally') && !(p.fightT > g.t)) hi = C.ZONE_FAR;   // singles: the receiver stays behind the serve box (line 7) until he has the serve
       lo = Math.max(C.PMIN, Math.min(lo, x0)); hi = Math.min(C.PMAX, Math.max(hi, x0));
       if (p.x < lo) { p.x = lo; p.vx = 0; }
       if (p.x > hi) { p.x = hi; p.vx = 0; }
@@ -414,7 +417,7 @@ var Core = (function () {
         var sdx = p.spX - p.x, sst = 5200 * dt, zt2 = p.spZ;
         if (p.spBall) zt2 = g.flags.hitFront ? g.ball.z + g.ball.vz * 0.2 : (g.flags.zT != null ? g.flags.zT : p.z);
         if (p.trail) { p.trail.push({ x: p.x, z: p.z }); if (p.trail.length > 4) p.trail.shift(); }
-        p.x = Math.max(C.PMIN, Math.min(C.PMAX, p.x + Math.max(-sst, Math.min(sst, sdx)))); p.vx = Math.abs(sdx) > 4 ? (sdx > 0 ? 300 : -300) : 0; p.run += Math.min(Math.abs(sdx), sst);
+        p.x = Math.max(C.PMIN, Math.min(g.cfg.singles && g.flags.serve && p.team !== g.server ? Math.max(C.ZONE_FAR, p.x) : C.PMAX, p.x + Math.max(-sst, Math.min(sst, sdx)))); p.vx = Math.abs(sdx) > 4 ? (sdx > 0 ? 300 : -300) : 0; p.run += Math.min(Math.abs(sdx), sst);
         if (zt2 != null) { var sdz = Math.max(0.08, Math.min(0.92, zt2)) - p.z; p.z += Math.max(-3.4 * dt, Math.min(3.4 * dt, sdz)); }
       }
       if (p.jump > 0 && p.wall) {                                  // up the side wall: the foot is on it as he rises, then he swings back off it
