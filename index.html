@@ -18,7 +18,7 @@ img { max-width: 100%; }
 [hidden] { display: none !important; }
 </style>
 <script>
-window.FL_BUILD = "20261202081051";
+window.FL_BUILD = "20261202081606";
 window.FL_RELAY = "wss://relay-production-5e78c1a2.up.railway.app/ws";
 window.FL_STATS = "https://relay-production-5e78c1a2.up.railway.app/t";
 window.FL_FEEDBACK = "https://relay-production-5e78c1a2.up.railway.app/feedback";
@@ -3050,7 +3050,7 @@ window.FLFeedback = (function () {
     try { chPaint(); } catch (er) { /* ignore */ }
   }
   function exOpen() {
-    var el = $('exBox'), d = EX || { name: '', logo: '', c1: '#14b8a6', c2: '#0f172a', desc: '', how: 'desc' };
+    var el = $('exBox'), d = EX || { name: '', logo: '', c1: '#ffffff', c2: '#0f172a', desc: '', how: 'desc' };
     if (!el) { el = document.createElement('div'); el.id = 'exBox'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'exH'); document.body.appendChild(el); }
     el.innerHTML = '<div class="df-in ex-in"><button type="button" class="df-back" data-ex="cancel">\u2039 Back</button><button type="button" class="df-reset" data-ex="reset">Reset</button><h3 id="exH">Buy an Expansion Team</h3>' +
       '<label class="ex-l">Team name<input id="exName" maxlength="22" autocomplete="off" placeholder="e.g. Miami Hammerheads" value="' + esc(d.name) + '"></label>' +
