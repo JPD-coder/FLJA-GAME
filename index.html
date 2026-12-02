@@ -18,7 +18,7 @@ img { max-width: 100%; }
 [hidden] { display: none !important; }
 </style>
 <script>
-window.FL_BUILD = "20261202073514";
+window.FL_BUILD = "20261202080008";
 window.FL_RELAY = "wss://relay-production-5e78c1a2.up.railway.app/ws";
 window.FL_STATS = "https://relay-production-5e78c1a2.up.railway.app/t";
 window.FL_FEEDBACK = "https://relay-production-5e78c1a2.up.railway.app/feedback";
@@ -915,6 +915,27 @@ body.wiz.pv-setup #bar, body.wiz .app:has(#setup:not([hidden])) #bar { display: 
 #wiz .wz-shot input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 #wiz .wz-shot.ok { border-style: solid; border-color: #ff2d95; color: #fff; background: rgba(255, 45, 149, .18); }
 #wiz .wz-atxt { margin: 0; text-align: center; color: #d6d3cb; font: 400 14px/1.45 var(--body); } #wiz .wz-asm { font-size: 12.5px; color: #9a9da6; }
+
+/* ---------- black, gold, silver and white: the home page and the setup steps (Hoots vs Peaks and Dania Beach keep their own colors) ---------- */
+#filmGo button#goGame { background: linear-gradient(180deg, #f1d98a, #d4af55 55%, #b08a32); border-color: #f1d98a; color: #0b0c0f; box-shadow: 0 0 18px rgba(212, 175, 85, .4); }
+#filmGo a#goArena { border-color: #c4c8d0; color: #c4c8d0; }
+#filmGo a#goMerch { border-color: #fff; color: #fff; }
+#wiz .wz-step:not(#wz5) .wz-back { color: #c4c8d0; } #wiz .wz-step:not(#wz5) .wz-top, #wiz .wz-step:not(#wz5) .wz-top span { color: #c4c8d0; }
+#wiz .wz-step:not(#wz5) .wz-dots i.on { background: #d4af55; }
+#wiz .wz-step:not(#wz5) .wz-h, #wiz .wz-step:not(#wz5) .wz-card h3, #wiz .wz-step:not(#wz5) .wz-what h4 { color: #d4af55; }
+#wiz .wz-step:not(#wz5) .wz-col .opts-toggle, #wiz .wz-step:not(#wz5) .wz-big { border-color: #d4af55; color: #fff; }
+#wiz .wz-step:not(#wz5) .wz-next, #wiz .wz-step:not(#wz5) .wz-go:not(.alt) { background: linear-gradient(180deg, #f1d98a, #d4af55 55%, #b08a32); border: 1.5px solid #f1d98a; color: #0b0c0f; }
+#wiz .wz-step:not(#wz5) .wz-go.alt { border-color: #d4af55; color: #fff; } #wiz .wz-step:not(#wz5) .wz-go.alt small { color: #d4af55; } #wiz .wz-step:not(#wz5) .wz-go:not(.alt) small { color: #0b0c0f; }
+#wiz .wz-step:not(#wz5) .wz-seg { border-color: #c4c8d0; } #wiz .wz-step:not(#wz5) .wz-seg button { color: #fff; }
+#wiz .wz-step:not(#wz5) .wz-seg button[aria-pressed="true"], #wiz .wz-step:not(#wz5) .opts .seg button[aria-pressed="true"] { background: linear-gradient(180deg, #f1d98a, #d4af55); color: #0b0c0f; }
+#wiz .wz-step:not(#wz5) .wz-selfie { border-color: #c4c8d0; color: #fff; }
+#wiz .wz-step:not(#wz5) .wz-card, #wiz .wz-step:not(#wz5) .wz-what { border-color: #d4af55; }
+#wiz .wz-step:not(#wz5) .wz-tile { border-color: #4a4130; } #wiz .wz-step:not(#wz5) .wz-tile:hover, #wiz .wz-step:not(#wz5) .wz-tile:focus-visible { border-color: #d4af55; }
+#wiz .wz-step:not(#wz5) .wz-only, #wiz .wz-step:not(#wz5) .wz-fine, #wiz .wz-step:not(#wz5) .wz-lab { color: #c4c8d0; }
+#wiz .wz-step:not(#wz5) .wz-sel { border-color: #d4af55; color: #fff; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23d4af55' stroke-width='2'/%3E%3C/svg%3E"); }
+#wiz #wzModes .seg button[aria-pressed="true"] { background: #f2efe6; color: #0b0c0f; border-color: #f2efe6; }
+#wiz .wz-step:not(#wz5) .wz-dollar { border-color: #d4af55; color: #d4af55; }
+#wiz .wz-step:not(#wz5) .wz-skin { border-color: #4a4130; } #wiz .wz-step:not(#wz5) .wz-skin:hover, #wiz .wz-step:not(#wz5) .wz-skin:focus-visible { border-color: #d4af55; }
 </style>
 </head>
 <body>
@@ -5606,7 +5627,7 @@ window.FLFeedback = (function () {
       '<div class="pm-row pm-modes" role="group" aria-label="Mode">' + P.modes.map(function (m) { return '<button type="button" data-m="' + m + '" aria-pressed="' + (m === promoMode) + '">' + NAMES[m] + '</button>'; }).join('') + '</div>' +
       '<div class="pm-row pm-go"><button type="button" id="pmAds">Play Free Now<small>With Ads</small></button><button type="button" id="pmFree">Play Ad Free Now<small>$0.99 per month</small></button></div>' +
       '<p class="pm-note">Preview: ad-free play is open at no charge during this test. Nothing is billed.</p></div></div>';
-    if (/all\s*star/i.test(P.tag)) el.classList.add('pm-allstar');
+    // All Star now wears the same gold as the Celebrity match-up (the red, white and blue rules above stay for reference)
     document.body.appendChild(el); promoEl = el;
     if (el.querySelector('#pmBack')) el.querySelector('#pmBack').addEventListener('click', function () { window.FL_NAV('step3'); });
     el.addEventListener('click', function (e) {
@@ -6051,8 +6072,8 @@ window.FLFeedback = (function () {
     ctx.fillStyle = '#05060a'; ctx.fillRect(0, 0, W, H);           // a plain dark ground: no court lines behind the ring
     vignette();
     var gl = ctx.createRadialGradient(cx, cy, R * 0.2, cx, cy, R * 1.25);   // a warm pool of light behind the name
-    gl.addColorStop(0, 'rgba(255,45,149,.20)'); gl.addColorStop(1, 'rgba(31,224,214,0)'); ctx.fillStyle = gl; ctx.fillRect(0, 0, W, H);
-    title('MAJOR LEAGUE JAI ALAI MEDIA PRESENTS', W / 2, Math.max(u() * 4 + 12, g.cy - g.R - g.L / 2 - u() * 5), Math.max(10, u() * 2.1), '700', 0.32, AQUA, 0.9, W * 0.9);
+    gl.addColorStop(0, 'rgba(212,175,85,.20)'); gl.addColorStop(1, 'rgba(212,175,85,0)'); ctx.fillStyle = gl; ctx.fillRect(0, 0, W, H);
+    title('MAJOR LEAGUE JAI ALAI MEDIA PRESENTS', W / 2, Math.max(u() * 4 + 12, g.cy - g.R - g.L / 2 - u() * 5), Math.max(10, u() * 2.1), '700', 0.32, '#c4c8d0', 0.95, W * 0.9);
     for (i = 0; i < 6; i++) {                                       // the league over the top, the countries underneath: they meet level with the middle of the name
       a = Math.PI + (i + 0.5) * Math.PI / 6 + spin;
       ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = 10; badgeAt(art['r' + i], cx + Math.cos(a) * R, cy + Math.sin(a) * R, L, false); ctx.restore();
@@ -6063,9 +6084,9 @@ window.FLFeedback = (function () {
     var mh = Math.min(box * 0.42, u() * 22), stack = mh * 1.08 + box * 0.5;
     var y0 = cy - stack / 2 + mh;
     if (ok(art.mark)) { var mw = mh * art.mark.naturalWidth / art.mark.naturalHeight; ctx.drawImage(art.mark, cx - mw / 2, y0 - mh, mw, mh); }
-    title('FANTASY LEAGUE', cx, y0 + box * 0.13, box * 0.1, '800', 0.24, AQUA, 1, box * 0.95);
-    title('JAI ALAI', cx, y0 + box * 0.38, box * 0.28, '900', 0.05, CHALK, 1, box * 1.05);
-    ctx.fillStyle = PINK; ctx.fillRect(cx - box * 0.36, y0 + box * 0.44, box * 0.72, Math.max(2, u() * 0.45));
+    title('FANTASY LEAGUE', cx, y0 + box * 0.13, box * 0.1, '800', 0.24, '#d4af55', 1, box * 0.95);
+    title('JAI ALAI', cx, y0 + box * 0.38, box * 0.28, '900', 0.05, '#ffffff', 1, box * 1.05);
+    ctx.fillStyle = '#d4af55'; ctx.fillRect(cx - box * 0.36, y0 + box * 0.44, box * 0.72, Math.max(2, u() * 0.45));
     ctx.fillStyle = 'rgba(255,255,255,.015)'; for (i = 0; i < 16; i++) ctx.fillRect(Math.random() * W, Math.random() * H, 2, 2);
     return g;
   }
