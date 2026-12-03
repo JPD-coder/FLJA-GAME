@@ -18,7 +18,7 @@ img { max-width: 100%; }
 [hidden] { display: none !important; }
 </style>
 <script>
-window.FL_BUILD = "20261203173003";
+window.FL_BUILD = "20261203173528";
 window.FL_RELAY = "wss://relay-production-5e78c1a2.up.railway.app/ws";
 window.FL_STATS = "https://relay-production-5e78c1a2.up.railway.app/t";
 window.FL_FEEDBACK = "https://relay-production-5e78c1a2.up.railway.app/feedback";
@@ -4911,7 +4911,7 @@ window.FLFeedback = (function () {
     var ox = X - f.ax * k, oy = Yf - up - f.h * k;
     ctx.drawImage(sheet, f.x, f.y, f.w, f.h, ox, oy, f.w * k, f.h * k);
     // team crest on the back of the jersey, over the number
-    var cx = ox + f.jx * k, cy = oy + (f.jy + 2) * k, cr = f.jw * 0.3 * k, im = img[p.team];
+    var cx = ox + f.jx * k, cy = oy + (f.jy + 2) * k, cr = f.jw * 0.2 * k, im = img[p.team];
     var cr8 = ROSTER[cfg.pick[p.team]].crest;                      // a side with its own crest wears that on its back, not its flag
     if (cr8 && !HVP) { if (!crestImgs[cr8]) { crestImgs[cr8] = new Image(); crestImgs[cr8].src = cr8; } if (crestImgs[cr8].complete && crestImgs[cr8].naturalWidth) { im = crestImgs[cr8]; cr *= 1.12; } }
     if (HVP) im = null; else {                                     // these players wear their own colors already
@@ -6663,10 +6663,22 @@ window.Table = (function (T2) {
   function tone(f, d, type, vol, f2) { if (!ac || !O.sound) return; var o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime; o.type = type || 'sine'; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d); g.gain.setValueAtTime(vol || 0.1, t); g.gain.exponentialRampToValueAtTime(0.001, t + d); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + d + 0.02); }
   function crowd(d, vol) { if (!ac || !O.sound) return; var n = Math.floor(ac.sampleRate * d), b = ac.createBuffer(1, n, ac.sampleRate), a = b.getChannelData(0), i; for (i = 0; i < n; i++) a[i] = (Math.random() * 2 - 1) * Math.sin(Math.PI * i / n); var s = ac.createBufferSource(), g = ac.createGain(), f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 900; g.gain.value = vol || 0.2; s.buffer = b; s.connect(f); f.connect(g); g.connect(ac.destination); s.start(); }
 
+  var amb = null;
+  function ambOn() {
+    if (!ac || !O.sound || amb) return;
+    try { var sr = ac.sampleRate, n = Math.floor(sr * 4), M = Math.floor(sr * 0.4), b = ac.createBuffer(1, n, sr), a = b.getChannelData(0), i, v = 0;
+      for (i = 0; i < n; i++) { v = v * 0.985 + (Math.random() * 2 - 1) * 0.015; a[i] = v * 9 * (0.8 + 0.2 * Math.sin(i / sr * 2.1) * Math.sin(i / sr * 0.7)); }
+      for (i = 0; i < M; i++) a[i] = a[i] * (i / M) + a[n - M + i] * (1 - i / M);
+      var src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); src.buffer = b; src.loop = true; src.loopStart = 0; src.loopEnd = (n - M) / sr; f.type = 'bandpass'; f.frequency.value = 900; f.Q.value = 0.5; g.gain.value = 0.0001; src.connect(f); f.connect(g); g.connect(ac.destination); src.start(); amb = { s: src, g: g, f: f, p: null };
+    } catch (e) { amb = null; }
+  }
+  function ambOff() { if (amb) { try { amb.s.stop(); } catch (e) { /* already stopped */ } amb = null; } }
+  function roar(k, d) { if (!amb || !ac) return; try { var t = ac.currentTime; amb.g.gain.cancelScheduledValues(t); amb.g.gain.setValueAtTime(Math.max(0.0001, amb.g.gain.value), t); amb.g.gain.linearRampToValueAtTime(0.06 * k, t + 0.22); amb.g.gain.linearRampToValueAtTime(0.06, t + d); amb.f.frequency.cancelScheduledValues(t); amb.f.frequency.setValueAtTime(900, t); amb.f.frequency.linearRampToValueAtTime(1500, t + 0.3); amb.f.frequency.linearRampToValueAtTime(900, t + d); } catch (e) { /* no swell */ } }
+
   /* ---- the match ---- */
   var tip = false, tipShown = false;
-  var game = null, mode = 'intro', paused = false, joy = { id: null, x: 0, y: 0, ox: 0, oy: 0 }, VRUN = 880, lastZ = 0.5, throwReq = null, fightReq = false, speedReq = false, T = 0, pressed = -1, pressT = 0, topHit = -1, topT = 0, glowPh = 0, serveOK = false, cheer = 0;
-  var fx = { rings: [], trail: [], bits: [] }, call = null, hist = [], rep = null, camS = null;
+  var game = null, mode = 'intro', paused = false, joy = { id: null, x: 0, y: 0, ox: 0, oy: 0 }, VRUN = 880, lastZ = 0.5, throwReq = null, fightReq = false, speedReq = false, T = 0, pressed = -1, pressT = 0, topHit = -1, topT = 0, glowPh = 0, serveOK = false, cheer = 0, cheerT = 0;
+  var fx = { rings: [], trail: [], bits: [] }, call = null, hist = [], rep = null, camS = null, orb = 0, orbT = 0, rot = { id: null, x: 0, t: -9 }, VW = { side: 0, stands: true, back: 0 }, B0 = 132, P0 = 172, moved = false;
   function newMatch(score) {
     game = Core.newGame({ seats: O.singles ? [1, 0, 0, 0] : [1, 1, 0, 0], solo: [!O.singles, false], singles: !!O.singles, target: O.target, level: O.level, rebHold: O.rebHold, firstServe: 0, latK: 1, latAcc: 1e6, latZ: 1 });
     tune(); game.lat = true; if (score) game.score = score.slice(0, 2);
@@ -6691,15 +6703,15 @@ window.Table = (function (T2) {
     var p = bw(), col = SHOTCOL[game.hard | 0] || '#fff';
     game.events.forEach(function (ev) {
       if (ev === 'whack' && game.whack) { tone(190, 0.09, 'square', 0.16, 70); return; }
-      if (ev === 'throw') { tone(520, 0.12, 'triangle', 0.12, 260); fx.trail = [];
+      if (ev === 'throw') { if (game.flags.serve) rally = 0; tone(520, 0.12, 'triangle', 0.12, 260); fx.trail = [];
         if (!game.flags.serve) { var h = game.hard | 0; say(String(O.names[h + 1] || ''), h === 1 ? 'Going to the back wall' : game.lastTeam === 0 ? 'Your throw' : 'Their throw', SHOTCOL[h], 1.5); } }
-      else if (ev === 'front') { tone(170, 0.09, 'square', 0.22, 90); ring([p[0], p[1], C.FRONT - 1], col, 1.5); }
+      else if (ev === 'front') { rally++; if (rally > 2 && rally % 2 === 1) roar(Math.min(3.2, 1.4 + rally * 0.2), 1.4); tone(170, 0.09, 'square', 0.22, 90); ring([p[0], p[1], C.FRONT - 1], col, 1.5); }
       else if (ev === 'side') { tone(210, 0.07, 'square', 0.16, 120); ring([1, p[1], p[2]], col, 1.3); }
       else if (ev === 'back' || ev === 'chicchac') { tone(140, 0.09, 'square', 0.2, 80); ring([p[0], p[1], C.BACK + 1], col, 1.5); }
       else if (ev === 'bounce') { tone(300, 0.05, 'sine', 0.14, 180); ring([p[0], 1, p[2]], '#ffffff', 0.8); }
       else if (ev === 'catch') { tone(760, 0.06, 'sine', 0.16, 980); if (holding() && navigator.vibrate) { try { navigator.vibrate(12); } catch (e) { /* ignore */ } } }
       else if (ev === 'point' || ev === 'win') { var w = game.pointWinner; crowd(ev === 'win' ? 2.6 : 1.3, ev === 'win' ? 0.4 : 0.26); tone(w === 0 ? 660 : 330, 0.25, 'triangle', 0.15, w === 0 ? 990 : 220);
-        say('Point: ' + O.teams[w].n, CALLS[game.msg.ev] || '', O.teams[w].c1, 3.4); cheer = 2.4;
+        say('Point: ' + O.teams[w].n, CALLS[game.msg.ev] || '', O.teams[w].c1, 3.4); cheer = ev === 'win' ? 6 : 3; cheerT = w; roar(ev === 'win' ? 7 : 5, ev === 'win' ? 5 : 3);
         for (var i = 0; i < (ev === 'win' ? 120 : 26); i++) fx.bits.push({ x: W / 2, y: H * 0.36, vx: (Math.random() - 0.5) * 300, vy: -Math.random() * 260 - 40, c: [O.teams[w].c1, O.teams[w].c2, '#fff'][i % 3], life: 1.2 + Math.random() * 0.8 });
         if (O.hooks && O.hooks.point) O.hooks.point(w);
         if (ev === 'win' && O.hooks && O.hooks.win) O.hooks.win(w, game.score.slice());
@@ -6707,7 +6719,7 @@ window.Table = (function (T2) {
     });
     game.events.length = 0;
   }
-  var wnd = [];
+  var wnd = [], rally = 0;
   function snap() {
     var b = bw(), sv = !!game.flags.serve; game.players.forEach(function (p) { if (game.holder === p.i) wnd[p.i] = !sv && p.holdT >= 0.16; else if (!(p.anim > 0)) wnd[p.i] = false; });
     return { b: b, held: game.holder, hard: game.hard | 0, me: mine().i, P: game.players.map(function (p) { return { i: p.i, x: p.x, z: p.z, team: p.team, out: !!p.out, face: p.face, jump: p.jump || 0, run: p.run || 0, mv: Math.abs(p.vx) > 20 || !!p.lz, anim: p.anim || 0, holdT: p.holdT || 0, shot: p.shot | 0, w: !!wnd[p.i] }; }), lastTeam: game.lastTeam, serve: sv };
@@ -6736,7 +6748,7 @@ window.Table = (function (T2) {
     else if (k === 'menu') { if (h.menu) h.menu(); else location.href = './#setup'; } }
   var topDown = -1, homeR = null;
   function down(e) {
-    if (!running) return; e.preventDefault(); audio(); if (ac && ac.state === 'suspended') ac.resume();
+    if (!running) return; e.preventDefault(); audio(); if (ac && ac.state === 'suspended') ac.resume(); ambOn();
     var p = { x: e.clientX, y: e.clientY }, t = topAt(p);
     if (t >= 0) { topDown = t; topHit = t; topT = T; return; }
     if (mode === 'over' && homeR && p.x >= homeR.x && p.x <= homeR.x + homeR.w && p.y >= homeR.y - 6 && p.y <= homeR.y + homeR.h + 6) { var hk = O.hooks || {}; if (hk.home) hk.home(); else if (hk.menu) hk.menu(); return; }
@@ -6745,12 +6757,14 @@ window.Table = (function (T2) {
     if (paused) { paused = false; return; }
     if (rep) { rep = null; return; }
     var b = btnAt(p); if (b >= 0) { fire(b); return; }
-    if (p.x < W * 0.6 && p.y > H * 0.4) { joy.id = e.pointerId; joy.ox = p.x; joy.oy = p.y; joy.x = joy.y = 0; }
+    if (p.x < W * 0.6 && p.y > H * 0.58) { joy.id = e.pointerId; joy.ox = p.x; joy.oy = p.y; joy.x = joy.y = 0; }
+    else { if (T - rot.t < 0.32) orbT = Math.round(orb / 6.2832) * 6.2832; rot.id = e.pointerId; rot.x = p.x; rot.t = T; }
   }
-  function move(e) { if (!running) return; if (e.pointerId === joy.id) { e.preventDefault(); setJoy({ x: e.clientX, y: e.clientY }); } }
+  function move(e) { if (!running) return; if (e.pointerId === joy.id) { e.preventDefault(); setJoy({ x: e.clientX, y: e.clientY }); } else if (e.pointerId === rot.id) { e.preventDefault(); orbT -= (e.clientX - rot.x) * 6.2832 / Math.max(320, W * 1.15); rot.x = e.clientX; } }
   function up(e) {
     if (topDown >= 0) { var tu = topDown; topDown = -1; if (running && e.type === 'pointerup' && topAt({ x: e.clientX, y: e.clientY }) === tu) topDo(tu); return; }
     if (e.pointerId === joy.id) { joy.id = null; joy.x = joy.y = 0; }
+    if (e.pointerId === rot.id) rot.id = null;
   }
   var keys = {};
   function kd(e) {
@@ -6789,7 +6803,7 @@ window.Table = (function (T2) {
   var SEATS = null, LIGHTS = null;
   function seats() {
     SEATS = []; var n = 0;
-    for (var r = 0; r < 6; r++) for (var z = C.BACK + 40; z < C.FRONT - 30; z += 44) { n++; var k = Math.sin(n * 12.9898) * 43758.5453; k -= Math.floor(k); if (k < 0.1) continue; SEATS.push({ x: WZ + WOOD + 40 + r * 50, y: 70 + r * 34, z: z + (r % 2) * 22, s: k }); }
+    for (var r = 0; r < 6; r++) for (var z = C.BACK + 40; z < C.FRONT - 30; z += 44) { n++; var k = Math.sin(n * 12.9898) * 43758.5453; k -= Math.floor(k); if (k < 0.1) continue; var k3 = Math.sin(n * 78.233) * 12543.123; k3 -= Math.floor(k3); SEATS.push({ x: WZ + WOOD + 40 + r * 50, y: 70 + r * 34, z: z + (r % 2) * 22, s: k, t: k3 < 0.4 ? 0 : k3 < 0.8 ? 1 : 2, skin: ['#e3b98f', '#c99468', '#9a6b45', '#f0cfa8'][Math.floor(k3 * 97) % 4] }); }
     LIGHTS = []; for (var lz = 260; lz < C.FRONT; lz += 270) { LIGHTS.push([WZ * 0.22, HL, lz]); LIGHTS.push([WZ * 0.8, HL, lz + 90]); }
   }
   /* a picture laid on a wall, cut into strips so it leans back with the wall. o is its top-left corner, u runs along its width, v down its height */
@@ -6825,19 +6839,20 @@ window.Table = (function (T2) {
     poly([[0, 0, F], [WZ, 0, F], [WZ, WALLH, F], [0, WALLH, F]], '#0b0c10');                                                            /* front wall, then its painted face: gold frame, red low line, the house marks */
     tex(img['court-view.jpg'], 652, 50, 698, 390, [0, FWH, F - 1], [WZ, 0, 0], [0, -FWH, 0], replay ? 16 : 6);
     if (!ok(img['court-view.jpg'])) { poly([[0, 0, F - 1], [WZ, 0, F - 1], [WZ, 16, F - 1], [0, 16, F - 1]], '#d0121c'); poly([[0, topL, F - 1], [WZ, topL, F - 1], [WZ, topL + 8, F - 1], [0, topL + 8, F - 1]], GOLD); }
-    if (replay) { poly([[0, 0, B], [WZ, 0, B], [WZ, WALLH, B], [0, WALLH, B]], '#0a0b0e'); poly([[0, topL, B + 1], [WZ, topL, B + 1], [WZ, topL + 8, B + 1], [0, topL + 8, B + 1]], GOLD); }
-    poly([[0, 0, B - 400], [0, 0, F], [0, WALLH, F], [0, WALLH, B - 400]], '#080a0c');                                                  /* side wall: the painted wall, lines, numbers and marks */
-    tex(img['fronton6.jpg'], 132, 92, 1746, 563, [0, WALLH, B], [0, 0, F - B], [0, -WALLH, 0], 72);
+    if (VW.back === 1) { poly([[-40, 0, B - 2], [XR + 460, 0, B - 2], [XR + 460, HL + 80, B - 2], [-40, HL + 80, B - 2]], '#060709'); poly([[0, 0, B], [WZ, 0, B], [WZ, WALLH, B], [0, WALLH, B]], '#0c0e11'); poly([[0, topL, B + 1], [WZ, topL, B + 1], [WZ, topL + 8, B + 1], [0, topL + 8, B + 1]], GOLD); poly([[WZ - 7, 0, B + 1], [WZ, 0, B + 1], [WZ, topL + 8, B + 1], [WZ - 7, topL + 8, B + 1]], GOLD); }
+    poly([[0, 0, B], [0, 0, F], [0, WALLH, F], [0, WALLH, B]], '#080a0c');                                                  /* side wall: the painted wall, lines, numbers and marks */
+    tex(img['fronton6.jpg'], 132, 92, 1746, 563, [0, WALLH, B0], [0, 0, F - B0], [0, -WALLH, 0], 72); tex(img['fronton6.jpg'], 150, 92, 8, 563, [0, WALLH, B], [0, 0, B0 - B + 1], [0, -WALLH, 0], 1);
     if (!ok(img['fronton6.jpg'])) { poly([[0, topL, B], [0, topL, F], [0, topL + 8, F], [0, topL + 8, B]], GOLD); for (i = 1; i <= 14; i++) poly([[0, 0, C.LINES[i] - 3], [0, 0, C.LINES[i] + 3], [0, 78, C.LINES[i] + 3], [0, 78, C.LINES[i] - 3]], '#f2efe6'); }
     /* the floor: polished concrete that carries the lamps, then the lines */
-    var FL = [[0, 0, B - 700], [XR, 0, B - 700], [XR, 0, F], [0, 0, F]];
+    poly([[-40, 0, B - 900], [XR, 0, B - 900], [XR, 0, B], [-40, 0, B]], '#08080a');
+    var FL = [[0, 0, B], [XR, 0, B], [XR, 0, F], [0, 0, F]];
     poly(FL, '#2e2f34');
-    ctx.save(); if (path3([[0, 0, B - 700], [WZ, 0, B - 700], [WZ, 0, F], [0, 0, F]])) { ctx.clip();
+    ctx.save(); if (path3([[0, 0, B], [WZ, 0, B], [WZ, 0, F], [0, 0, F]])) { ctx.clip();
       var fg = ctx.createLinearGradient(0, L.hz, 0, H); fg.addColorStop(0, 'rgba(255,255,255,.07)'); fg.addColorStop(0.5, 'rgba(0,0,0,0)'); fg.addColorStop(1, 'rgba(0,0,0,.32)'); ctx.fillStyle = fg; ctx.fillRect(0, 0, W, H);
       for (i = 0; i < LIGHTS.length; i++) { lp = P3(LIGHTS[i][0], -LIGHTS[i][1] * 0.42, LIGHTS[i][2]); if (lp && lp.y < H + 200) glow(lp.x, lp.y, Math.max(8, 78 * lp.k), Math.max(16, 250 * lp.k), 'rgba(255,255,255,.2)'); } }
     ctx.restore();
-    poly([[WZ, 0, B - 700], [XR, 0, B - 700], [XR, 0, F], [WZ, 0, F]], '#b5651b');                                                      /* the wooden strip outside the court */
-    ctx.save(); if (path3([[WZ, 0, B - 700], [XR, 0, B - 700], [XR, 0, F], [WZ, 0, F]])) { ctx.clip(); for (i = 1; i < 6; i++) poly([[WZ + i * 25 - 0.8, 0, B - 700], [WZ + i * 25 + 0.8, 0, B - 700], [WZ + i * 25 + 0.8, 0, F], [WZ + i * 25 - 0.8, 0, F]], 'rgba(60,26,4,.55)');
+    poly([[WZ, 0, B], [XR, 0, B], [XR, 0, F], [WZ, 0, F]], '#b5651b');                                                      /* the wooden strip outside the court */
+    ctx.save(); if (path3([[WZ, 0, B], [XR, 0, B], [XR, 0, F], [WZ, 0, F]])) { ctx.clip(); for (i = 1; i < 6; i++) poly([[WZ + i * 25 - 0.8, 0, B], [WZ + i * 25 + 0.8, 0, B], [WZ + i * 25 + 0.8, 0, F], [WZ + i * 25 - 0.8, 0, F]], 'rgba(60,26,4,.55)');
       for (i = 1; i < LIGHTS.length; i += 2) { lp = P3(WZ + WOOD * 0.55, -LIGHTS[i][1] * 0.3, LIGHTS[i][2]); if (lp && lp.y < H + 200) glow(lp.x, lp.y, Math.max(8, 70 * lp.k), Math.max(16, 210 * lp.k), 'rgba(255,214,140,.4)'); }
       var wg = ctx.createLinearGradient(0, L.hz, 0, H); wg.addColorStop(0, 'rgba(0,0,0,.05)'); wg.addColorStop(1, 'rgba(0,0,0,.4)'); ctx.fillStyle = wg; ctx.fillRect(0, 0, W, H); }
     ctx.restore();
@@ -6845,17 +6860,21 @@ window.Table = (function (T2) {
     for (i = 1; i <= 14; i++) { var lz = C.LINES[i], lw = i === 4 || i === 7 ? 5 : 3; poly([[0, 0, lz - lw], [WZ, 0, lz - lw], [WZ, 0, lz + lw], [0, 0, lz + lw]], 'rgba(244,242,234,.94)'); }
     if (st.zone) { ctx.save(); ctx.globalAlpha = 0.16 + 0.2 * st.zone; poly([[0, 0, C.ZONE_FAR], [WZ, 0, C.ZONE_FAR], [WZ, 0, C.ZONE_NEAR], [0, 0, C.ZONE_NEAR]], '#ff2a1a'); ctx.globalAlpha = 0.5 + 0.5 * st.zone; [C.ZONE_FAR, C.ZONE_NEAR].forEach(function (z) { poly([[0, 0, z - 7], [WZ, 0, z - 7], [WZ, 0, z + 7], [0, 0, z + 7]], '#ff2a1a'); }); ctx.restore(); }
     for (i = 0; i < LIGHTS.length; i++) { lp = P3(LIGHTS[i][0], LIGHTS[i][1], LIGHTS[i][2]); if (!lp || lp.y < -60) continue; var la = Math.max(0, Math.min(1, 1.5 - lp.k * 1.6)), lr = Math.min(46, Math.max(6, 70 * lp.k)); if (la <= 0) continue; ctx.globalAlpha = la; glow(lp.x, lp.y, lr, lr, 'rgba(255,255,255,.55)'); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(lp.x, lp.y, Math.min(5, Math.max(1.5, 13 * lp.k)), 0, 6.3); ctx.fill(); ctx.globalAlpha = 1; }
-    if (!replay) {                                                                                                                      /* the stands down the right: a lit cage, the crowd in shadow against the glow */
-      poly([[XR, 0, B - 300], [XR, 0, F], [XR, 62, F], [XR, 62, B - 300]], '#0b0b0d');
-      poly([[XR, 62, B - 300], [XR, 62, F], [XR + 330, 270, F], [XR + 330, 270, B - 300]], '#111114');
-      poly([[XR + 330, 270, B - 300], [XR + 330, 270, F], [XR + 330, 430, F], [XR + 330, 430, B - 300]], '#7a4410');
-      ctx.save(); if (path3([[XR + 330, 270, B - 300], [XR + 330, 270, F], [XR + 330, 430, F], [XR + 330, 430, B - 300]])) { ctx.clip(); for (var gz = B; gz < F; gz += 170) { lp = P3(XR + 330, 300, gz); if (lp) glow(lp.x, lp.y, 150 * lp.k, 150 * lp.k, 'rgba(255,176,60,.75)'); } } ctx.restore();
+    if (VW.stands) {                                                                                                                    /* the stands down the right: a lit cage, the crowd in shadow against the glow */
+      poly([[XR, 0, B], [XR, 0, F], [XR, 62, F], [XR, 62, B]], '#0b0b0d');
+      poly([[XR, 62, B], [XR, 62, F], [XR + 330, 270, F], [XR + 330, 270, B]], '#111114');
+      poly([[XR + 330, 270, B], [XR + 330, 270, F], [XR + 330, 430, F], [XR + 330, 430, B]], '#7a4410');
+      ctx.save(); if (path3([[XR + 330, 270, B], [XR + 330, 270, F], [XR + 330, 430, F], [XR + 330, 430, B]])) { ctx.clip(); for (var gz = B; gz < F; gz += 170) { lp = P3(XR + 330, 300, gz); if (lp) glow(lp.x, lp.y, 150 * lp.k, 150 * lp.k, 'rgba(255,176,60,.75)'); } } ctx.restore();
       for (var dz = B + 60; dz < F; dz += 150) { lp = P3(XR - 1, 40, dz); if (lp && lp.x < W + 60) { glow(lp.x, lp.y + 16 * lp.k, 34 * lp.k, 46 * lp.k, 'rgba(255,170,60,.55)'); ctx.fillStyle = '#ffd89a'; ctx.beginPath(); ctx.arc(lp.x, lp.y, Math.max(1, 3.2 * lp.k), 0, 6.3); ctx.fill(); } }
-      for (i = SEATS.length - 1; i >= 0; i--) { var s = SEATS[i], bob = cheer > 0 ? Math.abs(Math.sin(T * 9 + s.s * 40)) * 9 * Math.min(1, cheer) : 0, sp = P3(s.x, s.y + bob, s.z); if (!sp || sp.x > W + 40 || sp.x < -40 || sp.k * 12 < 0.8) continue; var hr = sp.k * 9.5;
-        ctx.fillStyle = s.s > 0.6 ? '#17130f' : '#0d0c0c'; rr(ctx, sp.x - hr * 1.4, sp.y - hr * 2.2, hr * 2.8, hr * 3.2, hr * 0.8); ctx.fill(); ctx.beginPath(); ctx.arc(sp.x, sp.y - hr * 3.1, hr, 0, 6.3); ctx.fill();
-        ctx.strokeStyle = 'rgba(255,170,70,.5)'; ctx.lineWidth = Math.max(0.6, hr * 0.16); ctx.beginPath(); ctx.arc(sp.x, sp.y - hr * 3.1, hr, Math.PI * 1.15, Math.PI * 1.95); ctx.stroke(); }
-      for (var pz = B - 240; pz <= F; pz += 120) poly([[XR, 62, pz - 1.6], [XR, 62, pz + 1.6], [XR, 300, pz + 1.6], [XR, 300, pz - 1.6]], 'rgba(40,32,18,.9)');   /* the cage in front of the seats */
-      [120, 180, 240, 300].forEach(function (yy) { poly([[XR, yy - 1.2, B - 300], [XR, yy - 1.2, F], [XR, yy + 1.2, F], [XR, yy + 1.2, B - 300]], yy === 300 ? '#8a6a24' : 'rgba(40,32,18,.8)'); });
+      for (i = SEATS.length - 1; i >= 0; i--) { var s = SEATS[i], up = cheer > 0 && (s.t === cheerT || s.t === 2 && s.s > 0.5), bob = (up ? Math.abs(Math.sin(T * 9 + s.s * 40)) * 13 * Math.min(1, cheer) : 0) + Math.sin(T * 2.6 + s.s * 50) * 1.6, sp = P3(s.x, s.y + bob, s.z); if (!sp || sp.x > W + 40 || sp.x < -40 || sp.k * 12 < 0.8) continue; var hr = sp.k * 9.5, col = s.t < 2 ? O.teams[s.t].c1 : (s.s > 0.5 ? '#e9e6dc' : '#3a3d46');
+        ctx.fillStyle = col; rr(ctx, sp.x - hr * 1.4, sp.y - hr * 2.2, hr * 2.8, hr * 3.2, hr * 0.8); ctx.fill();
+        if (s.t < 2 && hr > 2.2) { ctx.fillStyle = O.teams[s.t].c2; ctx.fillRect(sp.x - hr * 1.4, sp.y - hr * 0.6, hr * 2.8, hr * 0.5); }
+        ctx.fillStyle = 'rgba(0,0,0,.28)'; rr(ctx, sp.x - hr * 1.4, sp.y - hr * 2.2, hr * 2.8, hr * 3.2, hr * 0.8); ctx.fill();
+        if (up && s.s > 0.3) { ctx.strokeStyle = col; ctx.lineWidth = Math.max(1, hr * 0.7); ctx.lineCap = 'round'; var wv = Math.sin(T * 11 + s.s * 30) * hr * 0.5; ctx.beginPath(); ctx.moveTo(sp.x - hr * 1.2, sp.y - hr * 1.9); ctx.lineTo(sp.x - hr * 1.9 + wv, sp.y - hr * 4.6); ctx.moveTo(sp.x + hr * 1.2, sp.y - hr * 1.9); ctx.lineTo(sp.x + hr * 1.9 + wv, sp.y - hr * 4.6); ctx.stroke(); }
+        ctx.fillStyle = s.skin; ctx.beginPath(); ctx.arc(sp.x, sp.y - hr * 3.1, hr, 0, 6.3); ctx.fill();
+        ctx.strokeStyle = 'rgba(255,170,70,.55)'; ctx.lineWidth = Math.max(0.6, hr * 0.16); ctx.beginPath(); ctx.arc(sp.x, sp.y - hr * 3.1, hr, Math.PI * 1.15, Math.PI * 1.95); ctx.stroke(); }
+      for (var pz = B; pz <= F; pz += 120) poly([[XR, 62, pz - 1.6], [XR, 62, pz + 1.6], [XR, 300, pz + 1.6], [XR, 300, pz - 1.6]], 'rgba(40,32,18,.9)');   /* the cage in front of the seats */
+      [120, 180, 240, 300].forEach(function (yy) { poly([[XR, yy - 1.2, B], [XR, yy - 1.2, F], [XR, yy + 1.2, F], [XR, yy + 1.2, B]], yy === 300 ? '#8a6a24' : 'rgba(40,32,18,.8)'); });
     }
     /* where their throw will land, and the marks the ball leaves on the walls */
     if (st.land) { var ph = 0.5 + 0.5 * Math.sin(T * 9), R = 34 + ph * 12, pts = []; for (i = 0; i < 22; i++) pts.push([st.land[0] + Math.cos(i / 22 * 6.283) * R, 0.5, st.land[1] + Math.sin(i / 22 * 6.283) * R]); if (path3(pts)) { ctx.globalAlpha = 0.26; ctx.fillStyle = st.landC; ctx.fill(); ctx.globalAlpha = 0.95; ctx.strokeStyle = st.landC; ctx.lineWidth = 2.5; ctx.stroke(); ctx.globalAlpha = 1; } }
@@ -6866,6 +6885,10 @@ window.Table = (function (T2) {
     if (st.held < 0) things.push({ d: toCam(st.b[0], st.b[1], st.b[2])[2], ball: 1 });
     things.sort(function (a, b) { return b.d - a.d; });
     things.forEach(function (t) { if (t.ball) drawBall(st); else drawPlayer(t.p, st, replay); });
+    if (VW.back === 2) {                                                                                                                /* seen from behind it, the back wall is glass with a gold frame: this is where the players stop */
+      ctx.save(); ctx.globalAlpha = 0.05; poly([[0, 0, B], [WZ, 0, B], [WZ, WALLH, B], [0, WALLH, B]], '#9fb4c4'); ctx.globalAlpha = 0.75;
+      poly([[0, 0, B], [WZ, 0, B], [WZ, 3, B], [0, 3, B]], GOLD); poly([[0, 0, B], [3, 0, B], [3, WALLH, B], [0, WALLH, B]], GOLD); poly([[WZ - 3, 0, B], [WZ, 0, B], [WZ, WALLH, B], [WZ - 3, WALLH, B]], GOLD); ctx.restore();
+    }
   }
   function logoDisc(src, x, y, r, ringC) { var im = img[src]; ctx.save(); ctx.beginPath(); ctx.arc(x, y, r, 0, 6.3); ctx.fillStyle = '#0b0c0f'; ctx.fill(); ctx.clip(); if (ok(im)) { var s = Math.max(r * 2 / im.naturalWidth, r * 2 / im.naturalHeight); ctx.drawImage(im, x - im.naturalWidth * s / 2, y - im.naturalHeight * s / 2, im.naturalWidth * s, im.naturalHeight * s); } ctx.restore(); if (ringC) { ctx.strokeStyle = ringC; ctx.lineWidth = Math.max(1, r * 0.12); ctx.beginPath(); ctx.arc(x, y, r, 0, 6.3); ctx.stroke(); } }
   function poseOf(p, st) {
@@ -6877,20 +6900,20 @@ window.Table = (function (T2) {
     return 'ready';
   }
   function drawPlayer(p, st, replay) {
-    var S4 = window.FL4D, back = !replay, sheet = null, f = null, ref = null;
+    var S4 = window.FL4D, back = VW.side === 0, sheet = null, f = null, ref = null;
     try { if (S4) { sheet = S4.sheet(p, back); f = S4.frame(p, poseOf(p, st), back); ref = S4.frame(p, 'ready', back); } } catch (e) { sheet = null; }
     if (!sheet || !f || !ref) { drawFig(p, st, replay); return; }
     var wx = p.z * WZ, fp = P3(wx, 0, p.x); if (!fp) return;
-    var k = fp.k * PH / ref.h, me = p.i === st.me, i, pts, jump = p.jump > 0 ? Math.sin((1 - p.jump / 0.8) * Math.PI) : 0, flip = replay && p.face < 0 ? -1 : 1;
+    var k = fp.k * PH / ref.h, me = p.i === st.me, i, pts, jump = p.jump > 0 ? Math.sin((1 - p.jump / 0.8) * Math.PI) : 0, flip = back ? 1 : VW.side * (p.face < 0 ? -1 : 1);
     var bob = p.mv ? Math.abs(Math.sin(p.run * 0.0765)) * 6 * k : 0, up = jump * C.JUMP_UP * HS * fp.k + bob, X = fp.x, Y = fp.y;
-    glow(X, Y, Math.max(4, 62 * fp.k), Math.max(2, (replay ? 13 : 20) * fp.k), 'rgba(0,0,0,.62)');
+    glow(X, Y, Math.max(4, 62 * fp.k), Math.max(2, 20 * fp.k * Math.max(0.5, Math.abs(cam.sp) * 3.2)), 'rgba(0,0,0,.62)');
     if (me && !replay) { pts = []; for (i = 0; i < 24; i++) pts.push([wx + Math.cos(i / 24 * 6.283) * 50, 0.5, p.x + Math.sin(i / 24 * 6.283) * 50]); if (path3(pts)) { ctx.strokeStyle = GOLD; ctx.globalAlpha = 0.75 + 0.25 * Math.sin(T * 6); ctx.lineWidth = Math.max(1.5, 3.4 * fp.k); ctx.stroke(); ctx.globalAlpha = 1; } }
     ctx.save(); ctx.translate(X, Y + up * 0.5); ctx.scale(flip, -0.82); ctx.globalAlpha = 0.14; ctx.drawImage(sheet, f.x, f.y, f.w, f.h, -f.ax * k, -f.h * k, f.w * k, f.h * k); ctx.restore();   /* his reflection in the polished floor */
     ctx.save(); ctx.translate(X, Y - up); ctx.scale(flip, 1); ctx.drawImage(sheet, f.x, f.y, f.w, f.h, -f.ax * k, -f.h * k, f.w * k, f.h * k); ctx.restore();
     var ox = X - f.ax * k, oy = Y - up - f.h * k, t = O.teams[p.team], nm = poseOf(p, st);
     if (st.held === p.i) { var pk = back ? (nm === 'catch' ? [214, 44] : nm === 'windup' ? [300, 190] : [262, 270]) : (nm === 'catch' ? [300, 60] : nm === 'windup' ? [34, 112] : [330, 150]), bx = X + flip * (pk[0] - f.ax) * k, by = oy + pk[1] * k, br = Math.max(2.2, 7 * fp.k); ctx.fillStyle = '#f4f2ea'; ctx.beginPath(); ctx.arc(bx, by, br, 0, 6.3); ctx.fill(); }
     if (back && f.jx != null) {                                                                                  /* the team's mark on the back of the jersey */
-      var mk = S4.mark(p.team), cx = ox + f.jx * k, cy = oy + (f.jy + 2) * k, cr = f.jw * 0.3 * k;
+      var mk = S4.mark(p.team), cx = ox + f.jx * k, cy = oy + (f.jy + 2) * k, cr = f.jw * 0.2 * k;
       if (mk) { if (mk.big) cr *= 1.12; ctx.fillStyle = mk.bg; ctx.beginPath(); ctx.arc(cx, cy, cr * 1.12, 0, 6.3); ctx.fill();
         if (mk.flag) { ctx.font = Math.round(cr * 1.7) + 'px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#fff'; ctx.fillText(mk.flag, cx, cy + cr * 0.08); }
         else if (mk.img) { var ls = cr * 2 / Math.max(mk.img.naturalWidth, mk.img.naturalHeight); ctx.drawImage(mk.img, cx - mk.img.naturalWidth * ls / 2, cy - mk.img.naturalHeight * ls / 2, mk.img.naturalWidth * ls, mk.img.naturalHeight * ls); } }
@@ -6997,7 +7020,8 @@ window.Table = (function (T2) {
       var inp = { dir: 0, lat: 0 };
       var kx = (keys.arrowright || keys.d ? 1 : 0) - (keys.arrowleft || keys.a ? 1 : 0), ky = (keys.arrowup || keys.w ? 1 : 0) - (keys.arrowdown || keys.s ? 1 : 0);
       var jx = joy.id != null ? joy.x : kx, jy = joy.id != null ? -joy.y : ky, DZ = 0.14, jm = Math.hypot(jx, jy);
-      if (jm > DZ) { var jk = Math.min(1, (jm - DZ) / (0.6 - DZ)); jk = jk * (0.35 + 0.65 * jk) / jm; inp.dir = jy * jk; inp.lat = jx * jk; lastZ = jx < -0.35 ? 0.2 : jx > 0.35 ? 0.8 : 0.5; }
+      if (keys.q) orbT += dt * 2.2; if (keys.e) orbT -= dt * 2.2;
+      if (jm > DZ) { var jk = Math.min(1, (jm - DZ) / (0.6 - DZ)); jk = jk * (0.35 + 0.65 * jk) / jm; var co = Math.cos(orb), so = Math.sin(orb), wl = jx * co + jy * so, wd = jy * co - jx * so; inp.dir = wd * jk; inp.lat = wl * jk; lastZ = wl < -0.35 ? 0.2 : wl > 0.35 ? 0.8 : 0.5; }
       else if (!holding()) lastZ = 0.5;
       if (throwReq != null && holding()) { var hp = game.players[game.holder], serve = game.flags.serve; inp.throw = true; inp.hard = serve ? 0 : throwReq; if (!serve) inp.angle = pickAngle(hp, throwReq); inp.lat = lastZ < 0.38 ? -1 : lastZ > 0.62 ? 1 : 0; }
       if (fightReq) inp.fight = true; fightReq = false;
@@ -7008,6 +7032,7 @@ window.Table = (function (T2) {
       if (game.holder < 0 && game.phase === 'rally') { fx.trail.push(s0.b); if (fx.trail.length > 14) fx.trail.shift(); } else fx.trail = [];
       events();
     }
+    if (amb && ac && amb.p !== (paused || tip || mode !== 'play')) { amb.p = paused || tip || mode !== 'play'; try { amb.g.gain.cancelScheduledValues(ac.currentTime); amb.g.gain.setTargetAtTime(amb.p ? 0.0001 : 0.06, ac.currentTime, 0.15); } catch (e) { /* keep level */ } }
     if (!paused) { fx.rings = fx.rings.filter(function (r) { r.life -= dt; return r.life > 0; }); if (call) { call.life -= dt; if (call.life <= 0) call = null; } if (cheer > 0) cheer -= dt; }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     if (game) {
@@ -7021,17 +7046,22 @@ window.Table = (function (T2) {
         var fz = Math.max(C.BACK + 420, Math.min(C.FRONT - 420, st.b[2])); rep.fz = rep.fz == null ? fz : rep.fz + (fz - rep.fz) * Math.min(1, dt * 3);
         camSet(WZ + WOOD + 70, 205, rep.fz - 620, WZ * 0.22, 96, rep.fz + 220);
       } else {
-        var want = { x: WZ * (0.5 + (me.z - 0.5) * 0.74) + 96, z: me.x - 720, lx: WZ * (0.4 + (me.z - 0.5) * 0.5), lz: me.x + 620 };
-        if (!camS) camS = want; else { var kk = Math.min(1, dt * 5.5); camS.x += (want.x - camS.x) * kk; camS.z += (want.z - camS.z) * kk; camS.lx += (want.lx - camS.lx) * kk; camS.lz += (want.lz - camS.lz) * kk; }
+        orb += (orbT - orb) * Math.min(1, dt * 12);
+        var mx0 = me.z * WZ, co2 = Math.cos(orb), so2 = Math.sin(orb), fr = Math.abs(Math.sin(orb / 2)), cox = (WZ * (0.5 + (me.z - 0.5) * 0.74) + 96 - mx0) * (1 - fr), lox = (WZ * (0.4 + (me.z - 0.5) * 0.5) - mx0) * (1 - fr), cd = 720 - 150 * fr;
+        var want = { x: mx0 + cox * co2 - cd * so2, z: me.x - cox * so2 - cd * co2, lx: mx0 + lox * co2 + 620 * so2, lz: me.x - lox * so2 + 620 * co2 };
+        want.x = Math.max(26, Math.min(WZ + WOOD + 300, want.x)); want.z = Math.min(C.FRONT - 26, want.z);
+        if (!camS) camS = want; else { var kk = Math.min(1, dt * (rot.id != null ? 14 : 5.5)); camS.x += (want.x - camS.x) * kk; camS.z += (want.z - camS.z) * kk; camS.lx += (want.lx - camS.lx) * kk; camS.lz += (want.lz - camS.lz) * kk; }
         camSet(camS.x, 345, camS.z, camS.lx, 96, camS.lz);
+        var an = Math.atan2(Math.sin(orb), Math.cos(orb)), aa = Math.abs(an); VW.side = aa > 0.82 && aa < 2.32 ? (an > 0 ? -1 : 1) : 0; VW.stands = camS.x < WZ + WOOD - 6; VW.back = camS.z > C.BACK + 4 ? 1 : 2;
       }
+      if (rep) { VW.side = 1; VW.stands = false; VW.back = 1; }
       scene(st, !!rep);
     } else { ctx.fillStyle = '#07070a'; ctx.fillRect(0, 0, W, H); }
     if (game && mode === 'play') drawControls();
     drawBits(dt); drawHud();
     if (mode === 'intro') panel(['4D', 'Stand on the court, behind your player.', 'Move with the stick.', 'Serve when lines 4 and 7 flash red.', 'Throw with the shot buttons.'], 'TAP TO PLAY');
     else if (mode === 'over') panel([O.teams[game.winner].n.toUpperCase() + (O.teams[game.winner].one ? ' WINS' : ' WIN'), game.score[0] + ' \u2013 ' + game.score[1]], 'PLAY AGAIN', true);
-    else if (tip) panel(['HOW TO PLAY 4D', 'You stand behind your player, looking at the front wall.', 'Move: push the stick, bottom left.', 'Serve: tap SERVE when lines 4 and 7 flash red.', 'Throw: tap a shot button once you catch it.', 'The ring on the floor is where their throw will land.'], 'GOT IT');
+    else if (tip) panel(['HOW TO PLAY 4D', 'You stand behind your player, looking at the front wall.', 'Move: push the stick, bottom left.', 'Serve: tap SERVE when lines 4 and 7 flash red.', 'Throw: tap a shot button once you catch it.', 'The ring on the floor is where their throw will land.', 'Look around: drag the court. Double tap to face front.'], 'GOT IT');
     else if (paused) panel(['PAUSED'], 'TAP TO PLAY ON');
     if (mode !== 'play' || tip || paused) drawHud();
   }
@@ -7041,12 +7071,12 @@ window.Table = (function (T2) {
     if (!cv) { cv = document.createElement('canvas'); cv.id = 'fourdCv'; cv.style.cssText = 'position:fixed;left:0;top:0;z-index:10020;display:block;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;background:#07070a'; document.body.appendChild(cv); }
     cv.hidden = false; cv.style.display = 'block'; ctx = cv.getContext('2d');
     if (!bound) { bound = true; cv.addEventListener('pointerdown', down); cv.addEventListener('pointermove', move); cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); window.addEventListener('keydown', kd, true); window.addEventListener('keyup', ku, true); }
-    load('brand.png'); load('fronton6.jpg'); load('court-view.jpg'); try { Core.setCourt(true); } catch (e) { /* older engine */ } load(O.teams[0].logo); load(O.teams[1].logo); if (O.teams[0].face) load(O.teams[0].face); if (O.teams[1].face) load(O.teams[1].face);
+    load('brand.png'); load('fronton6.jpg'); load('court-view.jpg'); try { Core.setCourt(true); } catch (e) { /* older engine */ } if (!moved) { moved = true; B0 = C.BACK; P0 = C.PMIN; C.BACK = Math.round(C.LINES[14] - (C.LINES[13] - C.LINES[14])); C.PMIN = C.BACK + (P0 - B0); } orb = orbT = 0; load(O.teams[0].logo); load(O.teams[1].logo); if (O.teams[0].face) load(O.teams[0].face); if (O.teams[1].face) load(O.teams[1].face);
     layout(); game = null; mode = 'intro'; keys = {}; joy.id = null; joy.x = joy.y = 0;
     tip = false; if (!O.intro) { newMatch(O.score); tip = !tipShown; tipShown = true; }
     if (!running) { running = true; last = performance.now(); raf = requestAnimationFrame(frame); }
   }
-  function close() { running = false; cancelAnimationFrame(raf); if (cv) cv.style.display = 'none'; keys = {}; }
+  function close() { running = false; cancelAnimationFrame(raf); if (cv) cv.style.display = 'none'; keys = {}; ambOff(); if (moved) { moved = false; C.BACK = B0; C.PMIN = P0; } }
   var D4 = { open: open, close: close, isOpen: function () { return running; }, score: function () { return game ? game.score.slice() : null; }, game: function () { return game; }, mode: function () { return mode; }, tip: function () { return tip; }, paused: function () { return paused; }, pause: function () { if (mode === 'play') paused = true; }, resume: function () { paused = false; },
     setTeam: function (i, tm) { O.teams[i] = tm; load(tm.logo); if (tm.face) load(tm.face); }, topDo: function (i) { topDo(i); }, btnPos: btnPos, topPos: topPos, replay: function () { return !!rep; }, skip: function () { rep = null; } };
   window.__fourd = D4;
