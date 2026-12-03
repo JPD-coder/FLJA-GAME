@@ -18,7 +18,7 @@ img { max-width: 100%; }
 [hidden] { display: none !important; }
 </style>
 <script>
-window.FL_BUILD = "20261203174615";
+window.FL_BUILD = "20261203180953";
 window.FL_RELAY = "wss://relay-production-5e78c1a2.up.railway.app/ws";
 window.FL_STATS = "https://relay-production-5e78c1a2.up.railway.app/t";
 window.FL_FEEDBACK = "https://relay-production-5e78c1a2.up.railway.app/feedback";
@@ -2300,8 +2300,8 @@ window.FLFeedback = (function () {
     seg($('optLevel'), [['normal', 'Normal'], ['easy', 'Easy'], ['hard', 'Hard']], cfg.level, 'level');
     seg($('optPace'), [['standard', 'Normal'], ['relaxed', 'Easy'], ['pro', 'Hard']], cfg.pace, 'pace');
     seg($('optSound'), [['on', 'On'], ['off', 'Off']], cfg.sound ? 'on' : 'off', 'sound');
-    $('optViewRow').hidden = !MULTI || !!window.FL_VIEW3; if (MULTI) seg($('optView'), [['aerial', 'Professional'], ['side', 'Amateur'], ['table', 'Cocktail Table'], ['4d', '4D'], ['vintage', '90s Throwback'], ['retro', '80s Retro'], ['sixties', 'Vintage']].filter(function (m) { return m[0] === 'table' || m[0] === '4d' || viewOK(m[0]); }), cfg.table === '4d' ? '4d' : cfg.table ? 'table' : view, 'view');
-    if (MULTI) { var SHORT = { aerial: 'Professional', side: 'Amateur', table: 'Cocktail Table', '4d': '4D', vintage: '90s Throwback', retro: '80s Retro', sixties: 'Vintage' }; [].forEach.call($('optView').querySelectorAll('button'), function (vb) { vb.innerHTML = '<span class="vlong">' + esc(vb.textContent) + '</span><span class="vshort">' + SHORT[vb.dataset.v] + '</span>'; }); }
+    $('optViewRow').hidden = !MULTI || !!window.FL_VIEW3; if (MULTI) seg($('optView'), [['aerial', 'Professional'], ['side', 'Amateur'], ['table', 'Cocktail Table'], ['4d', 'Professional 360\u00b0 View'], ['vintage', '90s Throwback'], ['retro', '80s Retro'], ['sixties', 'Vintage']].filter(function (m) { return m[0] === 'table' || m[0] === '4d' || viewOK(m[0]); }), cfg.table === '4d' ? '4d' : cfg.table ? 'table' : view, 'view');
+    if (MULTI) { var SHORT = { aerial: 'Professional', side: 'Amateur', table: 'Cocktail Table', '4d': 'Professional 360\u00b0 View', vintage: '90s Throwback', retro: '80s Retro', sixties: 'Vintage' }; [].forEach.call($('optView').querySelectorAll('button'), function (vb) { vb.innerHTML = '<span class="vlong">' + esc(vb.textContent) + '</span><span class="vshort">' + SHORT[vb.dataset.v] + '</span>'; }); }
     seg($('optType'), [['singles', 'Singles'], ['doubles', 'Doubles']], cfg.singles ? 'singles' : 'doubles', 'type');
     var ft = $('faceToggle'); ft.hidden = !cfg.singles; ft.textContent = 'Be The Star of Your Team ' + (window.FL_FACEOPEN ? '\u2212' : '+'); ft.setAttribute('aria-expanded', String(!!window.FL_FACEOPEN));
     if (!ft.onclick) ft.onclick = function () { window.FL_FACEOPEN = !window.FL_FACEOPEN; buildSetup(); };
@@ -2585,11 +2585,11 @@ window.FLFeedback = (function () {
     var tx = $('wzSelfieTxt'); if (tx) tx.innerHTML = faceImg ? 'Change Your Picture' : 'Take a Selfie or Upload a Picture<br>to Star in Your Own Game';
     if (WZ.step === 5) {
       var hv = cfg.table === '4d' ? '4d' : cfg.table ? 'table' : view;
-      $('wzHvMode').innerHTML = [['aerial', 'Professional'], ['side', 'Amateur'], ['table', 'Cocktail Table'], ['4d', '4D']].filter(function (m) { return m[0] === 'table' || m[0] === '4d' || viewOK(m[0]); }).map(function (m) { return '<button type="button" data-wz="hvmode-' + m[0] + '" aria-pressed="' + (m[0] === hv) + '">' + m[1] + '</button>'; }).join('');
+      $('wzHvMode').innerHTML = [['aerial', 'Professional'], ['side', 'Amateur'], ['table', 'Cocktail Table'], ['4d', 'Professional 360\u00b0 View']].filter(function (m) { return m[0] === 'table' || m[0] === '4d' || viewOK(m[0]); }).map(function (m) { return '<button type="button" data-wz="hvmode-' + m[0] + '" aria-pressed="' + (m[0] === hv) + '">' + m[1] + '</button>'; }).join('');
     }
     if (WZ.step === 4) {
       var curV = cfg.table === '4d' ? '4d' : cfg.table ? 'table' : view;
-      $('wzView').innerHTML = [['aerial', 'Professional'], ['side', 'Amateur'], ['table', 'Cocktail Table'], ['4d', '4D'], ['vintage', '90s Throwback'], ['retro', '80s Retro'], ['sixties', 'Vintage']].filter(function (m) { return m[0] === 'table' || m[0] === '4d' || viewOK(m[0]); }).map(function (m) { return '<option value="' + m[0] + '"' + (m[0] === curV ? ' selected' : '') + '>' + m[1] + '</option>'; }).join('');
+      $('wzView').innerHTML = [['aerial', 'Professional'], ['side', 'Amateur'], ['table', 'Cocktail Table'], ['4d', 'Professional 360\u00b0 View'], ['vintage', '90s Throwback'], ['retro', '80s Retro'], ['sixties', 'Vintage']].filter(function (m) { return m[0] === 'table' || m[0] === '4d' || viewOK(m[0]); }).map(function (m) { return '<option value="' + m[0] + '"' + (m[0] === curV ? ' selected' : '') + '>' + m[1] + '</option>'; }).join('');
       var list = groupList(cfg.comp);
       for (var t = 0; t < 2; t++) {
         var sel = $('wzT' + t), h = '<option value=""' + (picked[t] ? '' : ' selected') + ' disabled>' + (cfg.comp === 'world' ? 'Pick a Country' : 'Pick a Team') + '</option>';
@@ -3393,7 +3393,7 @@ window.FLFeedback = (function () {
     s.innerHTML = '<option value="">Pick Your Team</option>' + chTeams().map(function (k) { return '<option value="' + k + '">' + esc(chName(k)) + (k === EXI && EXG ? ' (code ' + esc(EXG.code) + ')' : '') + '</option>'; }).join('') + (CH.g === 'league' ? '<option value="code">Expansion Team Code\u2026</option>' : '');
     s.value = CH.me >= 0 ? String(CH.me) : '';
     var curV = cfg.table === '4d' ? '4d' : cfg.table ? 'table' : view;
-    $('chView').innerHTML = [['aerial', 'Professional'], ['side', 'Amateur'], ['table', 'Cocktail Table'], ['4d', '4D'], ['vintage', '90s Throwback'], ['retro', '80s Retro'], ['sixties', 'Vintage']].filter(function (m) { return m[0] === 'table' || m[0] === '4d' || viewOK(m[0]); }).map(function (m) { return '<option value="' + m[0] + '"' + (m[0] === curV ? ' selected' : '') + '>' + m[1] + '</option>'; }).join('');
+    $('chView').innerHTML = [['aerial', 'Professional'], ['side', 'Amateur'], ['table', 'Cocktail Table'], ['4d', 'Professional 360\u00b0 View'], ['vintage', '90s Throwback'], ['retro', '80s Retro'], ['sixties', 'Vintage']].filter(function (m) { return m[0] === 'table' || m[0] === '4d' || viewOK(m[0]); }).map(function (m) { return '<option value="' + m[0] + '"' + (m[0] === curV ? ' selected' : '') + '>' + m[1] + '</option>'; }).join('');
     var xb = $('chExp'); xb.hidden = CH.g !== 'league'; xb.innerHTML = EX ? 'Edit Expansion Team<small>' + esc(EX.name) + ' \u00b7 ' + esc(EX.code || '') + '</small>' : 'Buy an Expansion Team<small>$499 per year</small>';
     var dd = $('chDraft'), sv = dfLoad(); dd.hidden = CH.g !== 'league';
     dd.innerHTML = '<option value="live">Live Draft \u00b7 You Pick Your Roster</option><option value="skip">Skip Draft \u00b7 CPU Picks All Rosters</option>' + (sv ? '<option value="saved">My Saved Team \u00b7 ' + esc(ROSTER[sv.me] ? ROSTER[sv.me].name : '') + ' (' + esc(sv.at || '') + ')</option>' : '');
@@ -5608,7 +5608,7 @@ window.FLFeedback = (function () {
     pmDraw(); dPaint();
   }
   function promoBuild() {
-    var P = PROMO, NAMES = { aerial: 'Professional', side: 'Amateur', table: 'Cocktail Table', '4d': '4D' }, st = document.createElement('style'), F = 'var(--body,system-ui,sans-serif)';
+    var P = PROMO, NAMES = { aerial: 'Professional', side: 'Amateur', table: 'Cocktail Table', '4d': 'Professional 360\u00b0 View' }, st = document.createElement('style'), F = 'var(--body,system-ui,sans-serif)';
     st.textContent = '#promo .pm-back{color:#c9a55c;font:600 13px/1 ' + F + ';letter-spacing:.12em;text-transform:uppercase;text-decoration:none;padding:6px 0;background:none;border:0;cursor:pointer}' +
       '#promo{position:fixed;inset:0;z-index:10040;background:#07070a;color:#f2efe6;overflow:auto;-webkit-overflow-scrolling:touch;display:flex;justify-content:center;font-family:' + F + '}' +
       '#promo[hidden]{display:none}body.promo-open{overflow:hidden}' +
@@ -6814,7 +6814,7 @@ window.Table = (function (T2) {
   }
   var FT = null, ST = null;
   var ADZ = [{ n: 'Silver Palm Capital', u: 'https://silverpalmcapital.com', w: 's', a: 205, b: 452, h0: 341, h1: 511 }, { n: 'The Casino at Dania Beach', u: 'https://casinodaniabeach.com/jai-alai/', w: 's', a: 452, b: 695, h0: 341, h1: 511 },
-    { n: 'Open Book', u: 'https://jpd-coder.github.io/OBAC/', w: 's', a: 800, b: 1204, h0: 341, h1: 511 }, { n: 'Rewyld', u: 'https://rewyld.ai/', w: 's', a: 1304, b: 1806, h0: 341, h1: 511 },
+    { n: 'Open Book', u: 'https://jpd-coder.github.io/OBAC/', w: 's', a: 1310, b: 1550, h0: 341, h1: 511 }, { n: 'Rewyld', u: 'https://rewyld.ai/', w: 's', a: 1550, b: 1806, h0: 341, h1: 511 },
     { n: 'The Casino at Dania Beach', u: 'https://casinodaniabeach.com/jai-alai/', w: 'f', a: 120, b: 449, h0: 183, h1: 262 }, { n: 'Silver Palm Capital', u: 'https://silverpalmcapital.com', w: 'f', a: 120, b: 449, h0: 71, h1: 183 }];
   function walls() {                                                 /* the wall pictures, made once: the house marks moved to the middle of the front wall, Open Book added to the side wall */
     var im, g, t, tg;
@@ -6822,8 +6822,7 @@ window.Table = (function (T2) {
       t = document.createElement('canvas'); t.width = 410; t.height = 220; tg = t.getContext('2d'); tg.drawImage(FT, 150, 38, 410, 220, 0, 0, 410, 220);
       g.drawImage(FT, 150, 264, 410, 96, 150, 38, 410, 224); g.globalCompositeOperation = 'lighten'; g.drawImage(t, 150, 89); g.globalCompositeOperation = 'source-over'; } catch (e) { FT = null; } }
     if (!ST && ok(img['fronton6.jpg'])) { try { im = img['fronton6.jpg']; ST = document.createElement('canvas'); ST.width = 1746; ST.height = 563; g = ST.getContext('2d'); g.drawImage(im, 132, 92, 1746, 563, 0, 0, 1746, 563);
-      g.fillStyle = '#04060a'; g.fillRect(668, 13, 404, 183); g.strokeStyle = '#b89a5e'; g.lineWidth = 3; g.strokeRect(669.5, 14.5, 401, 180); g.strokeStyle = 'rgba(184,154,94,.45)'; g.lineWidth = 1; g.strokeRect(675.5, 20.5, 389, 168);
-      g.save(); g.translate(870 - 150, 105); g.scale(0.66, 0.66); g.fillStyle = '#fff'; for (var sd = -1; sd <= 1; sd += 2) { g.beginPath(); g.moveTo(sd * 4, -30); g.quadraticCurveTo(sd * 28, -46, sd * 56, -34); g.lineTo(sd * 56, 28); g.quadraticCurveTo(sd * 28, 16, sd * 4, 34); g.closePath(); g.fill(); }
+      g.save(); g.translate(1214, 105); g.scale(0.42, 0.42); g.fillStyle = '#fff'; for (var sd = -1; sd <= 1; sd += 2) { g.beginPath(); g.moveTo(sd * 4, -30); g.quadraticCurveTo(sd * 28, -46, sd * 56, -34); g.lineTo(sd * 56, 28); g.quadraticCurveTo(sd * 28, 16, sd * 4, 34); g.closePath(); g.fill(); }
       g.font = 'bold 70px Georgia,"Times New Roman",serif'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText('Open Book', 76, 4, 370); g.restore(); } catch (e) { ST = null; } }
   }
   var adBox = null;
@@ -7106,9 +7105,9 @@ window.Table = (function (T2) {
     } else { ctx.fillStyle = '#07070a'; ctx.fillRect(0, 0, W, H); adLinks(false); }
     if (game && mode === 'play') drawControls();
     drawBits(dt); drawHud();
-    if (mode === 'intro') panel(['4D', 'Stand on the court, behind your player.', 'Move with the stick.', 'Serve when lines 4 and 7 flash red.', 'Throw with the shot buttons.'], 'TAP TO PLAY');
+    if (mode === 'intro') panel(['PROFESSIONAL 360\u00b0 VIEW', 'Stand on the court, behind your player.', 'Move with the stick.', 'Serve when lines 4 and 7 flash red.', 'Throw with the shot buttons.'], 'TAP TO PLAY');
     else if (mode === 'over') panel([O.teams[game.winner].n.toUpperCase() + (O.teams[game.winner].one ? ' WINS' : ' WIN'), game.score[0] + ' \u2013 ' + game.score[1]], 'PLAY AGAIN', true);
-    else if (tip) panel(['HOW TO PLAY 4D', 'You stand behind your player, looking at the front wall.', 'Move: push the stick, bottom left.', 'Serve: tap SERVE when lines 4 and 7 flash red.', 'Throw: tap a shot button once you catch it.', 'The ring on the floor is where their throw will land.', 'Look around: drag the court. Double tap to face front.'], 'GOT IT');
+    else if (tip) panel(['PROFESSIONAL 360\u00b0 VIEW', 'You stand behind your player, looking at the front wall.', 'Move: push the stick, bottom left.', 'Serve: tap SERVE when lines 4 and 7 flash red.', 'Throw: tap a shot button once you catch it.', 'The ring on the floor is where their throw will land.', 'Look around: drag the court. Double tap to face front.'], 'GOT IT');
     else if (paused) panel(['PAUSED'], 'TAP TO PLAY ON');
     if (mode !== 'play' || tip || paused) drawHud();
   }
