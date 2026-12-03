@@ -18,7 +18,7 @@ img { max-width: 100%; }
 [hidden] { display: none !important; }
 </style>
 <script>
-window.FL_BUILD = "20261203180953";
+window.FL_BUILD = "20261203191718";
 window.FL_RELAY = "wss://relay-production-5e78c1a2.up.railway.app/ws";
 window.FL_STATS = "https://relay-production-5e78c1a2.up.railway.app/t";
 window.FL_FEEDBACK = "https://relay-production-5e78c1a2.up.railway.app/feedback";
@@ -6632,8 +6632,12 @@ window.Table = (function (T2) {
   function inset(sd) { sd = sd || 'top'; try { var d = document.createElement('div'); d.style.cssText = 'position:fixed;top:0;left:0;height:0;padding-top:env(safe-area-inset-' + sd + ',0px);visibility:hidden'; document.body.appendChild(d); var v = parseFloat(getComputedStyle(d).paddingTop) || 0; document.body.removeChild(d); return v; } catch (e) { return 0; } }
   function layout() {
     var vv = window.visualViewport, de = document.documentElement;
-    W = (vv && vv.width ? Math.round(vv.width * (vv.scale || 1)) : 0) || window.innerWidth || de.clientWidth;
-    H = (vv && vv.height ? Math.round(vv.height * (vv.scale || 1)) : 0) || window.innerHeight || de.clientHeight;
+    /* the part of the page that is really on the glass: the smallest of every measure the phone gives, and never more than the screen itself */
+    var pr = null; try { var pd = document.createElement('div'); pd.style.cssText = 'position:fixed;left:0;top:0;right:0;bottom:0;visibility:hidden;pointer-events:none'; document.body.appendChild(pd); pr = pd.getBoundingClientRect(); document.body.removeChild(pd); } catch (e) { pr = null; }
+    var ws = [vv && vv.width, window.innerWidth, de.clientWidth, pr && pr.width].filter(function (n) { return n > 50; }), hs = [vv && vv.height, window.innerHeight, de.clientHeight, pr && pr.height].filter(function (n) { return n > 50; });
+    W = Math.round(Math.min.apply(null, ws)); H = Math.round(Math.min.apply(null, hs));
+    var sl = Math.max(screen.width || 0, screen.height || 0), ss = Math.min(screen.width || 0, screen.height || 0);
+    if (ss > 50) { if (W > H) { W = Math.min(W, sl); H = Math.min(H, ss); } else { W = Math.min(W, ss); H = Math.min(H, sl); } }
     sw0 = window.innerWidth; sh0 = window.innerHeight; dpr = Math.min(window.devicePixelRatio || 1, 3); sat = inset(); var sab = inset('bottom'), sal = inset('left'), sar = inset('right');
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.width = W + 'px'; cv.style.height = H + 'px';
     var tall = H >= W, m = Math.min(W, H);
@@ -7036,8 +7040,8 @@ window.Table = (function (T2) {
       if (i === 0) { live = hold; col = serve ? (serveOK ? '#ff2a1a' : '#f2efe6') : SHOTCOL[0]; lab = serve || !game ? O.names[0] : O.names[1]; }
       else { live = hold && !serve; col = SHOTCOL[s]; lab = O.names[s + 1]; }
       var dark = col === '#fcfc04' || col === '#c6ee32' || col === '#3cb5e4' || col === '#f2efe6';
-      ctx.globalAlpha = live ? 1 : (i > 0 && serve ? 0.5 : 0.78); ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.beginPath(); ctx.arc(b.x, b.y + 3, b.r + 1, 0, 6.3); ctx.fill(); ctx.fillStyle = hit ? '#ffffff' : col; ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, 6.3); ctx.fill();
-      ctx.strokeStyle = live ? '#ffffff' : 'rgba(255,255,255,.7)'; ctx.lineWidth = live ? 3 : 2; ctx.stroke();
+      ctx.globalAlpha = 1; ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.beginPath(); ctx.arc(b.x, b.y + 3, b.r + 1, 0, 6.3); ctx.fill(); ctx.fillStyle = hit ? '#ffffff' : col; ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, 6.3); ctx.fill();
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = live ? 4 : 2.5; ctx.stroke(); if (!live) { ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, 6.3); ctx.fill(); }
       ctx.fillStyle = hit || dark ? '#0b0c0f' : '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; var parts = String(lab).split(/[ -]/), fs = i === 0 ? 20 : 13;
       if (parts.length > 1 && i > 0) { fit(parts[0], b.r * 1.6, fs, '800 ', DISP); ctx.fillText(parts[0], b.x, b.y - fs * 0.52); fit(parts[1], b.r * 1.6, fs, '800 ', DISP); ctx.fillText(parts[1], b.x, b.y + fs * 0.6); }
       else { fit(lab, b.r * 1.65, fs, '800 ', DISP); ctx.fillText(lab, b.x, b.y + 1); }
@@ -7061,7 +7065,7 @@ window.Table = (function (T2) {
   function frame(now) {
     if (!running) return; raf = requestAnimationFrame(frame);
     var dt = Math.min(0.05, (now - last) / 1000 || 0); last = now; T += dt;
-    var vq = window.visualViewport; if (window.innerWidth !== sw0 || window.innerHeight !== sh0 || (vq && Math.abs(vq.width - W) > 1 && Math.abs(vq.height - H) > 1)) layout();
+    var vq = window.visualViewport; if (window.innerWidth !== sw0 || window.innerHeight !== sh0 || (vq && (vq.height < H - 1 || vq.width < W - 1))) layout();
     if (rep && !paused) { if (rep.hold > 0) rep.hold -= dt; else { rep.i += dt * 60 * 0.62; if (rep.i >= rep.fr.length - 1) rep = null; } }
     if (game && mode !== 'intro' && !paused && !tip && !rep) {
       var inp = { dir: 0, lat: 0 };
