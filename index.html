@@ -18,7 +18,7 @@ img { max-width: 100%; }
 [hidden] { display: none !important; }
 </style>
 <script>
-window.FL_BUILD = "20261203204656";
+window.FL_BUILD = "20261203205754";
 window.FL_RELAY = "wss://relay-production-5e78c1a2.up.railway.app/ws";
 window.FL_STATS = "https://relay-production-5e78c1a2.up.railway.app/t";
 window.FL_FEEDBACK = "https://relay-production-5e78c1a2.up.railway.app/feedback";
@@ -6745,7 +6745,7 @@ window.Table = (function (T2) {
   function fightOK() { if (window.FL_FIGHT_ON) return true; try { return localStorage.getItem('flja-fight') === '1' || sessionStorage.getItem('flja-fight') === '1'; } catch (e) { return false; } }
   function cheatOK(n) { if (window['FL_' + n.toUpperCase() + '_ON']) return true; try { return localStorage.getItem('flja-' + n) === '1' || sessionStorage.getItem('flja-' + n) === '1'; } catch (e) { return false; } }
   function cheats() { return fightOK() || cheatOK('speed'); }
-  function shown(i) { var s = BTNS[i].s, sv = !game || !!game.flags.serve; if (s === 'F') return !sv && fightOK(); if (s === 'Z') return !sv && cheatOK('speed'); if (i === 0) return sv || !cheats(); if (i === 7) return !sv && cheats(); return !sv; }
+  function shown(i) { var s = BTNS[i].s, sv = !game || game.phase !== 'rally'; if (s === 'F') return !sv && fightOK(); if (s === 'Z') return !sv && cheatOK('speed'); if (i === 0) return sv || !cheats(); if (i === 7) return !sv && cheats(); return !sv; }
   function btnAt(p) { for (var i = 0; i < BTNS.length; i++) { if (!shown(i)) continue; var b = btnPos(i); if (Math.hypot(p.x - b.x, p.y - b.y) < b.r + 6) return i; } return -1; }
   function topAt(p) { for (var i = 0; i < TOP.length; i++) { var b = topPos(i); if (p.x >= b.x - 4 && p.x <= b.x + b.w + 4 && p.y >= b.y - 4 && p.y <= b.y + b.h + 4) return i; } return -1; }
   function setJoy(p) { var dx = (p.x - joy.ox) / L.jr, dy = (p.y - joy.oy) / L.jr, m = Math.hypot(dx, dy); if (m > 1) { joy.ox += (dx - dx / m) * L.jr; joy.oy += (dy - dy / m) * L.jr; dx /= m; dy /= m; } joy.x = dx; joy.y = dy; }
@@ -7036,7 +7036,7 @@ window.Table = (function (T2) {
     if (rep) { var rw = Math.min(W * 0.62, 250), rx = W - rw - 8, ry = L.top + 78; ctx.fillStyle = 'rgba(179,32,44,.92)'; ctx.fillRect(rx, ry, rw, 40); ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.font = 'italic 900 18px ' + DISP; ctx.fillText('REPLAY \u00b7 FROM THE STANDS', rx + rw / 2, ry + 14); ctx.font = '600 10.5px ' + BODY; ctx.fillText('Tap anywhere to skip', rx + rw / 2, ry + 30); }
   }
   function drawControls() {
-    var serve = game && game.flags.serve, hold = holding() && !paused && !rep, i;
+    var serve = !game || game.phase !== 'rally', hold = holding() && !paused && !rep, i;
     ctx.fillStyle = 'rgba(255,255,255,.10)'; ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 1.5; var jx = joy.id != null ? joy.ox : L.jx, jy = joy.id != null ? joy.oy : L.jy;
     ctx.beginPath(); ctx.arc(jx, jy, L.jr, 0, 6.3); ctx.fill(); ctx.stroke();
     ctx.fillStyle = 'rgba(255,255,255,.92)'; ctx.beginPath(); ctx.arc(jx + joy.x * L.jr * 0.72, jy + joy.y * L.jr * 0.72, L.jr * 0.42, 0, 6.3); ctx.fill();
