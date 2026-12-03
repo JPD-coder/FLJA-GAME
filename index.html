@@ -18,7 +18,7 @@ img { max-width: 100%; }
 [hidden] { display: none !important; }
 </style>
 <script>
-window.FL_BUILD = "20261203172549";
+window.FL_BUILD = "20261203173003";
 window.FL_RELAY = "wss://relay-production-5e78c1a2.up.railway.app/ws";
 window.FL_STATS = "https://relay-production-5e78c1a2.up.railway.app/t";
 window.FL_FEEDBACK = "https://relay-production-5e78c1a2.up.railway.app/feedback";
@@ -4896,8 +4896,9 @@ window.FLFeedback = (function () {
     var sheet = sheetFor(p.team, p); if (!sheet) return;
     var name = 'ready', t = game.t;
     if (st.arc > 0) name = 'jump';
-    else if (st.throwing) name = p.shot === 4 ? 'backhand' : st.u < 0.36 ? 'windup' : 'release';
-    else if (st.holding) name = p.holdT < 0.16 ? 'catch' : 'ready';
+    else if (st.throwing) name = p.shot === 4 ? 'backhand' : st.u < (p._wound ? 0.1 : 0.5) ? 'windup' : 'release';
+    else if (st.holding) name = p.holdT < 0.16 ? 'catch' : game.flags.serve ? 'ready' : 'windup';   /* the arm goes back with the ball, then comes through on the throw */
+    if (st.holding) p._wound = name === 'windup'; else if (!st.throwing) p._wound = false;
     else if (st.mv > 0.12) name = Math.sin(st.ph * 1.7) > 0 ? 'run1' : 'run2';
     else if (st.receiving && game.flags.hitFront && Math.abs(game.ball.x - p.x) < 300) name = 'catch';
     var urgent = st.arc > 0 || st.throwing || st.holding;
@@ -4928,7 +4929,7 @@ window.FLFeedback = (function () {
       if (!PROMO) { ctx.lineCap = 'round'; ctx.strokeStyle = (KIT[p.team].nk || KIT[p.team]).helm; ctx.lineWidth = 18 * k; ctx.beginPath(); ctx.arc(0, 0, fr + 2 * k, Math.PI * 1.2, Math.PI * 1.8); ctx.stroke(); }
       ctx.restore();
     }
-    var pk = HVP ? (f.px != null ? [f.px, f.py] : [f.jx + 60, f.jy + 60]) : name === 'catch' ? [214, 44] : [262, 270];
+    var pk = HVP ? (f.px != null ? [f.px, f.py] : [f.jx + 60, f.jy + 60]) : name === 'catch' ? [214, 44] : name === 'windup' ? [300, 190] : [262, 270];
     p._tipS = { X: ox + pk[0] * k, Y: oy + pk[1] * k, r: C.R * 1.1 * q.sc };
     if (st.mine) {
       var fs = Math.max(26, 12 / cssScale), ty = oy - 10;
@@ -6706,9 +6707,10 @@ window.Table = (function (T2) {
     });
     game.events.length = 0;
   }
+  var wnd = [];
   function snap() {
-    var b = bw();
-    return { b: b, held: game.holder, hard: game.hard | 0, me: mine().i, P: game.players.map(function (p) { return { i: p.i, x: p.x, z: p.z, team: p.team, out: !!p.out, face: p.face, jump: p.jump || 0, run: p.run || 0, mv: Math.abs(p.vx) > 20 || !!p.lz, anim: p.anim || 0, holdT: p.holdT || 0, shot: p.shot | 0 }; }), lastTeam: game.lastTeam };
+    var b = bw(), sv = !!game.flags.serve; game.players.forEach(function (p) { if (game.holder === p.i) wnd[p.i] = !sv && p.holdT >= 0.16; else if (!(p.anim > 0)) wnd[p.i] = false; });
+    return { b: b, held: game.holder, hard: game.hard | 0, me: mine().i, P: game.players.map(function (p) { return { i: p.i, x: p.x, z: p.z, team: p.team, out: !!p.out, face: p.face, jump: p.jump || 0, run: p.run || 0, mv: Math.abs(p.vx) > 20 || !!p.lz, anim: p.anim || 0, holdT: p.holdT || 0, shot: p.shot | 0, w: !!wnd[p.i] }; }), lastTeam: game.lastTeam, serve: sv };
   }
 
   /* ---- input ---- */
@@ -6868,8 +6870,8 @@ window.Table = (function (T2) {
   function logoDisc(src, x, y, r, ringC) { var im = img[src]; ctx.save(); ctx.beginPath(); ctx.arc(x, y, r, 0, 6.3); ctx.fillStyle = '#0b0c0f'; ctx.fill(); ctx.clip(); if (ok(im)) { var s = Math.max(r * 2 / im.naturalWidth, r * 2 / im.naturalHeight); ctx.drawImage(im, x - im.naturalWidth * s / 2, y - im.naturalHeight * s / 2, im.naturalWidth * s, im.naturalHeight * s); } ctx.restore(); if (ringC) { ctx.strokeStyle = ringC; ctx.lineWidth = Math.max(1, r * 0.12); ctx.beginPath(); ctx.arc(x, y, r, 0, 6.3); ctx.stroke(); } }
   function poseOf(p, st) {
     if (p.jump > 0) return 'jump';
-    if (p.anim > 0) return p.shot === 4 ? 'backhand' : p.anim > 0.18 ? 'windup' : 'release';
-    if (st.held === p.i) return p.holdT < 0.16 ? 'catch' : 'ready';
+    if (p.anim > 0) return p.shot === 4 ? 'backhand' : p.anim > (p.w ? 0.255 : 0.14) ? 'windup' : 'release';   /* the arm goes back, then comes through */
+    if (st.held === p.i) return p.holdT < 0.16 ? 'catch' : st.serve ? 'ready' : 'windup';
     if (p.mv) return Math.sin(p.run * 0.0765) > 0 ? 'run1' : 'run2';
     if (st.held < 0 && st.lastTeam != null && st.lastTeam !== p.team && Math.abs(st.b[2] - p.x) < 300) return 'catch';
     return 'ready';
@@ -6885,7 +6887,8 @@ window.Table = (function (T2) {
     if (me && !replay) { pts = []; for (i = 0; i < 24; i++) pts.push([wx + Math.cos(i / 24 * 6.283) * 50, 0.5, p.x + Math.sin(i / 24 * 6.283) * 50]); if (path3(pts)) { ctx.strokeStyle = GOLD; ctx.globalAlpha = 0.75 + 0.25 * Math.sin(T * 6); ctx.lineWidth = Math.max(1.5, 3.4 * fp.k); ctx.stroke(); ctx.globalAlpha = 1; } }
     ctx.save(); ctx.translate(X, Y + up * 0.5); ctx.scale(flip, -0.82); ctx.globalAlpha = 0.14; ctx.drawImage(sheet, f.x, f.y, f.w, f.h, -f.ax * k, -f.h * k, f.w * k, f.h * k); ctx.restore();   /* his reflection in the polished floor */
     ctx.save(); ctx.translate(X, Y - up); ctx.scale(flip, 1); ctx.drawImage(sheet, f.x, f.y, f.w, f.h, -f.ax * k, -f.h * k, f.w * k, f.h * k); ctx.restore();
-    var ox = X - f.ax * k, oy = Y - up - f.h * k, t = O.teams[p.team];
+    var ox = X - f.ax * k, oy = Y - up - f.h * k, t = O.teams[p.team], nm = poseOf(p, st);
+    if (st.held === p.i) { var pk = back ? (nm === 'catch' ? [214, 44] : nm === 'windup' ? [300, 190] : [262, 270]) : (nm === 'catch' ? [300, 60] : nm === 'windup' ? [34, 112] : [330, 150]), bx = X + flip * (pk[0] - f.ax) * k, by = oy + pk[1] * k, br = Math.max(2.2, 7 * fp.k); ctx.fillStyle = '#f4f2ea'; ctx.beginPath(); ctx.arc(bx, by, br, 0, 6.3); ctx.fill(); }
     if (back && f.jx != null) {                                                                                  /* the team's mark on the back of the jersey */
       var mk = S4.mark(p.team), cx = ox + f.jx * k, cy = oy + (f.jy + 2) * k, cr = f.jw * 0.3 * k;
       if (mk) { if (mk.big) cr *= 1.12; ctx.fillStyle = mk.bg; ctx.beginPath(); ctx.arc(cx, cy, cr * 1.12, 0, 6.3); ctx.fill();
