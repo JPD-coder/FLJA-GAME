@@ -870,7 +870,7 @@ window.Table = (function () {
     if (!running) { running = true; last = performance.now(); raf = requestAnimationFrame(frame); }
   }
   function close() { running = false; cancelAnimationFrame(raf); if (cv) { cv.style.display = 'none'; } keys = {}; }
-  var api = { open: open, close: close, isOpen: function () { return running; }, score: function () { return game ? game.score.slice() : null; },
+  var api = { KPW: KPW, SNK: SNK, open: open, close: close, isOpen: function () { return running; }, score: function () { return game ? game.score.slice() : null; },
     game: function () { return game; }, L: function () { return L; }, Xz: Xz, Y: Y, btnPos: btnPos, topPos: topPos, mode: function () { return mode; }, tip: function () { return tip; }, paused: function () { return paused; }, pause: function () { if (mode === 'play') paused = true; }, resume: function () { paused = false; }, setTeam: function (i, tm) { O.teams[i] = tm; load(tm.logo); if (tm.face) load(tm.face); }, ad: function () { return adv; }, topDo: function (i) { topDo(i); }, serveOK: function () { return serveOK; }, geo: function () { return { turn: turn, ox: ox, W: W, H: H, vw: vw, vh: vh }; } };
   window.__table = api;
   if (document.getElementById('tableCv')) open(null);               // the test page: straight in, with the defaults
