@@ -18,7 +18,7 @@ img { max-width: 100%; }
 [hidden] { display: none !important; }
 </style>
 <script>
-window.FL_BUILD = "20261204134901";
+window.FL_BUILD = "20261204182714";
 window.FL_RELAY = "wss://relay-production-5e78c1a2.up.railway.app/ws";
 window.FL_STATS = "https://relay-production-5e78c1a2.up.railway.app/t";
 window.FL_FEEDBACK = "https://relay-production-5e78c1a2.up.railway.app/feedback";
@@ -2398,7 +2398,7 @@ window.FLFeedback = (function () {
         '<div class="wz-fine">*Images are never stored or shared.</div>' +
         '<div class="wz-card"><h3>Player 1</h3><p class="wz-only" id="wzCourtNote" hidden>League, World &amp; Dania Beach Game Only</p><div class="wz-court wz-court-top" id="wzCourt" hidden></div><p class="wz-only">League &amp; World Game Only</p><div class="seg wz-seg" id="wzWho"></div></div>' +
         '<div class="wz-card"><h3>Player 2</h3><div class="seg wz-seg" id="wzP2"></div><div id="wzOnline" hidden></div></div>' +
-        '<div class="wz-card"><h3>Shot Buttons</h3><div class="seg wz-seg" id="wzLang"></div></div>' +
+        '<div class="wz-card"><h3>Shot Buttons</h3><div class="seg wz-seg" id="wzLang"></div><h3 style="margin-top:14px">Aim</h3><div class="seg wz-seg" id="wzAim"></div></div>' +
         '<button type="button" class="wz-next" data-wz="next">Next</button></section>' +
       '<section class="wz-step" id="wz3" hidden>' + wzTop(3, 'Choose Where to Play') + '<div class="wz-tiles">' +
         '<button type="button" class="wz-tile" data-wz="league"><img src="brand.png" alt=""><span><b>League Play</b><i>Six Club Teams</i></span></button>' +
@@ -2582,6 +2582,7 @@ window.FLFeedback = (function () {
     $('wzP2').innerHTML = '<button type="button" data-wz="p2cpu" aria-pressed="' + (WZ.p2 === 'cpu') + '">CPU</button><button type="button" data-wz="p2online" aria-pressed="' + (WZ.p2 === 'online') + '">Play a Friend or Foe</button>';
     $('wzOnline').hidden = WZ.p2 !== 'online';
     $('wzLang').innerHTML = '<button type="button" data-wz="lang-en" aria-pressed="' + (cfg.lang === 'en') + '">English</button><button type="button" data-wz="lang-es" aria-pressed="' + (cfg.lang !== 'en') + '">Espa\u00f1ol</button>';
+    if ($('wzAim')) $('wzAim').innerHTML = '<button type="button" data-wz="aim-on" aria-pressed="' + (cfg.guide !== false) + '">On</button><button type="button" data-wz="aim-off" aria-pressed="' + (cfg.guide === false) + '">Off</button>';
     var tx = $('wzSelfieTxt'); if (tx) tx.innerHTML = faceImg ? 'Change Your Picture' : 'Take a Selfie or Upload a Picture<br>to Star in Your Own Game';
     if (WZ.step === 5) {
       var hv = cfg.table === '4d' ? '4d' : cfg.table ? 'table' : view;
@@ -2628,6 +2629,7 @@ window.FLFeedback = (function () {
     if (a === 'p2cpu') { WZ.p2 = 'cpu'; if (net.role) netLeave(); wzPaint(); return true; }
     if (a === 'p2online') { WZ.p2 = 'online'; renderOnline(); wzPaint(); return true; }
     if (a === 'lang-en' || a === 'lang-es') { cfg.lang = a === 'lang-en' ? 'en' : 'es'; save(); wzPaint(); return true; }
+    if (a === 'aim-on' || a === 'aim-off') { cfg.guide = a === 'aim-on'; save(); wzPaint(); return true; }
     if (a === 'league' || a === 'world') { CH.on = false; WZ.champ = false; cfg.youK = cfg.cpuK = 1; if (CH.m) { cfg.level = 'normal'; cfg.pace = 'standard'; } setComp(a); picked = [false, false]; wzShow(4); return true; }
     if (a === 'champ' || a === 'cup') { var g = a === 'cup' ? 'world' : 'league'; if (g !== CH.g) { CH.g = g; CH.me = -1; CH.m = null; } WZ.champ = true; setComp(CH.g); wzShow(7); return true; }
     if (a === 'ex-open') { exOpen(); return true; }
@@ -3464,7 +3466,7 @@ window.FLFeedback = (function () {
   }
   function guideBtn() {                                             // one switch for the aiming circles and dotted paths that show where each shot will go
     var on = cfg.guide !== false;
-    return '<button type="button" class="langbtn guidebtn" data-mini="guide" aria-pressed="' + on + '" aria-label="Shot guide: show or hide where each shot will land">Shot Guide ' + (on ? 'On' : 'Off') + '</button>';
+    return '<button type="button" class="langbtn guidebtn" data-mini="guide" aria-pressed="' + on + '" aria-label="Aim: show or hide where each shot will land">Aim ' + (on ? 'On' : 'Off') + '</button>';
   }
   function buildPads() {
     var hs = humans(), n = 0, html = '';
@@ -3502,7 +3504,7 @@ window.FLFeedback = (function () {
       var four = function (only) {                                 // Amateur plays the two plain shots; Pro adds the two that take the side wall
         var set = shotSet().map(function (k) { return k + 1; }), out = '';   // button index = core shot + 1
         for (var q = 0; q < set.length; q++) out += sb(only, set[q]);
-        return out + langBtn();
+        return out + langBtn() + guideBtn();
       };
       var fBtn = function (only) { return '<button type="button" class="fightb" data-seat="' + s + '" data-fo="' + only + '" data-act="F" title="Fight \u2014 run at the other side and swing your cesta at him; keep tapping to keep fighting" aria-label="Fight"><img class="snk" src="' + KPOW + '" alt=""></button>'; };
       var zBtn = function (only) { return '<button type="button" class="fightb speedb" data-seat="' + s + '" data-fo="' + only + '" data-act="Z" title="Speed \u2014 dash to where the ball will land; keep tapping to bounce around the walls" aria-label="Speed"><img class="snk" src="' + SNKR + '" alt=""></button>'; };
@@ -3767,7 +3769,6 @@ window.FLFeedback = (function () {
   function moveTipClose() { var el = $('moveTip'); if (el) el.hidden = true; tipOpen = false; }
   if ($('moveTip')) { $('moveTip').addEventListener('click', function (e) { if (e.target.closest('.mt-x, .mt-go') || e.target.id === 'moveTip') moveTipClose(); }); }
   function startMatch(score) {
-    cfg.guide = true;                                    // the step menu lets them turn Wall Aim Assist off for the match
     if (window.FLFeedback && !net.role) window.FLFeedback.played(view);
     mode = 'match'; paused = false; trail = []; fxReset(); moveTip(); held = [{}, {}, {}, {}]; throwQ = [0, 0, 0, 0]; hardQ = [0, 0, 0, 0]; chg = [0, 0, 0, 0];
     if (net.role !== 'guest') track('start', (cfg.singles ? 'singles' : 'doubles') + '.' + cfg.comp + '.' + (net.role ? 'online' : cfg.seats[0] && cfg.seats[2] ? 'local' : 'cpu'));
@@ -3893,7 +3894,7 @@ window.FLFeedback = (function () {
     var tblTeam = function (t) { var r = ROSTER[cfg.pick[t]] || ROSTER[t], k = r.kit || {}, nk = k.nk || {};
       return { n: cfg.names[t] || r.name, face: PROMO ? promoWhoT(t).face : null, skin: PROMO ? promoWhoT(t).skin || null : null, one: !!PROMO, logo: r.crest || r.logo, c1: PROMO && promoWhoT(t).solo ? '#c8102e' : nk.helm || r.ui || k.jersey || '#f2efe6', c2: PROMO && promoWhoT(t).solo ? '#f4f4f0' : nk.belt || k.sash || '#c9a55c' }; }; window.__tblTeam = tblTeam; var tm = [0, 1].map(tblTeam);   // USA wears its crest, the other countries their flag, Hooters and Twin Peaks their own marks
     track('start', (cfg.singles ? 'singles' : 'doubles') + '.' + cfg.comp + (cfg.table === '4d' ? '.4d' : '.table'));
-    window.Table.open({ teams: tm, singles: !!cfg.singles, target: cfg.target, level: cfg.level, pace: PACE[cfg.pace] || 0.88, rebHold: rebHold(), aimK: aimK(), sound: !!cfg.sound, names: shotNames(), score: score || null, intro: false, d4: cfg.table === '4d', ads: window.FL_ADS ? adEvery() : 0, hooks: {
+    window.Table.open({ teams: tm, singles: !!cfg.singles, target: cfg.target, level: cfg.level, pace: PACE[cfg.pace] || 0.88, rebHold: rebHold(), aimK: aimK(), sound: !!cfg.sound, names: shotNames(), score: score || null, intro: false, d4: cfg.table === '4d', guide: cfg.guide !== false, ads: window.FL_ADS ? adEvery() : 0, hooks: {
       point: function (w) { pmPoint(w); },
       win: function (w, sc) { chOver(w === 0, sc); },
       menu: function () { PM.on = false; window.Table.close(); startDemo(); wzHome(); },
@@ -6618,7 +6619,7 @@ window.Table = (function () {
 window.Table = (function (T2) {
   'use strict';
   var C = Core.C, cv = null, ctx = null, O = null, running = false, raf = 0, bound = false, cur = T2;
-  var DEF = { teams: [{ n: 'Square Groupers', logo: 'team-a.png', c1: '#c6ee32', c2: '#fcfc04' }, { n: 'Peloteros', logo: 'team-b.png', c1: '#f52f9b', c2: '#3cb5e4' }], singles: true, target: 15, level: 'normal', pace: 0.88, rebHold: 2, sound: true, score: null, intro: true, ads: 0, hooks: {}, names: ['Serve', 'Throw', 'Rebound', 'Cut', 'Two-Wall', 'Side Wall'] };
+  var DEF = { teams: [{ n: 'Square Groupers', logo: 'team-a.png', c1: '#c6ee32', c2: '#fcfc04' }, { n: 'Peloteros', logo: 'team-b.png', c1: '#f52f9b', c2: '#3cb5e4' }], singles: true, target: 15, level: 'normal', pace: 0.88, rebHold: 2, sound: true, score: null, intro: true, ads: 0, hooks: {}, guide: true, names: ['Serve', 'Throw', 'Rebound', 'Cut', 'Two-Wall', 'Side Wall'] };
   var BTNS = [{ s: -1 }, { s: 1 }, { s: 3 }, { s: 2 }, { s: 4 }, { s: 'F' }, { s: 'Z' }, { s: 0 }];
   var TOP = [{ k: 'back', n: '\u2039 BACK' }, { k: 'menu', n: 'MENU' }, { k: 'mode', n: 'MODE' }, { k: 'music', n: '\u266a' }, { k: 'pause', n: '' }];
   var SHOTCOL = ['#f52f9b', '#3cb5e4', '#fcfc04', '#c6ee32', '#8f0bcd'];
@@ -7097,8 +7098,8 @@ window.Table = (function (T2) {
       var st = rep ? rep.fr[Math.min(rep.fr.length - 1, Math.floor(rep.i))] : snap(), me = null; st.P.forEach(function (p) { if (p.i === st.me) me = p; }); st.zone = 0; st.land = null; st.aim = null;
       if (!rep) {
         if (holding() && game.flags.serve) { var sp = game.players[game.holder], pr = Core.predict(Core.launch(sp, sp.aim, true, 0), Core.flagsFor(sp, true, 0), true); serveOK = !pr.fault && pr.bounceX != null && pr.bounceX >= C.ZONE_FAR && pr.bounceX <= C.ZONE_NEAR; if (!paused) glowPh += dt * 18; if (serveOK) st.zone = 0.45 + 0.55 * Math.abs(Math.sin(glowPh)); } else serveOK = false;
-        if (game.phase === 'rally' && game.holder < 0 && game.lastTeam === 1 && game.pred && game.pred.bounceX != null && !game.pred.fault) { st.land = [(game.flags.zT != null ? game.flags.zT : 0.5) * WZ, game.pred.bounceX]; st.landC = SHOTCOL[game.hard | 0] || '#fff'; }
-        if (holding() && !game.flags.serve) st.aim = lastZ < 0.38 ? 0.2 : lastZ > 0.62 ? 0.8 : 0.5;
+        if (O.guide !== false && game.phase === 'rally' && game.holder < 0 && game.lastTeam === 1 && game.pred && game.pred.bounceX != null && !game.pred.fault) { st.land = [(game.flags.zT != null ? game.flags.zT : 0.5) * WZ, game.pred.bounceX]; st.landC = SHOTCOL[game.hard | 0] || '#fff'; }
+        if (O.guide !== false && holding() && !game.flags.serve) st.aim = lastZ < 0.38 ? 0.2 : lastZ > 0.62 ? 0.8 : 0.5;
       }
       if (rep) {                                                                           /* a seat in the stands, turning with the ball */
         var fz = Math.max(C.BACK + 420, Math.min(C.FRONT - 420, st.b[2])); rep.fz = rep.fz == null ? fz : rep.fz + (fz - rep.fz) * Math.min(1, dt * 3);
