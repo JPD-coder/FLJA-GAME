@@ -18,7 +18,7 @@ img { max-width: 100%; }
 [hidden] { display: none !important; }
 </style>
 <script>
-window.FL_BUILD = "20261203212106";
+window.FL_BUILD = "20261204042605";
 window.FL_RELAY = "wss://relay-production-5e78c1a2.up.railway.app/ws";
 window.FL_STATS = "https://relay-production-5e78c1a2.up.railway.app/t";
 window.FL_FEEDBACK = "https://relay-production-5e78c1a2.up.railway.app/feedback";
@@ -1726,7 +1726,7 @@ window.FLFeedback = (function () {
     cfg.sv = 2;
     cfg.guide = true; cfg.target = 9; cfg.level = 'normal'; cfg.pace = 'standard'; cfg.singles = true;   // every visit opens on singles     // these always start here; they can be changed in Play Settings for the session
     cfg.comp = 'league'; cfg.pick = [0, 1];                       // every visit opens on Square Groupers vs Peloteros
-    cfg.view = 'aerial'; cfg.table = false;                       // every visit opens on Professional
+    cfg.view = 'aerial'; cfg.table = '4d';                        // every visit opens on Professional 360 View
     cfg.lang = 'en';                                              // every version opens in English; Espa\u00f1ol is one tap away for the visit
     cfg.who = 'men'; cfg.whoT = ['men', 'men'];                    // and with men playing; each team picks Men, Women or Mixed for that visit
     if (cfg.names[0] === 'Green') cfg.names[0] = 'Square Groupers';
@@ -1736,7 +1736,7 @@ window.FLFeedback = (function () {
   var HVP_PASS = ['boobs', 'wings'], hvpWant = false;   // either word opens it; capitals do not matter
   try { localStorage.removeItem('flja-hvp-pass'); } catch (e) { /* nothing kept */ }
   function hvpOpen() { return false; }
-  if (window.FL_LOOK2 && /[?&]hvp\b/.test(location.search)) { if (hvpOpen()) { cfg.comp = 'hvp'; cfg.pick = [12, 13]; if (cfg.view !== 'side') cfg.view = 'aerial'; } else hvpWant = true; }   // a link straight to Hoots vs Peaks
+  if (window.FL_LOOK2 && /[?&]hvp\b/.test(location.search)) { if (hvpOpen()) { cfg.comp = 'hvp'; cfg.pick = [12, 13]; if (cfg.view !== 'side') cfg.view = 'aerial'; cfg.table = '4d'; } else hvpWant = true; }   // a link straight to Hoots vs Peaks
   var PROMO = window.FL_PROMO || null;
   if (PROMO && !PROMO._v) {                                       // the pictures were redone without smoke: a new address so no phone shows a saved old one
     PROMO._v = 1;
