@@ -18,7 +18,7 @@ img { max-width: 100%; }
 [hidden] { display: none !important; }
 </style>
 <script>
-window.FL_BUILD = "20261204184232";
+window.FL_BUILD = "20261204185857";
 window.FL_RELAY = "wss://relay-production-5e78c1a2.up.railway.app/ws";
 window.FL_STATS = "https://relay-production-5e78c1a2.up.railway.app/t";
 window.FL_FEEDBACK = "https://relay-production-5e78c1a2.up.railway.app/feedback";
@@ -2384,7 +2384,7 @@ window.FLFeedback = (function () {
     document.body.classList.add('wiz');
     var w = document.createElement('div'); w.id = 'wiz';
     w.innerHTML =
-      '<section class="wz-step" id="wz1">' + wzTop(1, 'Before You Play') + '<div class="wz-col" id="wz1c"></div>' +
+      '<section class="wz-step" id="wz1">' + wzTop(1, 'Before You Play') + '<button type="button" class="wz-big wz-school" data-wz="school"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 1.5 9 12 14l10.5-5z" fill="#0b0c0f"/><path d="M5.5 11.2v4.3c0 1.6 2.9 3 6.5 3s6.5-1.4 6.5-3v-4.3L12 14.3z" fill="#0b0c0f"/><path d="M21 9.5v5.5" stroke="#0b0c0f" stroke-width="1.8" stroke-linecap="round"/></svg>Jai Alai School<span class="sc-new">NEW</span></button>' + '<div class="wz-col" id="wz1c"></div>' +
         '<button type="button" class="wz-big" id="whatToggle" aria-expanded="false">What is Jai Alai +</button>' +
         '<div class="wz-what" id="whatBox" hidden><p>Jai alai comes from the Basque region of Spain. It\u2019s a fast-paced game played with a hand-held wicker <b>cesta</b> and a hard ball called a <b>pelota</b>, on a court (<b>cancha</b>) inside an arena called a <b>fronton</b>. It\u2019s like squash and racquetball, and it\u2019s played one on one or in doubles like tennis.</p>' +
         '<p>The game has stayed true to its roots for 400 years. It came to the US at the 1904 World\u2019s Fair, and the first fronton in Florida opened in 1924.</p>' +
@@ -2607,6 +2607,7 @@ window.FLFeedback = (function () {
   function wzClick(b) {
     var a = b.dataset.wz;
     if (a === 'next') { wzShow(WZ.step + 1); return true; }
+    if (a === 'school') { schOpen(); return true; }
     if (a.indexOf('hvmode-') === 0) { changeView(a.slice(7)); return true; }
     if (a === 'skins') { wzShow(6); return true; }
     if (a === 'skin') { exTermsBack(); WZ.skin = b.dataset.skin; WZ.ref = ''; $('wzTFor').textContent = 'Skin: ' + WZ.skin + ' \u2022 $0.99 per month'; $('wzTNote').textContent = ''; $('wzTerms').hidden = false; var tb = $('wzTerms').querySelector('.wz-tbody'); if (tb) tb.scrollTop = 0; return true; }
@@ -3461,6 +3462,153 @@ window.FLFeedback = (function () {
   var SHOT_EN = ['Serve', 'Throw', 'Rebound', 'Cut', 'Two-Wall', 'Side Wall'];
   function shotSet() { return view === 'aerial' ? [0, 1, 3, 2, 4] : [0, 1, 3]; }   // in button order: the three every mode has, then Pro's two   // core shots: Pro has all five; every other mode Pelotazo, Rebota and Dos Paredes
   function shotNames() { return cfg.lang === 'en' ? SHOT_EN : SHOT_ES; }
+  /* ---------- Jai Alai School: a lesson for every throw, each on its own little court that plays the shot over and over ---------- */
+  var SCH = null;
+  var LESSONS = [
+    { k: 'serve', n: 'Serve', c: '#f2efe6', tag: 'Start every point', what: 'Off the front wall, landing between lines 4 and 7.', tip: 'Watch the floor: tap the moment lines 4 and 7 flash red.',
+      steps: [['wait', 'Wait for red'], ['btn', 'SERVE'], ['land', 'Land 4 to 7']], from: [0.55, 0.86], path: [[0.5, 0, 'f'], [0.5, 0.36, 'l']], zone: 1 },
+    { k: 'throw', n: 'Throw', c: '#f52f9b', tag: 'Your bread and butter', what: 'Straight into the front wall and back deep down the court.', tip: 'Push the stick left or right as you throw to pick the side it comes down.',
+      steps: [['catch', 'Catch it'], ['btn', 'THROW'], ['aim', 'Stick to aim']], from: [0.58, 0.62], path: [[0.42, 0, 'f'], [0.62, 0.84, 'l'], [0.66, 1.06, '']] },
+    { k: 'rebound', n: 'Rebound', c: '#3cb5e4', tag: 'Make them run', what: 'Big off the front wall, all the way to the back wall.', tip: 'Best when your opponent is crowding the front of the court.',
+      steps: [['catch', 'Catch it'], ['btn', 'REBOUND'], ['wall', 'Back wall']], from: [0.5, 0.42], path: [[0.5, 0, 'f'], [0.56, 1, 'b'], [0.54, 0.8, 'l']] },
+    { k: 'cut', n: 'Cut', c: '#fcfc04', tag: 'Low and nasty', what: 'Low and hard off the front wall, then it tails into the side wall and dies.', tip: 'Throw it when they are deep: it never makes it back to them.',
+      steps: [['catch', 'Catch it'], ['btn', 'CUT'], ['wall', 'Dies on the side wall']], from: [0.62, 0.6], path: [[0.5, 0, 'f'], [0.02, 0.34, 's'], [0.1, 0.5, 'l']] },
+    { k: 'two', n: 'Two-Wall', c: '#c6ee32', tag: 'The angle shot', what: 'Side wall first, then the front wall, then it angles away to the open side.', tip: 'Aim it where they are not: it sits down and dies short.',
+      steps: [['catch', 'Catch it'], ['btn', 'TWO-WALL'], ['wall', '1 side, 2 front']], from: [0.56, 0.56], path: [[0.02, 0.12, 's'], [0.3, 0, 'f'], [0.76, 0.34, 'l'], [0.98, 0.5, '']] },
+    { k: 'side', n: 'Side Wall', c: '#8f0bcd', tag: 'Run it down the wall', what: 'Side wall, then front wall, then it skids deep along the side wall.', tip: 'Hard to catch clean: it hugs the wall the whole way back.',
+      steps: [['catch', 'Catch it'], ['btn', 'SIDE WALL'], ['wall', 'Hugs the side wall']], from: [0.58, 0.6], path: [[0.02, 0.16, 's'], [0.16, 0, 'f'], [0.24, 0.82, 'l'], [0.12, 1.02, '']] }
+  ];
+  function schCss() {
+    if ($('schCss')) return; var st = document.createElement('style'); st.id = 'schCss';
+    var G = '#d4af55';
+    st.textContent = '#school{position:fixed;inset:0;z-index:2147482400;background:radial-gradient(ellipse at 50% -10%,rgba(212,175,85,.16),rgba(0,0,0,0) 55%),#07080b;color:#f2efe6;overflow-y:auto;-webkit-overflow-scrolling:touch;font-family:Barlow,"Helvetica Neue",Arial,sans-serif}' +
+      '#school .sc-in{max-width:980px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 12px) max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 28px) max(16px,env(safe-area-inset-left,0px))}' +
+      '#school .sc-top{display:flex;align-items:center;justify-content:space-between;gap:10px;position:sticky;top:0;z-index:2;padding:8px 0;background:linear-gradient(#07080b 70%,rgba(7,8,11,0))}' +
+      '#school .sc-back{font:800 13px/1 Barlow,Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#c4c8d0;background:none;border:1.5px solid #3a3d46;border-radius:999px;padding:9px 14px;cursor:pointer}' +
+      '#school .sc-prog{font:700 12px/1 Barlow,Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:' + G + '}' +
+      '#school .sc-hero{display:flex;align-items:center;gap:14px;margin:6px 0 4px}' +
+      '#school .sc-hero img{width:58px;height:58px;object-fit:contain;flex:none}' +
+      '#school h2{margin:0;font:900 clamp(30px,8.4vw,52px)/.95 "Big Shoulders Display","Arial Narrow",Impact,sans-serif;letter-spacing:.02em;text-transform:uppercase;background:linear-gradient(180deg,#f1d98a,#d4af55 55%,#b08a32);-webkit-background-clip:text;background-clip:text;color:transparent}' +
+      '#school .sc-sub{margin:4px 0 0;color:#c4c8d0;font:600 14px/1.35 Barlow,Arial,sans-serif}' +
+      '#school .sc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px;margin-top:18px}' +
+      '#school .sc-card{position:relative;background:linear-gradient(180deg,#121318,#0b0c10);border:1.5px solid #2a2c33;border-radius:18px;padding:14px;cursor:pointer;transition:border-color .2s,transform .2s;min-width:0}' +
+      '#school .sc-card:active{transform:scale(.985)}#school .sc-card.on{border-color:' + G + ';box-shadow:0 0 0 1px rgba(212,175,85,.35),0 10px 30px rgba(212,175,85,.12)}' +
+      '#school .sc-num{position:absolute;top:12px;left:14px;font:900 13px/1 "Big Shoulders Display",Impact,sans-serif;letter-spacing:.1em;color:#6d7079}' +
+      '#school .sc-done{position:absolute;top:10px;right:12px;font:800 11px/1 Barlow,Arial,sans-serif;letter-spacing:.1em;color:#0b0c0f;background:' + G + ';border-radius:999px;padding:5px 9px;display:none}#school .sc-card.done .sc-done{display:block}' +
+      '#school canvas{display:block;width:100%;height:210px;border-radius:12px}' +
+      '#school .sc-name{display:flex;align-items:baseline;gap:10px;margin:12px 0 2px}' +
+      '#school .sc-name b{font:900 28px/1 "Big Shoulders Display","Arial Narrow",Impact,sans-serif;letter-spacing:.03em;text-transform:uppercase}' +
+      '#school .sc-name i{font:700 11px/1 Barlow,Arial,sans-serif;font-style:normal;letter-spacing:.12em;text-transform:uppercase;color:#8d9099}' +
+      '#school .sc-what{margin:4px 0 10px;color:#d6d3cb;font:500 14px/1.4 Barlow,Arial,sans-serif}' +
+      '#school .sc-steps{display:flex;align-items:center;gap:6px;flex-wrap:wrap}' +
+      '#school .sc-step{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:58px;text-align:center;font:700 11px/1.15 Barlow,Arial,sans-serif;letter-spacing:.04em;color:#c4c8d0}' +
+      '#school .sc-ico{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;border:2px solid #3a3d46;background:rgba(255,255,255,.03)}' +
+      '#school .sc-btn{width:auto;min-width:44px;padding:0 12px;border-radius:999px;border-width:2.5px;font:800 12px/1 "Big Shoulders Display","Arial Narrow",Impact,sans-serif;letter-spacing:.06em;color:#fff;background:rgba(7,8,12,.55)}' +
+      '#school .sc-arr{color:' + G + ';font:900 18px/1 Arial,sans-serif;margin-top:-16px}' +
+      '#school .sc-tip{margin:12px 0 0;padding:9px 11px;border-left:3px solid ' + G + ';background:rgba(212,175,85,.07);border-radius:0 10px 10px 0;color:#e9e6dc;font:500 13px/1.35 Barlow,Arial,sans-serif}' +
+      '#school .sc-tip b{color:' + G + ';letter-spacing:.08em;font-size:11px;text-transform:uppercase;margin-right:6px}' +
+      '#school .sc-go{display:flex;align-items:center;gap:14px;width:100%;margin-top:18px;padding:16px 18px;border-radius:18px;border:1.5px solid #f1d98a;background:linear-gradient(180deg,#f1d98a,#d4af55 55%,#b08a32);color:#0b0c0f;cursor:pointer;text-align:left}' +
+      '#school .sc-go svg{flex:none}#school .sc-go b{display:block;font:900 24px/1 "Big Shoulders Display","Arial Narrow",Impact,sans-serif;letter-spacing:.03em;text-transform:uppercase}#school .sc-go span{display:block;margin-top:4px;font:700 13px/1.2 Barlow,Arial,sans-serif;letter-spacing:.06em}' +
+      '#wiz .wz-step .wz-big.wz-school,#wiz .wz-step:not(#wz5) .wz-big.wz-school{display:flex!important;align-items:center;justify-content:center;gap:10px;background:linear-gradient(180deg,#f1d98a,#d4af55 55%,#b08a32)!important;color:#0b0c0f!important;border:1.5px solid #f1d98a!important;box-shadow:0 6px 22px rgba(212,175,85,.25)}#wiz .wz-school .sc-new{font:900 10px/1 Barlow,Arial,sans-serif;letter-spacing:.12em;background:#0b0c0f;color:#f1d98a;border-radius:999px;padding:4px 7px;margin-left:2px}';
+    document.head.appendChild(st);
+  }
+  function schIco(kind, c) {
+    if (kind === 'btn') return '';
+    var s = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="' + (c || '#d4af55') + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">';
+    if (kind === 'catch') return s + '<path d="M5 6c0 7 3 12 9 13 3 .4 5-1.4 5-3.5"/><path d="M5 6c3 0 6 1 8 4"/><circle cx="16" cy="7" r="2.6" fill="#fff" stroke="none"/></svg>';
+    if (kind === 'aim') return s + '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3" fill="#fff" stroke="none"/><path d="M2 12h3M19 12h3"/></svg>';
+    if (kind === 'wait') return s.replace(c || '#d4af55', '#ff5a4a') + '<path d="M3 9h18M3 15h18"/><circle cx="12" cy="12" r="1.6" fill="#ff5a4a" stroke="none"/></svg>';
+    if (kind === 'land') return s + '<ellipse cx="12" cy="16" rx="8" ry="3"/><circle cx="12" cy="9" r="3" fill="#fff" stroke="none"/></svg>';
+    return s + '<rect x="4" y="3" width="16" height="4" rx="1" fill="' + (c || '#d4af55') + '" stroke="none"/><path d="M12 21V10M8 14l4-4 4 4"/></svg>';
+  }
+  function schCard(L, i) {
+    var st = L.steps.map(function (s, j) {
+      var ic = s[0] === 'btn' ? '<div class="sc-ico sc-btn" style="border-color:' + L.c + '">' + s[1] + '</div>' : '<div class="sc-ico">' + schIco(s[0]) + '</div>';
+      return (j ? '<span class="sc-arr">\u203a</span>' : '') + '<div class="sc-step">' + ic + '<span>' + (s[0] === 'btn' ? 'Tap' : s[1]) + '</span></div>';
+    }).join('');
+    return '<div class="sc-card" data-i="' + i + '" role="button" tabindex="0" aria-label="' + L.n + ' lesson: tap to play it again"><span class="sc-num">' + ('0' + (i + 1)) + '</span><span class="sc-done">\u2713 GOT IT</span>' +
+      '<canvas aria-hidden="true"></canvas><div class="sc-name"><b style="color:' + (L.k === 'serve' ? '#f2efe6' : L.c) + '">' + L.n + '</b><i>' + L.tag + '</i></div><p class="sc-what">' + L.what + '</p>' +
+      '<div class="sc-steps">' + st + '</div><p class="sc-tip"><b>Pro tip</b>' + L.tip + '</p></div>';
+  }
+  function schOpen() {
+    schCss();
+    var el = $('school'); if (!el) { el = document.createElement('div'); el.id = 'school'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Jai Alai School'); document.body.appendChild(el); }
+    var done = {}; try { done = JSON.parse(localStorage.getItem('flja-school') || '{}') || {}; } catch (e) { done = {}; }
+    var promo = !!PROMO || !!net.role;
+    el.innerHTML = '<div class="sc-in"><div class="sc-top"><button type="button" class="sc-back" data-sc="back">\u2039 Back</button><span class="sc-prog" id="scProg"></span></div>' +
+      '<div class="sc-hero"><img src="brand.png" alt=""><div><h2>Jai Alai School</h2><p class="sc-sub">Six throws. Sixty seconds. Watch each one on the court, then tap the card to see it again.</p></div></div>' +
+      '<div class="sc-grid">' + LESSONS.map(schCard).join('') + '</div>' +
+      '<button type="button" class="sc-go" data-sc="go"><svg width="46" height="46" viewBox="0 0 46 46"><circle cx="23" cy="23" r="21" fill="none" stroke="#0b0c0f" stroke-width="3"/><path d="M18 14l14 9-14 9z" fill="#0b0c0f"/></svg><span><b>' + (promo ? 'Let\u2019s Play' : 'Play Your First Match') + '</b><span>' + (promo ? 'Back to your game' : 'Easy opponent \u00b7 first to 7 \u00b7 Pro 360\u00b0 View') + '</span></span></button></div>';
+    el.hidden = false; el.scrollTop = 0; document.body.style.overflow = 'hidden';
+    SCH = { el: el, t0: performance.now(), cards: [], done: done, raf: 0 };
+    [].forEach.call(el.querySelectorAll('.sc-card'), function (cd) { var i = +cd.getAttribute('data-i'); if (done[LESSONS[i].k]) cd.classList.add('done'); SCH.cards.push({ el: cd, cv: cd.querySelector('canvas'), L: LESSONS[i], t0: performance.now() + i * 260 }); });
+    schProg();
+    if (!el._wired) { el._wired = true;
+      el.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-sc]'); if (b) { if (b.getAttribute('data-sc') === 'back') schClose(); else schGo(); return; }
+        var cd = e.target.closest('.sc-card'); if (cd && SCH) schReplay(+cd.getAttribute('data-i'));
+      });
+      el.addEventListener('keydown', function (e) { if (e.key === 'Escape') schClose(); else if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('sc-card')) { e.preventDefault(); schReplay(+e.target.getAttribute('data-i')); } });
+    }
+    cancelAnimationFrame(SCH.raf); SCH.raf = requestAnimationFrame(schTick);
+    track('school', 'open');
+  }
+  function schProg() { var n = 0; LESSONS.forEach(function (L) { if (SCH.done[L.k]) n++; }); var p = $('scProg'); if (p) p.textContent = n + ' / ' + LESSONS.length + ' learned'; }
+  function schReplay(i) {
+    var c = SCH.cards[i]; if (!c) return; c.t0 = performance.now(); SCH.cards.forEach(function (o) { o.el.classList.toggle('on', o === c); });
+    SCH.done[c.L.k] = 1; c.el.classList.add('done'); try { localStorage.setItem('flja-school', JSON.stringify(SCH.done)); } catch (e) { /* not kept this time */ } schProg();
+  }
+  function schClose() { if (!SCH) return; cancelAnimationFrame(SCH.raf); SCH.el.hidden = true; document.body.style.overflow = ''; SCH = null; }
+  function schGo() {
+    var promo = !!PROMO || !!net.role; schClose();
+    if (promo) { if (WZ && WZ.step === 1) wzShow(2); return; }
+    CH.on = false; WZ.champ = false; cfg.youK = cfg.cpuK = 1; setComp('league'); cfg.pick = [0, 1]; picked = [true, true];
+    cfg.singles = true; cfg.level = 'easy'; cfg.pace = 'relaxed'; cfg.target = 7; cfg.table = '4d'; save(); track('school', 'first-match'); posterGo();
+  }
+  function schTick(now) {
+    if (!SCH) return; SCH.raf = requestAnimationFrame(schTick);
+    var vh = window.innerHeight;
+    SCH.cards.forEach(function (c) { var r = c.cv.getBoundingClientRect(); if (r.bottom < -20 || r.top > vh + 20) return; schDraw(c, (now - c.t0) / 1000); });
+  }
+  function schDraw(c, t) {
+    var cv = c.cv, dpr = Math.min(window.devicePixelRatio || 1, 2.5), W = cv.clientWidth, H = cv.clientHeight; if (!W || !H) return;
+    if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+    var g = cv.getContext('2d'), L = c.L; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+    var bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#0e1013'); bg.addColorStop(1, '#07080a'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    /* the court, seen from the roof: front wall along the top, side wall down the left, the open side on the right */
+    var ch = H - 26, cw = Math.min(W - 70, ch * 0.78), cx = (W - cw) / 2 + 8, cy = 18, i;
+    var X = function (u) { return cx + u * cw; }, Y = function (v) { return cy + v * ch; }, lineY = function (n) { return n / 15; };
+    g.fillStyle = '#26272c'; g.fillRect(cx, cy, cw, ch);
+    var fl = g.createLinearGradient(cx, 0, cx + cw, 0); fl.addColorStop(0, 'rgba(255,255,255,.06)'); fl.addColorStop(1, 'rgba(0,0,0,.18)'); g.fillStyle = fl; g.fillRect(cx, cy, cw, ch);
+    if (L.zone) { var zp = 0.5 + 0.5 * Math.sin(t * 7); g.fillStyle = 'rgba(255,42,26,' + (0.12 + 0.18 * zp) + ')'; g.fillRect(cx, Y(lineY(4)), cw, Y(lineY(7)) - Y(lineY(4))); }
+    for (i = 1; i <= 14; i++) { var y = Y(lineY(i)), big = i === 4 || i === 7; g.fillStyle = big ? (L.zone ? 'rgba(255,90,74,.95)' : 'rgba(244,242,234,.75)') : 'rgba(244,242,234,.09)'; g.fillRect(cx, y - (big ? 1 : 0.5), cw, big ? 2 : 1);
+      if (big) { g.fillStyle = '#8d9099'; g.font = '700 10px Barlow,Arial,sans-serif'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(String(i), cx + cw + 6, y); } }
+    g.setLineDash([3, 4]); g.strokeStyle = 'rgba(244,242,234,.35)'; g.lineWidth = 1; g.beginPath(); g.moveTo(cx + cw, cy); g.lineTo(cx + cw, cy + ch); g.stroke(); g.setLineDash([]);
+    var fw = g.createLinearGradient(0, cy - 8, 0, cy); fw.addColorStop(0, '#f1d98a'); fw.addColorStop(1, '#b08a32'); g.fillStyle = fw; g.fillRect(cx - 7, cy - 8, cw + 7, 8);
+    g.fillStyle = '#123329'; g.fillRect(cx - 7, cy, 7, ch); g.fillStyle = '#d4af55'; g.fillRect(cx - 1.5, cy, 1.5, ch);
+    g.save(); g.fillStyle = '#6d7079'; g.font = '800 8.5px Barlow,Arial,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('FRONT WALL', cx + cw / 2, cy - 13 < 4 ? 4 : cy - 13); g.translate(cx - 15, cy + ch / 2); g.rotate(-Math.PI / 2); g.fillText('SIDE WALL', 0, 0); g.restore();
+    /* the throw: the dashed flight in the shot's color, the ball riding it, numbered marks where it meets each wall, the red spot where it lands */
+    var pts = [L.from].concat(L.path), segs = [], tot = 0;
+    for (i = 1; i < pts.length; i++) { var dx = (pts[i][0] - pts[i - 1][0]) * cw, dy = (pts[i][1] - pts[i - 1][1]) * ch, d = Math.hypot(dx, dy); segs.push(d); tot += d; }
+    var col = L.c, dur = 1.7, hold = 1.1, cyc = dur + hold, tt = Math.max(0, t) % cyc, k = Math.min(1, tt / dur), ease = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2, far = ease * tot;
+    g.save(); g.beginPath(); g.rect(cx, cy, cw + 30, ch); g.clip();
+    g.setLineDash([5, 5]); g.lineWidth = 2; g.strokeStyle = col; g.globalAlpha = 0.9; g.beginPath(); g.moveTo(X(pts[0][0]), Y(pts[0][1])); for (i = 1; i < pts.length; i++) g.lineTo(X(pts[i][0]), Y(pts[i][1])); g.stroke(); g.setLineDash([]); g.globalAlpha = 1;
+    var run = 0, bx = X(pts[0][0]), by = Y(pts[0][1]), hits = 0;
+    for (i = 1; i < pts.length; i++) { if (far >= run + segs[i - 1]) { run += segs[i - 1]; bx = X(pts[i][0]); by = Y(pts[i][1]); if (pts[i][2] === 'f' || pts[i][2] === 's' || pts[i][2] === 'b') hits++; continue; } var q = (far - run) / segs[i - 1]; bx = X(pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * q); by = Y(pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * q); break; }
+    var wn = 0; for (i = 1; i < pts.length; i++) { var tp = pts[i][2]; if (tp !== 'f' && tp !== 's' && tp !== 'b') continue; wn++; var hx = X(pts[i][0]), hy = Y(pts[i][1]), lit = wn <= hits;
+      g.strokeStyle = lit ? col : 'rgba(244,242,234,.3)'; g.lineWidth = 2; g.beginPath(); g.arc(hx, hy, 8, 0, 6.3); g.stroke(); if (pts.filter(function (p) { return p[2] === 'f' || p[2] === 's' || p[2] === 'b'; }).length > 1) { g.fillStyle = lit ? col : 'rgba(244,242,234,.5)'; g.font = '900 10px "Big Shoulders Display",Impact,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(wn), hx + (pts[i][2] === 's' ? 14 : 0), hy + (pts[i][2] === 'f' ? 14 : pts[i][2] === 'b' ? -14 : 0)); } }
+    var lp = null; for (i = 1; i < pts.length; i++) if (pts[i][2] === 'l') lp = pts[i];
+    if (lp) { var lx = X(lp[0]), ly = Y(lp[1]), landed = far >= (function () { var s = 0; for (var j = 1; j < pts.length; j++) { s += segs[j - 1]; if (pts[j] === lp) return s; } return tot; })() - 0.5, pr = landed ? 0.5 + 0.5 * Math.sin(t * 8) : 0;
+      if (landed) { g.strokeStyle = 'rgba(225,29,46,.5)'; g.lineWidth = 2; g.beginPath(); g.arc(lx, ly, 10 + pr * 6, 0, 6.3); g.stroke(); }
+      g.fillStyle = '#e11d2e'; g.beginPath(); g.arc(lx, ly, 6.5, 0, 6.3); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 1.6; g.beginPath(); g.arc(lx, ly, 6.5, 0, 6.3); g.stroke(); }
+    g.restore();
+    var px = X(L.from[0]), py = Y(L.from[1]);                                    /* the player, cesta out */
+    g.fillStyle = 'rgba(0,0,0,.45)'; g.beginPath(); g.ellipse(px, py + 2, 11, 5, 0, 0, 6.3); g.fill();
+    g.fillStyle = '#16171b'; g.strokeStyle = '#d4af55'; g.lineWidth = 2; g.beginPath(); g.arc(px, py, 7.5, 0, 6.3); g.fill(); g.stroke();
+    g.strokeStyle = '#d8b46a'; g.lineWidth = 3; g.lineCap = 'round'; g.beginPath(); g.moveTo(px + 6, py - 2); g.quadraticCurveTo(px + 15, py - 6, px + 13, py - 16); g.stroke();
+    if (k < 1) { g.save(); g.shadowColor = '#fff'; g.shadowBlur = 10; g.fillStyle = '#fff'; g.beginPath(); g.arc(bx, by, 4.6, 0, 6.3); g.fill(); g.restore(); }
+  }
+  try { schCss(); } catch (e) { /* the school styles load when it opens */ }
   function langBtn() {                                              // the other language waits under the stack, one tap away
     return '<button type="button" class="langbtn" data-mini="lang" aria-label="Switch the shot names">' + (cfg.lang === 'en' ? 'Espa\u00f1ol' : 'English') + '</button>';
   }
