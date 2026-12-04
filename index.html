@@ -18,7 +18,7 @@ img { max-width: 100%; }
 [hidden] { display: none !important; }
 </style>
 <script>
-window.FL_BUILD = "20261204204108";
+window.FL_BUILD = "20261204220207";
 window.FL_RELAY = "wss://relay-production-5e78c1a2.up.railway.app/ws";
 window.FL_STATS = "https://relay-production-5e78c1a2.up.railway.app/t";
 window.FL_FEEDBACK = "https://relay-production-5e78c1a2.up.railway.app/feedback";
@@ -4226,7 +4226,7 @@ window.FLFeedback = (function () {
      So the visible height is watched directly, and the court is fitted again whenever it changes. */
   if (window.visualViewport) window.visualViewport.addEventListener('resize', onResize);
   window.addEventListener('orientationchange', function () { setTimeout(onResize, 250); });
-  /* Every view except Pro 360 is played sideways: on a phone held upright the match waits behind a card asking to turn it, and carries on once it is turned. */
+  /* Every view except Pro 360 and Cocktail Table is played sideways: on a phone held upright the match waits behind a card asking to turn it, and carries on once it is turned. */
   var rotPaused = false;
   function rotCard() {
     var el = $('rotGate'); if (el) return el;
@@ -4249,7 +4249,7 @@ window.FLFeedback = (function () {
     var T4 = window.Table, tOpen = !!(T4 && T4.isOpen && T4.isOpen()), t4d = tOpen && !!(T4.is4d && T4.is4d()), touch = false;
     try { touch = window.matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window; } catch (e) { touch = false; }
     var upright = window.innerHeight > window.innerWidth * 1.05;
-    var need = touch && upright && !t4d && (tOpen || (mode === 'match' && !!game && game.phase !== 'over'));
+    var need = touch && upright && !tOpen && mode === 'match' && !!game && game.phase !== 'over';   // Cocktail Table and Pro 360 play either way up
     var el = need ? rotCard() : $('rotGate');
     if (el && el.hidden === need) el.hidden = !need;
     if (need) {
