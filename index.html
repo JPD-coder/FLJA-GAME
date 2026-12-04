@@ -18,7 +18,7 @@ img { max-width: 100%; }
 [hidden] { display: none !important; }
 </style>
 <script>
-window.FL_BUILD = "20261204042605";
+window.FL_BUILD = "20261204133919";
 window.FL_RELAY = "wss://relay-production-5e78c1a2.up.railway.app/ws";
 window.FL_STATS = "https://relay-production-5e78c1a2.up.railway.app/t";
 window.FL_FEEDBACK = "https://relay-production-5e78c1a2.up.railway.app/feedback";
@@ -347,16 +347,16 @@ body.sixties .pads > .pad > .boxes, body.sixties .pads > .pad > .move-row, body.
 .face-txt span { color: var(--muted); font-size: 13px; line-height: 1.35; }
 .face .ghost { color: var(--text); padding: 8px 14px; font-size: 14px; font-weight: 600; cursor: pointer; }
 body.look2.view3 .spot { display: none !important; }
-body.look2.view3 #spot1 { display: block !important; left: 42.58% !important; top: 22.86% !important; width: 14.95% !important; height: 10.29% !important; }
-body.look2.view3 #spot2 { display: block !important; left: 41.69% !important; top: 11.50% !important; width: 16.75% !important; height: 9.22% !important; }
+body.look2.view3 #spot1 { display: none !important; }
+body.look2.view3 #spot2 { display: block !important; left: 40.5% !important; top: 21.0% !important; width: 19.0% !important; height: 11.4% !important; }
 body.look2.view3 #spot3 { display: block !important; left: 6.58% !important; top: 16.44% !important; width: 13.46% !important; height: 42.77% !important; }
 body.look2.view3 #spot4 { display: block !important; left: 20.93% !important; top: 21.77% !important; width: 11.06% !important; height: 27.94% !important; }
-body.look2.view3.aer #spot1 { display: block !important; left: 46.68% !important; top: 14.56% !important; width: 10.46% !important; height: 7.12% !important; }
-body.look2.view3.aer #spot2 { display: block !important; left: 45.96% !important; top: 6.59% !important; width: 11.89% !important; height: 6.48% !important; }
+body.look2.view3.aer #spot1 { display: none !important; }
+body.look2.view3.aer #spot2 { display: block !important; left: 45.0% !important; top: 12.0% !important; width: 13.75% !important; height: 8.0% !important; }
 body.look2.view3.aer #spot3 { display: block !important; left: 20.47% !important; top: 29.54% !important; width: 8.80% !important; height: 24.12% !important; }
 body.look2.view3.aer #spot4 { display: block !important; left: 30.46% !important; top: 15.09% !important; width: 7.94% !important; height: 19.98% !important; }
-body.look2:not(.view3) #spot1 { left: 10.70% !important; top: 13.63% !important; width: 11.60% !important; height: 16.54% !important; }
-body.look2:not(.view3) #spot2 { left: 22.60% !important; top: 13.63% !important; width: 11.60% !important; height: 16.54% !important; }
+body.look2:not(.view3) #spot1 { left: 10.70% !important; top: 13.63% !important; width: 23.50% !important; height: 16.54% !important; }
+body.look2:not(.view3) #spot2 { display: none !important; }
 body.look2:not(.view3) #spot3 { left: 65.90% !important; top: 13.63% !important; width: 11.70% !important; height: 16.54% !important; }
 body.look2:not(.view3) #spot4 { left: 78.00% !important; top: 14.53% !important; width: 11.50% !important; height: 14.75% !important; }
 .opts-toggle:hover { text-decoration-color: var(--text); }
@@ -3954,6 +3954,7 @@ window.FLFeedback = (function () {
     if (menuPaused) { menuPaused = false; paused = false; show(); }
   }
   $('spot4').addEventListener('click', openMenu);
+  (function () { var s1 = $('spot1'), fix = function () { var k = document.body.classList.contains('look2'); s1.href = k ? 'https://kazaisu.com/' : 'https://silverpalmcapital.com'; s1.title = k ? 'KAZAISU website' : 'Silver Palm Capital website'; s1.setAttribute('aria-label', s1.title); }; if (s1) { fix(); s1.addEventListener('pointerdown', fix); s1.addEventListener('focus', fix); } })();   // on the black and gold court this panel is KAZAISU; the throwback courts keep their own picture
   $('rewClose').addEventListener('click', closeMenu);
   $('rewBack').addEventListener('click', closeMenu);
   $('rewSite').addEventListener('click', function () { setTimeout(closeMenu, 0); });
@@ -5288,8 +5289,8 @@ window.FLFeedback = (function () {
   // a sponsor steps out every 2 points in a game to 9, every 3 to 15, every 5 to 21
   var AD_EVERY = { 9: 2, 15: 3, 21: 5 }, AD_SECS = 4, ad = { on: false, n: 0, lastPh: '', t: 0, el: null, img: null, tm: 0 };
   var SPONS = [
-    { name: 'The Casino at Dania Beach', line: 'Come play our slots', spot: 'spot2', crop: [22.6, 13.63, 11.6, 16.54] },
-    { name: 'Silver Palm Capital', line: 'Your trusted M&A advisor', spot: 'spot1', crop: [10.7, 13.63, 11.6, 16.54] },
+    { name: 'The Casino at Dania Beach', line: 'Come play our slots', spot: 'spot2', src: 'court-view.jpg', crop: [40.5, 21.0, 19.0, 11.4] },   // its mark now lives on the front wall picture
+    { name: 'KAZAISU', line: 'kazaisu.com', spot: 'spot1', href: 'https://kazaisu.com/', crop: [10.7, 13.63, 23.5, 16.54] },
     { name: 'Open Book', line: 'Fair HVAC pricing for homeowners', spot: 'spot3', drawn: true },   // this mark is drawn by the game, not painted on the wall picture
     { name: 'rewyld', line: 'Adopt a bunny, save the Everglades', spot: 'spot4', link: 'rewSite', crop: [78.0, 14.53, 11.5, 14.75] }
   ];
@@ -5318,6 +5319,7 @@ window.FLFeedback = (function () {
   function adShow() {
     if (!ad.el) adBuild();
     var sp = SPONS[ad.n % SPONS.length], el = ad.el, lg = $('adLogo'), g = lg.getContext('2d'), im = ad.img; ad.cur = sp; ad.n++;
+    if (sp.src) { ad.im2 = ad.im2 || {}; if (!ad.im2[sp.src]) { ad.im2[sp.src] = new Image(); ad.im2[sp.src].src = sp.src; } im = ad.im2[sp.src]; }
     g.fillStyle = '#000'; g.fillRect(0, 0, lg.width, lg.height);
     if (sp.drawn) {                                                // Open Book: the open book and the name, as on the wall
       g.save(); g.translate(lg.width / 2, lg.height / 2); g.scale(1.75, 1.75);
@@ -5334,7 +5336,7 @@ window.FLFeedback = (function () {
     }
     else { g.fillStyle = '#fff'; g.font = '700 44px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(sp.name, lg.width / 2, lg.height / 2, lg.width - 30); }
     lg.setAttribute('aria-label', sp.name); $('adLine').textContent = sp.line;
-    $('adMore').href = $(sp.link || sp.spot).href;
+    $('adMore').href = sp.href || $(sp.link || sp.spot).href;
     clearTimeout(ad.tm); el.hidden = false; el.style.transition = 'none'; el.style.opacity = '0.25'; adPose(sp, true); void el.offsetWidth;
     el.style.transition = 'transform .5s cubic-bezier(.2,.9,.3,1.15), opacity .3s'; el.style.opacity = '1'; adPose(sp, false);
     ad.on = true; ad.t = AD_SECS; $('adBar').style.width = '100%';
@@ -6505,14 +6507,14 @@ window.Table = (function () {
      and stands up in the middle of the table, tilted toward the player at the short end, for a few seconds. The match waits; a tap sends it back. ---------- */
   var AD_SECS = 4, adv = { on: false, due: false, t: 0, n: 0, i: 0 }, adCv = {};
   var ADS = [
-    { n: 'Silver Palm Capital', line: 'Your trusted M&A advisor', crop: [10.7, 17.5, 11.6, 9.4], at: [0.37, 2] },
-    { n: 'The Casino at Dania Beach', line: 'Come play our slots', crop: [22.6, 17.5, 11.6, 9.4], at: [0.65, 4.5] },
+    { n: 'KAZAISU', line: 'kazaisu.com', crop: [10.7, 17.5, 23.5, 9.4], at: [0.37, 2] },
+    { n: 'The Casino at Dania Beach', line: 'Come play our slots', src: 'court-view.jpg', crop: [40.5, 21.0, 19.0, 11.4], at: [0.65, 4.5] },
     { n: 'Open Book', line: 'Fair HVAC pricing for homeowners', crop: null, at: [0.37, 10.5] },
     { n: 'rewyld', line: 'Adopt a bunny, save the Everglades', crop: [78.0, 16.2, 11.5, 9.6], at: [0.65, 13] }
   ];
   function adMark(i) {                                                // the sponsor's white mark, lifted off the wall picture (made once)
     if (adCv[i]) return adCv[i];
-    var a = ADS[i], im = img['fronton6.jpg'], oc = document.createElement('canvas'), g;
+    var a = ADS[i], im = img[a.src || 'fronton6.jpg'], oc = document.createElement('canvas'), g;
     if (!a.crop) {                                                    // Open Book is drawn: an open book and the name
       oc.width = 520; oc.height = 150; g = oc.getContext('2d'); g.translate(70, 75); g.fillStyle = '#fff';
       for (var sd = -1; sd <= 1; sd += 2) { g.beginPath(); g.moveTo(sd * 4, -30); g.quadraticCurveTo(sd * 28, -46, sd * 56, -34); g.lineTo(sd * 56, 28); g.quadraticCurveTo(sd * 28, 16, sd * 4, 34); g.closePath(); g.fill(); }
@@ -6592,7 +6594,7 @@ window.Table = (function () {
     if (!cv) { cv = document.createElement('canvas'); cv.id = 'tableCv'; cv.style.cssText = 'position:fixed;left:0;top:0;z-index:10020;display:block;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;background:#07070a'; document.body.appendChild(cv); }
     cv.hidden = false; cv.style.display = 'block'; ctx = cv.getContext('2d');
     if (!bound) { bound = true; cv.addEventListener('pointerdown', down); cv.addEventListener('pointermove', move); cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); window.addEventListener('keydown', kd, true); window.addEventListener('keyup', ku, true); }
-    FLOOR.forEach(function (f) { load(f[0]); }); load('brand.png'); load('fronton6.jpg'); load(O.teams[0].logo); load(O.teams[1].logo); if (O.teams[0].face) load(O.teams[0].face); if (O.teams[1].face) load(O.teams[1].face);
+    FLOOR.forEach(function (f) { load(f[0]); }); load('brand.png'); load('fronton6.jpg'); load('court-view.jpg'); load(O.teams[0].logo); load(O.teams[1].logo); if (O.teams[0].face) load(O.teams[0].face); if (O.teams[1].face) load(O.teams[1].face);
     layout(); game = null; mode = 'intro'; keys = {}; joy.id = null; joy.x = joy.y = 0;
     tip = false; if (!O.intro) { newMatch(O.score); tip = !tipShown; tipShown = true; }   // opened from the game: the how-to card first, every time
     if (!running) { running = true; last = performance.now(); raf = requestAnimationFrame(frame); }
@@ -6818,14 +6820,13 @@ window.Table = (function (T2) {
     flat0();
   }
   var FT = null, ST = null;
-  var ADZ = [{ n: 'Silver Palm Capital', u: 'https://silverpalmcapital.com', w: 's', a: 205, b: 452, h0: 341, h1: 511 }, { n: 'The Casino at Dania Beach', u: 'https://casinodaniabeach.com/jai-alai/', w: 's', a: 452, b: 695, h0: 341, h1: 511 },
+  var ADZ = [{ n: 'KAZAISU', u: 'https://kazaisu.com/', w: 's', a: 205, b: 695, h0: 341, h1: 511 },
     { n: 'Open Book', u: 'https://jpd-coder.github.io/OBAC/', w: 's', a: 1310, b: 1550, h0: 341, h1: 511 }, { n: 'Rewyld', u: 'https://rewyld.ai/', w: 's', a: 1550, b: 1806, h0: 341, h1: 511 },
-    { n: 'The Casino at Dania Beach', u: 'https://casinodaniabeach.com/jai-alai/', w: 'f', a: 120, b: 449, h0: 183, h1: 262 }, { n: 'Silver Palm Capital', u: 'https://silverpalmcapital.com', w: 'f', a: 120, b: 449, h0: 71, h1: 183 }];
+    { n: 'The Casino at Dania Beach', u: 'https://casinodaniabeach.com/jai-alai/', w: 'f', a: 126, b: 432, h0: 130, h1: 218 }];
   function walls() {                                                 /* the wall pictures, made once: the house marks moved to the middle of the front wall, Open Book added to the side wall */
     var im, g, t, tg;
     if (!FT && ok(img['court-view.jpg'])) { try { im = img['court-view.jpg']; FT = document.createElement('canvas'); FT.width = 698; FT.height = 390; g = FT.getContext('2d'); g.drawImage(im, 652, 50, 698, 390, 0, 0, 698, 390);
-      t = document.createElement('canvas'); t.width = 410; t.height = 220; tg = t.getContext('2d'); tg.drawImage(FT, 150, 38, 410, 220, 0, 0, 410, 220);
-      g.drawImage(FT, 150, 264, 410, 96, 150, 38, 410, 224); g.globalCompositeOperation = 'lighten'; g.drawImage(t, 150, 89); g.globalCompositeOperation = 'source-over'; } catch (e) { FT = null; } }
+} catch (e) { FT = null; } }
     if (!ST && ok(img['fronton6.jpg'])) { try { im = img['fronton6.jpg']; ST = document.createElement('canvas'); ST.width = 1746; ST.height = 563; g = ST.getContext('2d'); g.drawImage(im, 132, 92, 1746, 563, 0, 0, 1746, 563);
       g.save(); g.translate(1214, 105); g.scale(0.42, 0.42); g.fillStyle = '#fff'; for (var sd = -1; sd <= 1; sd += 2) { g.beginPath(); g.moveTo(sd * 4, -30); g.quadraticCurveTo(sd * 28, -46, sd * 56, -34); g.lineTo(sd * 56, 28); g.quadraticCurveTo(sd * 28, 16, sd * 4, 34); g.closePath(); g.fill(); }
       g.font = 'bold 70px Georgia,"Times New Roman",serif'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText('Open Book', 76, 4, 370); g.restore(); } catch (e) { ST = null; } }

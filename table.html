@@ -777,14 +777,14 @@ window.Table = (function () {
      and stands up in the middle of the table, tilted toward the player at the short end, for a few seconds. The match waits; a tap sends it back. ---------- */
   var AD_SECS = 4, adv = { on: false, due: false, t: 0, n: 0, i: 0 }, adCv = {};
   var ADS = [
-    { n: 'Silver Palm Capital', line: 'Your trusted M&A advisor', crop: [10.7, 17.5, 11.6, 9.4], at: [0.37, 2] },
-    { n: 'The Casino at Dania Beach', line: 'Come play our slots', crop: [22.6, 17.5, 11.6, 9.4], at: [0.65, 4.5] },
+    { n: 'KAZAISU', line: 'kazaisu.com', crop: [10.7, 17.5, 23.5, 9.4], at: [0.37, 2] },
+    { n: 'The Casino at Dania Beach', line: 'Come play our slots', src: 'court-view.jpg', crop: [40.5, 21.0, 19.0, 11.4], at: [0.65, 4.5] },
     { n: 'Open Book', line: 'Fair HVAC pricing for homeowners', crop: null, at: [0.37, 10.5] },
     { n: 'rewyld', line: 'Adopt a bunny, save the Everglades', crop: [78.0, 16.2, 11.5, 9.6], at: [0.65, 13] }
   ];
   function adMark(i) {                                                // the sponsor's white mark, lifted off the wall picture (made once)
     if (adCv[i]) return adCv[i];
-    var a = ADS[i], im = img['fronton6.jpg'], oc = document.createElement('canvas'), g;
+    var a = ADS[i], im = img[a.src || 'fronton6.jpg'], oc = document.createElement('canvas'), g;
     if (!a.crop) {                                                    // Open Book is drawn: an open book and the name
       oc.width = 520; oc.height = 150; g = oc.getContext('2d'); g.translate(70, 75); g.fillStyle = '#fff';
       for (var sd = -1; sd <= 1; sd += 2) { g.beginPath(); g.moveTo(sd * 4, -30); g.quadraticCurveTo(sd * 28, -46, sd * 56, -34); g.lineTo(sd * 56, 28); g.quadraticCurveTo(sd * 28, 16, sd * 4, 34); g.closePath(); g.fill(); }
@@ -864,7 +864,7 @@ window.Table = (function () {
     if (!cv) { cv = document.createElement('canvas'); cv.id = 'tableCv'; cv.style.cssText = 'position:fixed;left:0;top:0;z-index:10020;display:block;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;background:#07070a'; document.body.appendChild(cv); }
     cv.hidden = false; cv.style.display = 'block'; ctx = cv.getContext('2d');
     if (!bound) { bound = true; cv.addEventListener('pointerdown', down); cv.addEventListener('pointermove', move); cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); window.addEventListener('keydown', kd, true); window.addEventListener('keyup', ku, true); }
-    FLOOR.forEach(function (f) { load(f[0]); }); load('brand.png'); load('fronton6.jpg'); load(O.teams[0].logo); load(O.teams[1].logo); if (O.teams[0].face) load(O.teams[0].face); if (O.teams[1].face) load(O.teams[1].face);
+    FLOOR.forEach(function (f) { load(f[0]); }); load('brand.png'); load('fronton6.jpg'); load('court-view.jpg'); load(O.teams[0].logo); load(O.teams[1].logo); if (O.teams[0].face) load(O.teams[0].face); if (O.teams[1].face) load(O.teams[1].face);
     layout(); game = null; mode = 'intro'; keys = {}; joy.id = null; joy.x = joy.y = 0;
     tip = false; if (!O.intro) { newMatch(O.score); tip = !tipShown; tipShown = true; }   // opened from the game: the how-to card first, every time
     if (!running) { running = true; last = performance.now(); raf = requestAnimationFrame(frame); }
