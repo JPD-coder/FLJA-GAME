@@ -18,7 +18,7 @@ img { max-width: 100%; }
 [hidden] { display: none !important; }
 </style>
 <script>
-window.FL_BUILD = "20261204133919";
+window.FL_BUILD = "20261204134901";
 window.FL_RELAY = "wss://relay-production-5e78c1a2.up.railway.app/ws";
 window.FL_STATS = "https://relay-production-5e78c1a2.up.railway.app/t";
 window.FL_FEEDBACK = "https://relay-production-5e78c1a2.up.railway.app/feedback";
@@ -355,8 +355,8 @@ body.look2.view3.aer #spot1 { display: none !important; }
 body.look2.view3.aer #spot2 { display: block !important; left: 45.0% !important; top: 12.0% !important; width: 13.75% !important; height: 8.0% !important; }
 body.look2.view3.aer #spot3 { display: block !important; left: 20.47% !important; top: 29.54% !important; width: 8.80% !important; height: 24.12% !important; }
 body.look2.view3.aer #spot4 { display: block !important; left: 30.46% !important; top: 15.09% !important; width: 7.94% !important; height: 19.98% !important; }
-body.look2:not(.view3) #spot1 { left: 10.70% !important; top: 13.63% !important; width: 23.50% !important; height: 16.54% !important; }
-body.look2:not(.view3) #spot2 { display: none !important; }
+body.look2:not(.view3) #spot1 { left: 10.70% !important; top: 13.63% !important; width: 11.60% !important; height: 16.54% !important; }
+body.look2:not(.view3) #spot2 { left: 22.60% !important; top: 13.63% !important; width: 11.60% !important; height: 16.54% !important; }
 body.look2:not(.view3) #spot3 { left: 65.90% !important; top: 13.63% !important; width: 11.70% !important; height: 16.54% !important; }
 body.look2:not(.view3) #spot4 { left: 78.00% !important; top: 14.53% !important; width: 11.50% !important; height: 14.75% !important; }
 .opts-toggle:hover { text-decoration-color: var(--text); }
@@ -3954,7 +3954,7 @@ window.FLFeedback = (function () {
     if (menuPaused) { menuPaused = false; paused = false; show(); }
   }
   $('spot4').addEventListener('click', openMenu);
-  (function () { var s1 = $('spot1'), fix = function () { var k = document.body.classList.contains('look2'); s1.href = k ? 'https://kazaisu.com/' : 'https://silverpalmcapital.com'; s1.title = k ? 'KAZAISU website' : 'Silver Palm Capital website'; s1.setAttribute('aria-label', s1.title); }; if (s1) { fix(); s1.addEventListener('pointerdown', fix); s1.addEventListener('focus', fix); } })();   // on the black and gold court this panel is KAZAISU; the throwback courts keep their own picture
+  (function () { var s2 = $('spot2'), fix = function () { var c = document.body.classList, k = c.contains('look2') && !c.contains('view3'); s2.href = k ? 'https://kazaisu.com/' : 'https://casinodaniabeach.com/jai-alai/'; s2.title = k ? 'KAZAISU website' : 'The Casino at Dania Beach website'; s2.setAttribute('aria-label', s2.title); }; if (s2) { fix(); s2.addEventListener('pointerdown', fix); s2.addEventListener('focus', fix); } })();   // on the side wall this half of the panel is KAZAISU; on the front wall the same link is Dania Beach
   $('rewClose').addEventListener('click', closeMenu);
   $('rewBack').addEventListener('click', closeMenu);
   $('rewSite').addEventListener('click', function () { setTimeout(closeMenu, 0); });
@@ -5289,8 +5289,9 @@ window.FLFeedback = (function () {
   // a sponsor steps out every 2 points in a game to 9, every 3 to 15, every 5 to 21
   var AD_EVERY = { 9: 2, 15: 3, 21: 5 }, AD_SECS = 4, ad = { on: false, n: 0, lastPh: '', t: 0, el: null, img: null, tm: 0 };
   var SPONS = [
-    { name: 'The Casino at Dania Beach', line: 'Come play our slots', spot: 'spot2', src: 'court-view.jpg', crop: [40.5, 21.0, 19.0, 11.4] },   // its mark now lives on the front wall picture
-    { name: 'KAZAISU', line: 'kazaisu.com', spot: 'spot1', href: 'https://kazaisu.com/', crop: [10.7, 13.63, 23.5, 16.54] },
+    { name: 'The Casino at Dania Beach', line: 'Come play our slots', spot: 'spot2', href: 'https://casinodaniabeach.com/jai-alai/', src: 'court-view.jpg', crop: [40.5, 21.0, 19.0, 11.4] },   // its mark now lives on the front wall picture
+    { name: 'Silver Palm Capital', line: 'Your trusted M&A advisor', spot: 'spot1', crop: [10.7, 13.63, 11.6, 16.54] },
+    { name: 'KAZAISU', line: 'kazaisu.com', spot: 'spot2', href: 'https://kazaisu.com/', crop: [22.6, 13.63, 11.6, 16.54] },
     { name: 'Open Book', line: 'Fair HVAC pricing for homeowners', spot: 'spot3', drawn: true },   // this mark is drawn by the game, not painted on the wall picture
     { name: 'rewyld', line: 'Adopt a bunny, save the Everglades', spot: 'spot4', link: 'rewSite', crop: [78.0, 14.53, 11.5, 14.75] }
   ];
@@ -6507,7 +6508,8 @@ window.Table = (function () {
      and stands up in the middle of the table, tilted toward the player at the short end, for a few seconds. The match waits; a tap sends it back. ---------- */
   var AD_SECS = 4, adv = { on: false, due: false, t: 0, n: 0, i: 0 }, adCv = {};
   var ADS = [
-    { n: 'KAZAISU', line: 'kazaisu.com', crop: [10.7, 17.5, 23.5, 9.4], at: [0.37, 2] },
+    { n: 'Silver Palm Capital', line: 'Your trusted M&A advisor', crop: [10.7, 17.5, 11.6, 9.4], at: [0.37, 2] },
+    { n: 'KAZAISU', line: 'kazaisu.com', crop: [22.6, 17.5, 11.6, 9.4], at: [0.37, 7] },
     { n: 'The Casino at Dania Beach', line: 'Come play our slots', src: 'court-view.jpg', crop: [40.5, 21.0, 19.0, 11.4], at: [0.65, 4.5] },
     { n: 'Open Book', line: 'Fair HVAC pricing for homeowners', crop: null, at: [0.37, 10.5] },
     { n: 'rewyld', line: 'Adopt a bunny, save the Everglades', crop: [78.0, 16.2, 11.5, 9.6], at: [0.65, 13] }
@@ -6820,7 +6822,7 @@ window.Table = (function (T2) {
     flat0();
   }
   var FT = null, ST = null;
-  var ADZ = [{ n: 'KAZAISU', u: 'https://kazaisu.com/', w: 's', a: 205, b: 695, h0: 341, h1: 511 },
+  var ADZ = [{ n: 'Silver Palm Capital', u: 'https://silverpalmcapital.com', w: 's', a: 205, b: 452, h0: 341, h1: 511 }, { n: 'KAZAISU', u: 'https://kazaisu.com/', w: 's', a: 452, b: 695, h0: 341, h1: 511 },
     { n: 'Open Book', u: 'https://jpd-coder.github.io/OBAC/', w: 's', a: 1310, b: 1550, h0: 341, h1: 511 }, { n: 'Rewyld', u: 'https://rewyld.ai/', w: 's', a: 1550, b: 1806, h0: 341, h1: 511 },
     { n: 'The Casino at Dania Beach', u: 'https://casinodaniabeach.com/jai-alai/', w: 'f', a: 126, b: 432, h0: 130, h1: 218 }];
   function walls() {                                                 /* the wall pictures, made once: the house marks moved to the middle of the front wall, Open Book added to the side wall */
