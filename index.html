@@ -18,7 +18,7 @@ img { max-width: 100%; }
 [hidden] { display: none !important; }
 </style>
 <script>
-window.FL_BUILD = "20261204193355";
+window.FL_BUILD = "20261204193952";
 window.FL_RELAY = "wss://relay-production-5e78c1a2.up.railway.app/ws";
 window.FL_STATS = "https://relay-production-5e78c1a2.up.railway.app/t";
 window.FL_FEEDBACK = "https://relay-production-5e78c1a2.up.railway.app/feedback";
@@ -3475,8 +3475,8 @@ window.FLFeedback = (function () {
       steps: [['catch', 'Catch it'], ['btn', 'CUT'], ['wall', 'Dies on the side wall']], from: [0.62, 0.6], path: [[0.5, 0, 'f'], [0.02, 0.34, 's'], [0.1, 0.5, 'l']] },
     { k: 'two', n: 'Two-Wall', c: '#c6ee32', tag: 'The angle shot', what: 'Side wall first, then the front wall, then it angles away to the open side.', tip: 'Aim it where they are not: it sits down and dies short.',
       steps: [['catch', 'Catch it'], ['btn', 'TWO-WALL'], ['wall', '1 side, 2 front']], from: [0.56, 0.56], path: [[0.02, 0.12, 's'], [0.3, 0, 'f'], [0.76, 0.34, 'l'], [0.98, 0.5, '']] },
-    { k: 'side', n: 'Side Wall', c: '#8f0bcd', tag: 'Run it down the wall', what: 'Side wall, then front wall, then it skids deep along the side wall.', tip: 'Hard to catch clean: it hugs the wall the whole way back.',
-      steps: [['catch', 'Catch it'], ['btn', 'SIDE WALL'], ['wall', 'Hugs the side wall']], from: [0.58, 0.6], path: [[0.02, 0.16, 's'], [0.16, 0, 'f'], [0.24, 0.82, 'l'], [0.12, 1.02, '']] }
+    { k: 'side', n: 'Wall Hugger', c: '#8f0bcd', tag: 'Run it down the wall', what: 'Front wall, then it skids deep along the side wall.', tip: 'Hard to catch clean: it hugs the wall the whole way back.',
+      steps: [['catch', 'Catch it'], ['btn', 'SIDE WALL'], ['wall', 'Hugs the side wall']], from: [0.58, 0.6], path: [[0.19, 0, 'f'], [0.05, 0.6, 'l'], [0.03, 1.03, '']] }
   ];
   function schCss() {
     if ($('schCss')) return; var st = document.createElement('style'); st.id = 'schCss';
