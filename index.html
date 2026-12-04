@@ -18,7 +18,7 @@ img { max-width: 100%; }
 [hidden] { display: none !important; }
 </style>
 <script>
-window.FL_BUILD = "20261204194905";
+window.FL_BUILD = "20261204204108";
 window.FL_RELAY = "wss://relay-production-5e78c1a2.up.railway.app/ws";
 window.FL_STATS = "https://relay-production-5e78c1a2.up.railway.app/t";
 window.FL_FEEDBACK = "https://relay-production-5e78c1a2.up.railway.app/feedback";
@@ -2391,7 +2391,7 @@ window.FLFeedback = (function () {
         '<p>Jai alai was hugely popular in the US from the 1930s to the 1990s, mostly in Florida and Connecticut, and it\u2019s still loved in South Florida. Remember the guy jumping off the wall in the <i>Miami Vice</i> opening? That\u2019s jai alai.</p><h4>Fronton Talk</h4><dl><dt>Frontis</dt><dd>The front wall. Every throw must hit it between the lines.</dd><dt>Pelota</dt><dd>The ball: hard, wrapped in goatskin, and it travels at up to 180 mph.</dd><dt>Cesta</dt><dd>The curved basket used to catch and throw the ball.</dd><dt>Lanzar / Lanzamiento</dt><dd>To throw, and a throw.</dd><dt>Remate</dt><dd>An attacking throw meant to win the point, such as a Cortada or a Costado.</dd><dt>Rebote</dt><dd>Taking the carom off the back wall and firing it straight back to the front wall in one motion.</dd><dt>Rabo</dt><dd>A ball taken directly off the back wall on the fly: a lightning catch and release.</dd><dt>Chic-Chac</dt><dd>The ball hits the floor just before the back wall, a quick double bounce that comes off fast and low.</dd><dt>Chula</dt><dd>The perfect shot: the ball lands in the seam where the floor meets the back wall and rolls out. No return is possible.</dd></dl></div>' +
         '<div class="wz-links" id="wzLinks"><button type="button" class="wz-link" data-wz="contact">Contact Us</button><button type="button" class="wz-link" data-wz="legal">Legal</button></div>' +
         '<p class="wz-legal">\u00a9 2026 Fantasy League Jai Alai Game, LLC. All rights reserved.</p>' +
-        '<button type="button" class="wz-big wz-school" data-wz="school"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 1.5 9 12 14l10.5-5z" fill="#0b0c0f"/><path d="M5.5 11.2v4.3c0 1.6 2.9 3 6.5 3s6.5-1.4 6.5-3v-4.3L12 14.3z" fill="#0b0c0f"/><path d="M21 9.5v5.5" stroke="#0b0c0f" stroke-width="1.8" stroke-linecap="round"/></svg>Jai Alai School<span class="sc-new">NEW</span></button>' + 
+        '<button type="button" class="wz-big wz-school" data-wz="school"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 1.5 9 12 14l10.5-5z" fill="#0b0c0f"/><path d="M5.5 11.2v4.3c0 1.6 2.9 3 6.5 3s6.5-1.4 6.5-3v-4.3L12 14.3z" fill="#0b0c0f"/><path d="M21 9.5v5.5" stroke="#0b0c0f" stroke-width="1.8" stroke-linecap="round"/></svg>Jai Alai School</button>' + 
         '<button type="button" class="wz-next" data-wz="next">Next</button></section>' +
       '<section class="wz-step" id="wz2" hidden>' + wzTop(2, 'Who\u2019s Playing') +
         '<p class="wz-only">League, World &amp; Dania Beach Game Only</p><div class="seg wz-seg" id="wzType"></div>' +
@@ -4000,8 +4000,9 @@ window.FLFeedback = (function () {
       box.querySelector('form').addEventListener('submit', function (e) {
         e.preventDefault();
         var v = $('codeIn').value.replace(/[\s\ufe0f]/g, ''), msg = $('codeMsg');
-        var hits = []; for (var n in CHEATS) if (v.indexOf(CHEATS[n][0]) >= 0) hits.push(n);
-        hits.sort(function (a, b) { return v.indexOf(CHEATS[a][0]) - v.indexOf(CHEATS[b][0]); });      // more than one code at once: each gets its own box, in the order typed
+        var lv = v.toLowerCase(), at = function (n) { var a = v.indexOf(CHEATS[n][0]), b = lv.indexOf(n); return a < 0 ? b : b < 0 ? a : Math.min(a, b); };   // the emoji or the word: fight, speed
+        var hits = []; for (var n in CHEATS) if (at(n) >= 0) hits.push(n);
+        hits.sort(function (a, b) { return at(a) - at(b); });      // more than one code at once: each gets its own box, in the order typed
         if (hits.length) {
           hits.forEach(function (hit) {
             window['FL_' + hit.toUpperCase() + '_ON'] = true;
@@ -6923,14 +6924,13 @@ window.Table = (function (T2) {
       else if (ev === 'catch') { pop(2600, 0.06, 0.5, 2.2); tone(760, 0.05, 'sine', 0.12, 980); if (holding() && navigator.vibrate) { try { navigator.vibrate(12); } catch (e) { /* ignore */ } } }
       else if (ev === 'point' || ev === 'win') { var w = game.pointWinner; tone(w === 0 ? 660 : 330, 0.25, 'triangle', 0.15, w === 0 ? 990 : 220);
         say('Point: ' + O.teams[w].n, CALLS[game.msg.ev] || '', O.teams[w].c1, 3.4); cheer = ev === 'win' ? 8 : 3.6; cheerT = w; roar(ev === 'win' ? 8 : 5.5, ev === 'win' ? 6 : 3);
-        for (var i = 0; i < (ev === 'win' ? 120 : 26); i++) fx.bits.push({ x: W / 2, y: H * 0.36, vx: (Math.random() - 0.5) * 300, vy: -Math.random() * 260 - 40, c: [O.teams[w].c1, O.teams[w].c2, '#fff'][i % 3], life: 1.2 + Math.random() * 0.8 });
         if (O.hooks && O.hooks.point) O.hooks.point(w);
         if (ev === 'win' && O.hooks && O.hooks.win) O.hooks.win(w, game.score.slice());
         if (ev === 'win') mode = 'over'; else if (hist.length > 50) rep = { fr: hist.slice(-150), i: 0, hold: 0.35 }; }
     });
     game.events.length = 0;
   }
-  var wnd = [], rally = 0, aimC = null;
+  var wnd = [], rally = 0, aimC = null, wasServe = false;
   function snap() {
     var b = bw(), sv = !!game.flags.serve; game.players.forEach(function (p) { if (game.holder === p.i) wnd[p.i] = !sv && p.holdT >= 0.16; else if (!(p.anim > 0)) wnd[p.i] = false; });
     return { b: b, held: game.holder, hard: game.hard | 0, me: mine().i, P: game.players.map(function (p) { return { i: p.i, x: p.x, z: p.z, team: p.team, out: !!p.out, face: p.face, jump: p.jump || 0, run: p.run || 0, mv: Math.abs(p.vx) > 20 || !!p.lz, anim: p.anim || 0, holdT: p.holdT || 0, shot: p.shot | 0, w: !!wnd[p.i] }; }), lastTeam: game.lastTeam, serve: sv };
@@ -7013,7 +7013,7 @@ window.Table = (function (T2) {
     flat0();
   }
   var FT = null, ST = null;
-  var ADZ = [{ n: 'Silver Palm Capital', u: 'https://silverpalmcapital.com', w: 's', a: 205, b: 452, h0: 341, h1: 511 }, { n: 'KAZAISU', u: 'https://kazaisu.com/', w: 's', a: 452, b: 695, h0: 341, h1: 511 },
+  var ADZ = [{ n: 'Silver Palm Capital', u: 'https://silverpalmcapital.com', w: 's', a: 747, b: 1000, h0: 341, h1: 511 }, { n: 'KAZAISU', u: 'https://kazaisu.com/', w: 's', a: 1000, b: 1249, h0: 341, h1: 511 },
     { n: 'Open Book', u: 'https://jpd-coder.github.io/OBAC/', w: 's', a: 1310, b: 1550, h0: 341, h1: 511 }, { n: 'Rewyld', u: 'https://rewyld.ai/', w: 's', a: 1550, b: 1806, h0: 341, h1: 511 },
     { n: 'The Casino at Dania Beach', u: 'https://casinodaniabeach.com/jai-alai/', w: 'f', a: 126, b: 432, h0: 130, h1: 218 }];
   function walls() {                                                 /* the wall pictures, made once: the house marks moved to the middle of the front wall, Open Book added to the side wall */
@@ -7021,6 +7021,7 @@ window.Table = (function (T2) {
     if (!FT && ok(img['court-view.jpg'])) { try { im = img['court-view.jpg']; FT = document.createElement('canvas'); FT.width = 698; FT.height = 390; g = FT.getContext('2d'); g.drawImage(im, 652, 50, 698, 390, 0, 0, 698, 390);
 } catch (e) { FT = null; } }
     if (!ST && ok(img['fronton6.jpg'])) { try { im = img['fronton6.jpg']; ST = document.createElement('canvas'); ST.width = 1746; ST.height = 563; g = ST.getContext('2d'); g.drawImage(im, 132, 92, 1746, 563, 0, 0, 1746, 563);
+      var pn = document.createElement('canvas'); pn.width = 512; pn.height = 192; pn.getContext('2d').drawImage(ST, 60, 8, 512, 192, 0, 0, 512, 192); g.drawImage(ST, 620, 8, 512, 192, 60, 8, 512, 192); g.drawImage(pn, 610, 8);   /* the Silver Palm Capital and KAZAISU panel moves up the wall, into the open slot the camera faces */
       g.save(); g.translate(1214, 105); g.scale(0.42, 0.42); g.fillStyle = '#fff'; for (var sd = -1; sd <= 1; sd += 2) { g.beginPath(); g.moveTo(sd * 4, -30); g.quadraticCurveTo(sd * 28, -46, sd * 56, -34); g.lineTo(sd * 56, 28); g.quadraticCurveTo(sd * 28, 16, sd * 4, 34); g.closePath(); g.fill(); }
       g.font = 'bold 70px Georgia,"Times New Roman",serif'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText('Open Book', 76, 4, 370); g.restore(); } catch (e) { ST = null; } }
   }
@@ -7312,6 +7313,7 @@ window.Table = (function (T2) {
         var fz = Math.max(C.BACK + 420, Math.min(C.FRONT - 420, st.b[2])); rep.fz = rep.fz == null ? fz : rep.fz + (fz - rep.fz) * Math.min(1, dt * 3);
         camSet(WZ + WOOD + 70, 205, rep.fz - 620, WZ * 0.22, 96, rep.fz + 220);
       } else {
+        var svNow = !!game.flags.serve && game.phase !== 'rally'; if (svNow && !wasServe) { orb = orbT = 0; camS = null; } wasServe = svNow;   /* every point starts from the serve view */
         orb += (orbT - orb) * Math.min(1, dt * 12);
         var mx0 = me.z * WZ, co2 = Math.cos(orb), so2 = Math.sin(orb), fr = Math.abs(Math.sin(orb / 2)), cox = (WZ * (0.5 + (me.z - 0.5) * 0.74) + 96 - mx0) * (1 - fr), lox = (WZ * (0.4 + (me.z - 0.5) * 0.5) - mx0) * (1 - fr), cd = 930 - 200 * fr;
         var want = { x: mx0 + cox * co2 - cd * so2, z: me.x - cox * so2 - cd * co2, lx: mx0 + lox * co2 + 760 * so2, lz: me.x - lox * so2 + 760 * co2 };
