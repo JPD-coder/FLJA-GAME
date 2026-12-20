@@ -213,8 +213,9 @@ function sharkBar(x,z,gold){ var P=new T.Group(), Q=new T.Group(); P.position.se
     [1,-1].forEach(function(sd){ var pf=fin([[0,0],[-0.55,-0.02],[-0.4,-0.3]],sf); pf.position.set(0.55,-0.08,sd*0.2); pf.rotation.x=sd*1.25; g.add(pf); });  // pectorals held out flat
     [0.17,-0.17].forEach(function(ez){ var e=new T.Mesh(new T.SphereGeometry(0.04,6,5),dk); e.position.set(1.08,0.07,ez); g.add(e); });
     g.scale.set(1.25,1.25,1.25); scene.add(g); sharks.push({g:g,tail:tl,x:x,z:z,y:TERY+4.45+(i%3)*0.5,ph:i*1.26,sp:0.36+i*0.05,rz:1}); }
-  for(var k=0;k<9;k++) glb('stool',x-11+k*2.75,TERY,z+5.2,{h:3.6,ry:Math.PI,parent:Q}); scene.children.slice(n0).forEach(function(o){ Q.add(o); }); scene.add(P); }
-sharkBar(42,115); sharkBar(126,115,true);
+  for(var k=0;k<9;k++) glb('stool',x-11+k*2.75,TERY,z-5.2,{h:3.6,ry:0,parent:Q}); scene.children.slice(n0).forEach(function(o){ Q.add(o); }); scene.add(P); }
+sharkBar(42,120); sharkBar(126,120,true);
+[42,126].forEach(function(bx){ box(19,9,1.0,bx,TERY+4.5,DOORZ-1.1,new T.MeshBasicMaterial({map:TX('cesta_backbar',0.8,1)})); box(18,3.2,1.4,bx,TERY+1.6,DOORZ-2.3,0x0b0b0e); box(18.4,0.2,1.6,bx,TERY+3.3,DOORZ-2.3,GOLD); box(19.4,0.5,1.3,bx,TERY+9.2,DOORZ-1.1,GOLD); });
 var FGC={}; function FG(n){ return FGC[n]||(FGC[n]=fetch('tex/'+n+'_geo.json').then(function(r){ return r.json(); }).then(function(d){ var g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(d.p,3)); g.setAttribute('uv',new T.Float32BufferAttribute(d.u,2)); g.setIndex(d.i); g.computeVertexNormals(); return g; })); }
 var FS={};
 (function(){ var FT={o:TX('fish_oranda'),c:TX('fish_calico'),s:TX('fish_shark')}; for(var k in FT){ FT[k].wrapS=FT[k].wrapT=T.ClampToEdgeWrapping; FT[k].repeat.set(1,1); }
@@ -252,10 +253,10 @@ FOOD.forEach(function(f,i){ var x=59-i*15.5; box(13,3.6,3,x,TERY+1.8,DOORZ+38.6-
     c.save(); c.translate(ix,H/2); c.rotate(-0.6); c.beginPath(); c.moveTo(0,-110); c.lineTo(0,110); c.stroke(); c.beginPath(); c.ellipse(0,-80,20,38,0,0,6.3); c.fill(); c.restore(); });
   var b=new T.Mesh(new T.PlaneGeometry(56,4.6),new T.MeshBasicMaterial({map:t})); b.position.set(33.5,TERY+20.3,DOORZ+38.6-0.9); b.rotation.y=Math.PI; scene.add(b); box(56.6,0.3,1.4,33.5,TERY+17.5,DOORZ+38.6-1.4,GOLD); })();
 /* The Cesta Bar: long bar on the fronton-side wall, built from the food court photo */
-(function(){ var BX=37,BW=48,BZ=DOORZ+6; box(BW,10,1.2,BX,TERY+5,DOORZ+1.6,new T.MeshBasicMaterial({map:TX('cesta_backbar',2,1)}));
-  box(BW,4,7,BX,TERY+2,BZ,0x0b0b0e); box(BW+0.6,0.3,7.6,BX,TERY+4.15,BZ,TM('marble_black',4.8,0.76,{roughness:0.15,metalness:0.1})); box(BW+0.7,0.14,7.7,BX,TERY+3.97,BZ,GOLD);
-  var p=new T.Mesh(new T.PlaneGeometry(BW,4),new T.MeshBasicMaterial({map:TX('cesta_front48',1,1)})); p.position.set(BX,TERY+2,BZ+3.53); scene.add(p);
-  for(var st=0;st<16;st++) glb('stool',BX-21.75+st*2.9,TERY,BZ+5.4,{h:3.6,ry:Math.PI});
+(function(){ var BX=37,BW=48,BZ=DOORZ+7.6; box(BW,10,1.2,BX,TERY+5,DOORZ+1.6,new T.MeshBasicMaterial({map:TX('cesta_backbar',2,1)}));
+  box(BW,4,3,BX,TERY+2,BZ,0x0b0b0e); box(BW+0.6,0.3,3.6,BX,TERY+4.15,BZ,TM('marble_black',4.8,0.36,{roughness:0.15,metalness:0.1})); box(BW+0.7,0.14,3.7,BX,TERY+3.97,BZ,GOLD); box(BW-2,3.2,1.4,BX,TERY+1.6,DOORZ+2.9,0x0b0b0e); box(BW-1.6,0.2,1.6,BX,TERY+3.3,DOORZ+2.9,GOLD);
+  var p=new T.Mesh(new T.PlaneGeometry(BW,4),new T.MeshBasicMaterial({map:TX('cesta_front48',1,1)})); p.position.set(BX,TERY+2,BZ+1.53); scene.add(p);
+  for(var st=0;st<16;st++) glb('stool',BX-21.75+st*2.9,TERY,BZ+3.2,{h:3.6,ry:Math.PI});
   })();
 for(var ti=0;ti<8;ti++){ var tr=Math.floor(ti/4), tx=60-(ti%4)*14-tr*7, tz=DOORZ+18+tr*8.5; glb('dining',tx,TERY,tz,{h:3.4,ry:ti*0.4}); }
 // merch store
@@ -455,16 +456,22 @@ VT.forEach(function(p){ glb('champ_table',p[0],p[1],p[2],{h:3.6}); GW.push(p[0],
   g(20,TERY,142.6,Math.PI); g(23,TERY,143,Math.PI+0.3); g(50,TERY,142.6,Math.PI-0.2); g(36,TERY,142.8,Math.PI);
   pair(42,TERY,156.5,0.2); g(26,TERY,156,0.8);
   pair(124,TERY,146,0.1); g(146,TERY,144,-0.4); g(152,TERY,139,0.3);
-  [42,126].forEach(function(bx){ for(var j=0;j<7;j++){ var xx=bx-6.6+j*2.2; g(xx+(j%2?0.25:-0.25),TERY,118.7+(j%3)*0.3,Math.PI+(j%2?0.35:-0.3)); } g(bx-9.6,TERY,115,-Math.PI/2); g(bx+9.6,TERY,115.4,Math.PI/2); });
-  for(var cb=0;cb<13;cb++){ var cx2=37-20+cb*3.35; g(cx2+(cb%2?0.25:-0.25),TERY,140.9+(cb%3)*0.3,Math.PI+(cb%2?0.3:-0.25)); }
+  [42,126].forEach(function(bx){ [1,4,7].forEach(function(k,j){ g(bx+0.64*(-11+k*2.75)+(j%2?0.3:-0.3),TERY,115.4,(j%2?0.3:-0.3)); }); g(bx-9.6,TERY,119,Math.PI/2); g(bx+9.6,TERY,119.4,-Math.PI/2); });
+  [0,6,9,13,15].forEach(function(st,j){ g(37-21.75+st*2.9,TERY,141.6,Math.PI+(j%2?0.3:-0.3)); });
   g(37-6,TERY,143.2,0.4); g(37+9,TERY,143.4,-0.5);
   pair(30,1,56.5,0); pair(110,1,56.5,0.3); g(80,1,57,Math.PI*0.9); })();
+/* ---- bartenders behind the Cesta Bar and both aquarium bars ---- */
+[[29,132.8,0.15],[47,132.9,-0.2]].forEach(function(b){ glb('bartender',b[0],TERY,b[1],{h:5.6,ry:b[2],lit:1}); }); [[40,123.6],[128,123.6]].forEach(function(b){ glb('bartender',b[0],TERY,b[1],{h:5.6,ry:Math.PI+0.15,lit:1}); });
 /* ---- two players on the court facing the front wall: Square Groupers and Peloteros ---- */
 glb('player_sg',114,0.02,13,{h:6.1,ry:Math.PI/2,lit:1}); glb('player_pel',108,0.02,26,{h:6.1,ry:Math.PI/2-0.1,lit:1}); glb('player_sg',70,0.02,27,{h:6.1,ry:Math.PI/2+0.08,lit:1}); glb('player_pel',62,0.02,14,{h:6.1,ry:Math.PI/2-0.05,lit:1});
 /* ---- seated fans: ~70% of the seats and the VIP couches, six seated figures ---- */
 (function(){ var L6=[[],[],[],[],[],[]], rnd=function(i){ var x=Math.sin(i*12.9898)*43758.5453; return x-Math.floor(x); };
   SEATS.forEach(function(p,i){ if(rnd(i)<0.7){ var k=Math.floor(rnd(i+999)*6); L6[k].push({x:p[0]+(rnd(i+7)-0.5)*0.1,y:p[1],z:p[2]-0.1,ry:Math.PI+(rnd(i+3)-0.5)*0.25}); } });
   COUCHES.forEach(function(c,ci){ var n=Math.max(2,Math.floor(c[3]/3.4)); for(var j=0;j<n;j++){ if(rnd(ci*31+j)<0.25) continue; var k=(ci*5+j)%6; L6[k].push({x:c[0]-c[3]/2+1.7+j*(c[3]-3.4)/Math.max(1,n-1),y:c[1]+0.25,z:c[2]+0.1,ry:Math.PI}); } });
+  var SK=0; function sit(x,y,z,ry){ L6[(SK++)%6].push({x:x,y:y,z:z,ry:ry}); }
+  for(var st=0;st<16;st++){ if([0,6,9,13,15,3].indexOf(st)<0) sit(37-21.75+st*2.9,TERY+1.0,138.4,Math.PI); }
+  [42,126].forEach(function(bx){ for(var k=0;k<9;k++){ if([1,4,7].indexOf(k)<0) sit(bx+0.64*(-11+k*2.75),TERY+0.2,117.0,0); } });
+  for(var ti=0;ti<8;ti++){ var tr=Math.floor(ti/4), tx=60-(ti%4)*14-tr*7, tz=DOORZ+18+tr*8.5, ry=ti*0.4; for(var c=0;c<4;c++){ if((ti+c)%4===3) continue; var a=ry+c*Math.PI/2; sit(tx+2.5*Math.sin(a),TERY,tz+2.5*Math.cos(a),a+Math.PI); } }
   var lit=function(m){ if(m.emissiveMap){ m.map=m.emissiveMap; m.color.setRGB(0.72,0.72,0.72); m.emissive.setRGB(1,1,1); m.emissiveIntensity=0.38; m.roughness=0.6; m.metalness=0; } };
   L6.forEach(function(list,k){ if(list.length) instGLB('sit_'+k,list,[0,k<3?4.5:4.3,0],0,lit); }); })();
 /* ---- people ---- */
@@ -510,7 +517,7 @@ function animExtras(t){ var u=(t*0.38)%1, k=1-Math.abs(2*u-1); BALL.position.set
   /* boardwalk lamps and palm up-lights */ var lp=[], lh=[]; for(z=-80;z<496;z+=28){ lp.push(M4(WX-9.4,G+5,z,0,0.3,10,0.3)); lh.push(M4(WX-9.4,G+10.2,z,0,1,1,1)); glowPt(GW,WX-9.4,G+10.2,z); }
   inst(new T.BoxGeometry(1,1,1),mat(0x2b2d33),lp); inst(new T.SphereGeometry(0.7,8,6),glow(0xffe9b0),lh);
   
-  [[42,115],[126,115]].forEach(function(b){ glowPt(GB,b[0]-7,TERY+5.4,b[1]); glowPt(GB,b[0]+7,TERY+5.4,b[1]); });
+  [[42,120],[126,120]].forEach(function(b){ glowPt(GB,b[0]-7,TERY+5.4,b[1]); glowPt(GB,b[0]+7,TERY+5.4,b[1]); });
   [[30,END-6],[112,DOORZ+19]].forEach(function(b){ glowPt(GW,b[0],TERY+2,b[1]-3.4); });
   for(x=20;x<L;x+=28){ glowPt(GP,x,TERY+CONH-3,DOORZ+2); glowPt(GW,x+14,TERY+CONH-2,END-2); } })();
 /* glow halos */
