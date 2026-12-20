@@ -329,8 +329,13 @@ PALMS.forEach(function(p,i){ if(i%2===0) glowPt(GWs,p[0],G+1.5,p[1]); });
 TL.slice(0,6).forEach(function(s,i){ banner(s,8,8,[46,58,70,98,110,122][i]>84?[46,58,70,98,110,122][i]+18:[46,58,70,98,110,122][i]-8,G+7,END+0.75,0); });
 slab(40,128,END+0.6,198,PAVE,0.06); slab(77,91,END+0.6,199,0x8f1d2c,0.1);
 (function(){ var cy=G+25, z0=END+0.8, z1=232, x0=38, x1=130, cw=x1-x0, cd=z1-z0, cz=(z0+z1)/2;
-  box(cw,3,cd,CX,cy+1.5,cz,0xefe9dc); box(cw+3,1,cd+3,CX,cy+3.5,cz,glow(0xffc35a)); box(cw-16,4,cd-12,CX,cy+6,cz-2,0xefe9dc); box(cw-13,0.8,cd-9,CX,cy+8.4,cz-2,glow(0xffc35a));
-  box(cw-4,0.3,cd-4,CX,cy-0.15,cz,0x6b4a2c);
+  /* rounded, gold-lit porte-cochère like the renderings: curved front, cream fascia, glowing gold cove bands, a smaller upper tier */
+  function rr(w,d,rf,rb,h,m,y,zc){ var sh=new T.Shape(), hw=w/2, hd=d/2; sh.moveTo(-hw+rb,hd); sh.lineTo(hw-rb,hd); sh.quadraticCurveTo(hw,hd,hw,hd-rb); sh.lineTo(hw,-hd+rf); sh.absarc(hw-rf,-hd+rf,rf,0,-Math.PI/2,true); sh.lineTo(-hw+rf,-hd); sh.absarc(-hw+rf,-hd+rf,rf,-Math.PI/2,-Math.PI,true); sh.lineTo(-hw,hd-rb); sh.quadraticCurveTo(-hw,hd,-hw+rb,hd);
+    var g=new T.ExtrudeGeometry(sh,{depth:h,bevelEnabled:false,curveSegments:24}); g.rotateX(-Math.PI/2); var me=new T.Mesh(g,typeof m==='number'?mat(m):m); me.position.set(CX,y,zc); me.receiveShadow=true; scene.add(me); return me; }
+  var CREAM=new T.MeshStandardMaterial({color:0xd9cfb8,roughness:0.4,metalness:0.1,emissive:0x1a150c});
+  rr(cw,cd,26,3,3.2,CREAM,cy,cz); rr(cw+2.4,cd+2.4,27.2,4,0.9,glow(0xffc35a),cy+3.2,cz); rr(cw+1,cd+1,26.5,3.5,0.6,GOLD,cy-0.6,cz);
+  rr(cw-18,cd-14,18,3,4,CREAM,cy+4.1,cz-3); rr(cw-15.6,cd-11.6,19.2,4,0.7,glow(0xffc35a),cy+8.1,cz-3);
+  rr(cw-4,cd-4,24,2,0.3,new T.MeshStandardMaterial({color:0x6b4a2c,roughness:0.6}),cy-0.95,cz);
   for(var i=0;i<5;i++) for(var j=0;j<3;j++) box(7,0.25,1.6,x0+12+i*17,cy-0.4,z0+9+j*16,glow(0xfff0c8));
   [x0+4,x1-4].forEach(function(x){ [z0+5,cz,z1-4].forEach(function(z){ box(4,25,4,x,G+12.5,z,TM('travertine',1,5,{roughness:0.7,color:0x8c8270})); box(5.4,2,5.4,x,G+1,z,0xbdb5a2); box(5.4,1.6,5.4,x,cy-0.8,z,GOLD); box(1,2,0.6,x,G+11,z+2.3,glow(0xffd28a)); box(1,2,0.6,x,G+11,z-2.3,glow(0xffd28a)); glowPt(GW,x,G+11,z+2.8); }); });
   var SP=[END+3,END+7.5,END+12,END+16.5]; SP.forEach(function(sz2,ii){ [76,92].forEach(function(sx){ box(0.3,3.2,0.3,sx,G+1.6,sz2,GOLD); box(0.4,0.4,0.4,sx,G+3.3,sz2,GOLD); if(ii<SP.length-1) box(0.12,0.12,4.5,sx,G+2.5,sz2+2.25,mat(0x8f1d2c)); }); });
@@ -592,15 +597,15 @@ setMode('walk');
 var filming=false, FK=[ /* t, x, eye height, z, yaw, pitch */
  [0,93.5,3.2,200.3,1.38,0.1],[1.5,93,3.5,200.2,1.25,0.12],[3.5,89,5.3,198,0.6,0.14],[6,84,5.6,188,0,0.04],[9,84,5.8,170,0.4,0],[12.5,78,6,152,1.9,-0.03],[16,62,6,148,2.3,-0.03],[19.5,50,6,151,0.7,-0.03],[23,60,6,150,0.3,-0.03],[26.5,90,6,150,-1.15,-0.04],[30,96,6,158,-0.6,-0.02],[33,84,6,160,0,-0.02],[36.5,84,5.8,140,0,-0.02],[39,84,5.8,129,0,-0.03],[41,80,6.2,118,0.9,-0.08],[44,66,6.6,112,1.89,-0.15],[47,74,6.6,110,2.6,-0.12],[50,100,6.6,112,4.41,-0.15],[53,110,7,100,6.4,-0.2],[56.5,98,6.5,80,6.9,-0.14],[60,84,6,62,6.28,-0.06],[62.5,84,5.8,48,6.28,0.08],[64.5,84,8,28,6.28,0.32],[66.5,84,9.5,14,6.28,0.42],[68.5,84,10,9,7.85,0.24],[70.5,84,11,8,9.42,0.14],[72.5,84,13.5,6,9.42,0.1]];
 /* opening: a 360 around the dollhouse, then down to the valet car where the walk-through starts */
-var INTRO=13, FKEND=72.5, IC=new T.Vector3(L/2,G,95);
+var INTRO=19.5, FKEND=72.5, IC=new T.Vector3(L/2,G,95);
 function sm(u){ u=Math.max(0,Math.min(1,u)); return u*u*(3-2*u); }
 function introPose(t){ var P=new T.Vector3(), Lk=new T.Vector3();
-  if(t<8){ var a=Math.PI*2*(t/8)-Math.sin(Math.PI*2*t/8)/(2*Math.PI)*0.6; P.set(IC.x+Math.sin(a)*330,IC.y+175,IC.z+Math.cos(a)*330); Lk.copy(IC); }
-  else { var w=sm((t-8)/4), b0=(1-w)*(1-w), b1=2*(1-w)*w, b2=w*w; P.set(b0*IC.x+b1*125+b2*100, G+b0*175+b1*55+b2*6, b0*(IC.z+330)+b1*290+b2*227); Lk.copy(IC).lerp(new T.Vector3(84,G+2,214),w); }
+  if(t<14){ var a=Math.PI*2*(t/14)-Math.sin(Math.PI*2*t/14)/(2*Math.PI)*0.6; P.set(IC.x+Math.sin(a)*330,IC.y+175,IC.z+Math.cos(a)*330); Lk.copy(IC); }
+  else { var w=sm((t-14)/4.5), b0=(1-w)*(1-w), b1=2*(1-w)*w, b2=w*w; P.set(b0*IC.x+b1*125+b2*100, G+b0*175+b1*55+b2*6, b0*(IC.z+330)+b1*290+b2*227); Lk.copy(IC).lerp(new T.Vector3(84,G+2,214),w); }
   return [P,Lk]; }
 function tourAt(t){ if(t>=INTRO){ filmAt(t-INTRO); return; }
-  filming=true; roof.visible=t>9; var q=introPose(Math.min(t,12)); cam.position.copy(q[0]); cam.rotation.order='YXZ'; cam.lookAt(q[1]);
-  if(t>12){ var qa=cam.quaternion.clone(), pa=cam.position.clone(); filmAt(0); var u=sm(t-12); cam.position.lerpVectors(pa,cam.position.clone(),u); var qb=cam.quaternion.clone(); cam.quaternion.copy(qa).slerp(qb,u); draw(); return; }
+  filming=true; roof.visible=t>15.5; var q=introPose(Math.min(t,18.5)); cam.position.copy(q[0]); cam.rotation.order='YXZ'; cam.lookAt(q[1]);
+  if(t>18.5){ var qa=cam.quaternion.clone(), pa=cam.position.clone(); filmAt(0); var u=sm(t-18.5); cam.position.lerpVectors(pa,cam.position.clone(),u); var qb=cam.quaternion.clone(); cam.quaternion.copy(qa).slerp(qb,u); draw(); return; }
   sharks.forEach(function(s){ var a2=t*s.sp+s.ph; s.g.position.set(s.x+Math.cos(a2)*(s.ax||10.4),s.y,s.z+Math.sin(a2)*2.1*(s.rz||1)); s.g.rotation.y=-a2-Math.PI/2; });
   animExtras(t); draw(); }
 function cr(a,b,c,d,u){ return 0.5*((2*b)+(-a+c)*u+(2*a-5*b+4*c-d)*u*u+(-a+3*b-3*c+d)*u*u*u); }
