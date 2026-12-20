@@ -18,6 +18,9 @@ A browser jai alai game: singles and doubles, five shots (Saque, Pelotazo, Rebot
 | `fronton5.jpg` | The original fronton, used by the 90s Throwback view (the 50s Vintage and 80s Retro views are drawn in code and need no picture) |
 | `sprites-back.png` | The player seen from behind, used by the Aerial view |
 | `brand.png`, `team-*.png`, `logo-*.png` | Game and club logos |
+| `arena.html` | The MLJ Arena 3D walkthrough opened from the game (with a Main Menu button back to it) |
+| `mlj-arena.html` | The same arena on its own, with no link back to the game, for sharing |
+| `models/`, `tex/`, `pp/`, `three.min.js`, `GLTFLoader.js` | The arena's 3D models, textures and rendering libraries |
 | `original/` | The previous look, complete and self-contained |
 | `hoots-*.png`, `peaks-*.png` | Hoots vs Peaks player sheets (side and back cameras) and team badges |
 | `hoots-vs-peaks/` | Forwards the old address to `/?hvp` |
