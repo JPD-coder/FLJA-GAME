@@ -341,7 +341,7 @@ slab(40,128,END+0.6,198,PAVE,0.06); slab(77,91,END+0.6,199,0x8f1d2c,0.1);
   box(3,4,2,x0+10,G+2,z0+17,0x101114); sign('VALET',3,1.2,x0+10,G+3.2,z0+18.05,0,{border:false}); box(3,4,2,x1-10,G+2,z0+17,0x101114); sign('VALET',3,1.2,x1-10,G+3.2,z0+18.05,0,{border:false});
   for(var b=0;b<8;b++){ box(0.5,3,0.5,[x0+12,x1-12][b%2]+((b>>1)%2?6:-6)*0+ (b%2?-1:1)*Math.floor(b/2)*0,G+1.5,z0+2+Math.floor(b/2)*0,GOLD).visible=false; } })();
 /* guests in black tie and white gowns along the red carpet and at the valet stand */
-[['guest_0',80.2,188,0.35,6.1],['guest_3',82.6,188.6,-0.5,5.8],['guest_1',86.2,195,-0.25,6.1],['guest_4',88.4,194.4,0.6,5.8],['guest_2',52,204,0.5,6.1],['guest_5',54.4,203.2,-0.3,5.8]].forEach(function(p){ glb(p[0],p[1],G+0.1,p[2],{h:p[4],ry:p[3],lit:1}); });
+[['guest_0',80.2,188,0.35,6.1],['guest_5',82.6,188.6,-0.5,5.8],['guest_1',86.2,195,-0.25,6.1],['guest_4',88.4,194.4,0.6,5.8],['guest_2',52,204,0.5,6.1],['guest_5',54.4,203.2,-0.3,5.8]].forEach(function(p){ glb(p[0],p[1],G+0.1,p[2],{h:p[4],ry:p[3],lit:1}); });
 /* valet circle: paver disc, island with fountain */
 (function(){ function disc(r,h,c,dy,m){ var d=new T.Mesh(new T.CylinderGeometry(r,r,h,48),m||mat(c)); d.position.set(CX,G+dy,244); scene.add(d); return d; }
   disc(44,0.2,0,0.0,TM('granite',8,8,{roughness:0.5,color:0x6c6c70})); disc(17,1.0,0xbdb5a2,0.5); disc(16,1.0,GRASS,0.62); disc(7.5,2.2,STONE,1.1); disc(6.6,2.2,0,1.2,glow(0x2f9fd0)); disc(1.2,7,STONE,3.5); disc(2.6,0.6,STONE,6.2); disc(0.5,2.4,0,8,glow(0x9fe0ff));
@@ -452,8 +452,8 @@ VT.forEach(function(p){ glb('champ_table',p[0],p[1],p[2],{h:3.6}); GW.push(p[0],
   run(66,76,END-0.6,-1); run(92,112,END-0.6,-1); run(84+DOORW+1,100,DOORZ+0.6,1); run(74,84-DOORW-1,DOORZ+0.6,1);
   runX(DOORZ+1,END-1,0,1); runX(DOORZ+1,END-1,L,-1); runX(DOORZ+38,END-1,66,1); })();
 /* ---- guests spread through the arena (the same six figures as the entrance) ---- */
-(function(){ var F=[[0,6.1],[1,6.1],[2,6.1],[3,5.8],[4,5.8],[5,5.8]], k=0;
-  function g(x,y,z,ry,hk){ var q=F[(k++)%6]; glb('guest_'+q[0],x,y,z,{h:q[1]*(hk||1),ry:ry,lit:1}); }
+(function(){ var F=[[0,6.1],[1,6.1],[2,6.1],[3,5.8],[4,5.8],[5,5.8]], k=0, E=[1,2,0,1,2,1,2,1,0,2];
+  function g(x,y,z,ry,hk){ var q=F[(k%2)*3+E[Math.floor(k/2)%10]]; k++; glb('guest_'+q[0],x,y,z,{h:q[1]*(hk||1),ry:ry,lit:1}); }
   function pair(x,y,z,r){ g(x,y,z,r+1.2); g(x+2.4,y,z+0.5,r-1.9); }
   pair(76,TERY,174,0); pair(96,TERY,169,0.4); pair(88,TERY,149,-0.3); pair(70,TERY,140,0.6); pair(104,TERY,160,0.2);
   g(20,TERY,142.6,Math.PI); g(23,TERY,143,Math.PI+0.3); g(50,TERY,142.6,Math.PI-0.2); g(36,TERY,142.8,Math.PI);
@@ -469,15 +469,15 @@ VT.forEach(function(p){ glb('champ_table',p[0],p[1],p[2],{h:3.6}); GW.push(p[0],
 [59,43.5,28,12.5].forEach(function(x,i){ glb('server',x+(i%2?1.5:-1.5),TERY,DOORZ+35.7,{h:5.6,ry:Math.PI+(i%2?0.2:-0.2),lit:1}); });
 /* ---- the greeters: Benny (6'4") on the right of the fronton doorway, Jean Paul (5'8") on the left, hands out to the arriving guests ---- */
 glb('greeter',CX+DOORW-1.8,TERY,DOORZ+1.6,{h:7.0,ry:-0.3,lit:1}); glb('greeter_jp',CX-DOORW+1.8,TERY,DOORZ+1.6,{h:6.26,ry:0.45,lit:1});
-/* ---- antique black-and-gold popcorn cart with its attendant, mid-terrace inside the fronton on the shark bar side ---- */
-glb('popcorn',64,TERY,110.5,{h:8.3,ry:0.7,lit:1});
+/* ---- antique black-and-gold popcorn cart with its attendant, just inside the fronton doors between Benny and Jean Paul, facing the doors, with three guests in line ---- */
+glb('popcorn',84,TERY,113.5,{h:8.3,ry:0,lit:1}); [[3,86.6,117.6],[4,88.4,119.8],[5,90.4,121.8]].forEach(function(q){ glb('guest_'+q[0],q[1],TERY,q[2],{h:5.8,ry:Math.PI-0.55,lit:1}); });
 /* ---- two players on the court facing the front wall: Square Groupers and Peloteros ---- */
 glb('player_sg',114,0.02,13,{h:6.1,ry:Math.PI/2,lit:1}); glb('player_pel',108,0.02,26,{h:6.1,ry:Math.PI/2-0.1,lit:1}); glb('player_sg',70,0.02,27,{h:6.1,ry:Math.PI/2+0.08,lit:1}); glb('player_pel',62,0.02,14,{h:6.1,ry:Math.PI/2-0.05,lit:1});
 /* ---- seated fans: ~70% of the seats and the VIP couches, six seated figures ---- */
 (function(){ var L6=[[],[],[],[],[],[]], rnd=function(i){ var x=Math.sin(i*12.9898)*43758.5453; return x-Math.floor(x); };
-  SEATS.forEach(function(p,i){ if(rnd(i)<0.7){ var k=Math.floor(rnd(i+999)*6); L6[k].push({x:p[0]+(rnd(i+7)-0.5)*0.1,y:p[1],z:p[2]-0.1,ry:Math.PI+(rnd(i+3)-0.5)*0.25}); } });
-  COUCHES.forEach(function(c,ci){ var n=Math.max(2,Math.floor(c[3]/3.4)); for(var j=0;j<n;j++){ if(rnd(ci*31+j)<0.25) continue; var k=(ci*5+j)%6; L6[k].push({x:c[0]-c[3]/2+1.7+j*(c[3]-3.4)/Math.max(1,n-1),y:c[1]+0.25,z:c[2]+0.1,ry:Math.PI}); } });
-  var SK=0; function sit(x,y,z,ry){ L6[(SK++)%6].push({x:x,y:y,z:z,ry:ry}); }
+  SEATS.forEach(function(p,i){ if(rnd(i)<0.7){ var r1=rnd(i+999), r2=rnd(i+555), k=(r1<0.5?0:3)+(r2<0.2?0:r2<0.6?1:2); L6[k].push({x:p[0]+(rnd(i+7)-0.5)*0.1,y:p[1],z:p[2]-0.1,ry:Math.PI+(rnd(i+3)-0.5)*0.25}); } });
+  COUCHES.forEach(function(c,ci){ var n=Math.max(2,Math.floor(c[3]/3.4)); for(var j=0;j<n;j++){ if(rnd(ci*31+j)<0.25) continue; var r2=rnd(ci*13+j*7+3), k=((ci+j)%2?3:0)+(r2<0.2?0:r2<0.6?1:2); L6[k].push({x:c[0]-c[3]/2+1.7+j*(c[3]-3.4)/Math.max(1,n-1),y:c[1]+0.25,z:c[2]+0.1,ry:Math.PI}); } });
+  var SK=0, SE=[1,2,0,1,2,1,2,1,0,2]; function sit(x,y,z,ry){ L6[(SK%2)*3+SE[Math.floor(SK/2)%10]].push({x:x,y:y,z:z,ry:ry}); SK++; }
   for(var st=0;st<16;st++){ if([0,6,9,13,15,3].indexOf(st)<0) sit(37-21.75+st*2.9,TERY+1.0,138.4,Math.PI); }
   [42,126].forEach(function(bx){ for(var k=0;k<9;k++){ if([1,4,7].indexOf(k)<0) sit(bx+0.64*(-11+k*2.75),TERY+0.2,117.0,0); } });
   for(var ti=0;ti<8;ti++){ var tr=Math.floor(ti/4), tx=60-(ti%4)*14-tr*7, tz=DOORZ+18+tr*8.5, ry=ti*0.4; for(var c=0;c<4;c++){ if((ti+c)%4===3) continue; var a=ry+c*Math.PI/2; sit(tx+2.5*Math.sin(a),TERY,tz+2.5*Math.cos(a),a+Math.PI); } }
@@ -604,7 +604,7 @@ setMode('walk');
 
 /* ---- the film: one camera path, driven frame by frame from outside (window.__arena.film(seconds)) ---- */
 var filming=false, FK=[ /* t, x, eye height, z, yaw, pitch */
- [0,93.5,3.2,200.3,1.38,0.1],[1.8,93,3.5,200.2,1.25,0.12],[4.2,89,5.3,198,0.6,0.14],[7.2,84,5.6,188,0,0.04],[10.8,84,5.8,170,0.4,0],[15,78,6,152,1.9,-0.03],[19.2,62,6,148,2.3,-0.03],[23.4,50,6,151,0.7,-0.03],[27.6,60,6,150,0.3,-0.03],[31.8,90,6,150,-1.15,-0.04],[36,96,6,158,-0.6,-0.02],[39.6,84,6,160,0,-0.02],[43.8,84,5.8,146,0,-0.03],[48,84,5.8,139,0,-0.05],[51.6,84,5.8,135,0,-0.05],[54.6,84,5.8,130,0,-0.04],[57,84,5.8,125,0,-0.03],[60,78,6.2,117,1,-0.08],[63.6,62,6.6,111,1.95,-0.15],[67.2,52,6.6,108,2.45,-0.17],[70.8,42,6.6,107,3.14,-0.18],[73.8,46,6.6,108,3.4,-0.15],[78.6,100,6.6,111,4,-0.13],[82.2,116,6.6,108,3.6,-0.16],[85.8,126,6.6,107,3.14,-0.18],[88.8,134,6.6,109,2.7,-0.15],[93.6,118,7,100,0.6,-0.2],[97.8,98,6.5,80,0.62,-0.14],[102,84,6,62,0,-0.06],[106.2,100,6.2,44,0.6,-0.04],[115.2,118,6,32,1.25,-0.03],[118.2,126.5,5.8,19.5,1.57,-0.02],[120.6,126,5.8,19.5,1.57,-0.02]];
+ [0,93.5,3.2,200.3,1.38,0.1],[1.8,93,3.5,200.2,1.25,0.12],[4.2,89,5.3,198,0.6,0.14],[7.2,84,5.6,188,0,0.04],[10.8,84,5.8,170,0.4,0],[15,78,6,152,1.9,-0.03],[19.2,62,6,148,2.3,-0.03],[23.4,50,6,151,0.7,-0.03],[27.6,60,6,150,0.3,-0.03],[31.8,90,6,150,-1.15,-0.04],[36,96,6,158,-0.6,-0.02],[39.6,84,6,160,0,-0.02],[43.8,84,5.8,146,0,-0.03],[48,84,5.8,139,0,-0.05],[51.6,84,5.8,135,0,-0.05],[54.6,84,5.8,130,0,-0.04],[57,84,5.8,128.4,0,-0.03],[60,70,6.2,121,1.2,-0.08],[63.6,62,6.6,111,1.95,-0.15],[67.2,52,6.6,108,2.45,-0.17],[70.8,42,6.6,107,3.14,-0.18],[73.8,46,6.6,108,3.4,-0.15],[78.6,100,6.6,111,4,-0.13],[82.2,116,6.6,108,3.6,-0.16],[85.8,126,6.6,107,3.14,-0.18],[88.8,134,6.6,109,2.7,-0.15],[93.6,118,7,100,0.6,-0.2],[97.8,98,6.5,80,0.62,-0.14],[102,84,6,62,0,-0.06],[106.2,100,6.2,44,0.6,-0.04],[115.2,118,6,32,1.25,-0.03],[118.2,126.5,5.8,19.5,1.57,-0.02],[120.6,126,5.8,19.5,1.57,-0.02]];
 /* opening: a 360 around the dollhouse, then down to the valet car where the walk-through starts */
 var INTRO=29.5, FKEND=120.6, IC=new T.Vector3(L/2,G,95);
 function sm(u){ u=Math.max(0,Math.min(1,u)); return u*u*(3-2*u); }
