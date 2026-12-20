@@ -249,7 +249,7 @@ FOOD.forEach(function(f,i){ var x=59-i*15.5; box(13,3.6,3,x,TERY+1.8,DOORZ+38.6-
 [66.5,51.25,35.75,20.25,5].forEach(function(px){ box(1.4,17.5,1.4,px,TERY+8.75,DOORZ+38.6-1.6,GOLD); });
 (function(){ var t=canvasTex(4096,330,function(c,W,H){ c.fillStyle='#08080a'; c.fillRect(0,0,W,H); c.strokeStyle='#d9ae55'; c.lineWidth=10; c.strokeRect(14,14,W-28,H-28);
     var g=c.createLinearGradient(0,60,0,270); g.addColorStop(0,'#fff3c4'); g.addColorStop(0.5,'#e8b955'); g.addColorStop(1,'#a8741a'); c.fillStyle=g; c.strokeStyle=g; c.shadowColor='rgba(255,190,80,.7)'; c.shadowBlur=28;
-    c.font='700 210px Georgia,"Times New Roman",serif'; c.textAlign='center'; c.textBaseline='middle'; c.fillText('FOOD COURT',W/2+120,H/2+8);
+    c.font='700 210px Georgia,"Times New Roman",serif'; c.textAlign='center'; c.textBaseline='middle'; 
     var ix=W/2-c.measureText('FOOD COURT').width/2-90; c.lineWidth=16; c.lineCap='round'; c.save(); c.translate(ix,H/2); c.rotate(0.6); c.beginPath(); c.moveTo(0,-110); c.lineTo(0,110); c.stroke(); for(var k=-1;k<=1;k++){ c.beginPath(); c.moveTo(k*22,-110); c.lineTo(k*22,-50); c.stroke(); } c.restore();
     c.save(); c.translate(ix,H/2); c.rotate(-0.6); c.beginPath(); c.moveTo(0,-110); c.lineTo(0,110); c.stroke(); c.beginPath(); c.ellipse(0,-80,20,38,0,0,6.3); c.fill(); c.restore(); });
   var b=new T.Mesh(new T.PlaneGeometry(56,4.6),new T.MeshBasicMaterial({map:t})); b.position.set(33.5,TERY+20.3,DOORZ+38.6-0.9); b.rotation.y=Math.PI; scene.add(b); box(56.6,0.3,1.4,33.5,TERY+17.5,DOORZ+38.6-1.4,GOLD); })();
@@ -472,6 +472,8 @@ VT.forEach(function(p){ glb('champ_table',p[0],p[1],p[2],{h:3.6}); GW.push(p[0],
 [59,43.5,28,12.5].forEach(function(x,i){ glb('server',x+(i%2?1.5:-1.5),TERY,DOORZ+35.7,{h:5.6,ry:Math.PI+(i%2?0.2:-0.2),lit:1}); });
 /* ---- the greeters: Benny (6'4") on the right of the fronton doorway, Jean Paul (5'8") on the left, hands out to the arriving guests ---- */
 glb('greeter',CX+DOORW-1.8,TERY,DOORZ+1.6,{h:7.0,ry:-0.3,lit:1}); glb('greeter_jp',CX-DOORW+1.8,TERY,DOORZ+1.6,{h:6.26,ry:0.45,lit:1});
+/* ---- antique black-and-gold popcorn cart with its attendant, mid-terrace inside the fronton on the shark bar side ---- */
+glb('popcorn',64,TERY,110.5,{h:8.3,ry:0.7,lit:1});
 /* ---- two players on the court facing the front wall: Square Groupers and Peloteros ---- */
 glb('player_sg',114,0.02,13,{h:6.1,ry:Math.PI/2,lit:1}); glb('player_pel',108,0.02,26,{h:6.1,ry:Math.PI/2-0.1,lit:1}); glb('player_sg',70,0.02,27,{h:6.1,ry:Math.PI/2+0.08,lit:1}); glb('player_pel',62,0.02,14,{h:6.1,ry:Math.PI/2-0.05,lit:1});
 /* ---- seated fans: ~70% of the seats and the VIP couches, six seated figures ---- */
