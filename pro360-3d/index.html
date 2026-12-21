@@ -304,6 +304,11 @@ function showMarks(on) {
   marks.forEach(m => { m.g.visible = on; if (!on) return; const t = shotTarget(m.k, st.aimX, me.pos.z);
     if (m.k === 'two') { m.g.position.set(-HALF + 0.04, t.y, t.z); m.g.rotation.y = Math.PI / 2; } else { m.g.position.set(t.x, t.y, 0.04); m.g.rotation.y = 0; } });
 }
+/* the serve's shadow on the floor, and lines 4 and 7 that flash when the serve will land between them */
+const shadow = new THREE.Mesh(new THREE.CircleGeometry(0.42, 32), new THREE.MeshBasicMaterial({color: 0x000000, transparent: true, opacity: 0.55, depthWrite: false}));
+shadow.rotation.x = -Math.PI / 2; shadow.scale.set(1, 0.6, 1); shadow.visible = false; S.add(shadow);
+const zoneLines = [4, 7].map(k => { const m = new THREE.Mesh(new THREE.PlaneGeometry(W, 0.16), new THREE.MeshBasicMaterial({color: 0xff2a2a, transparent: true, opacity: 0, depthWrite: false, toneMapped: false}));
+  m.rotation.x = -Math.PI / 2; m.position.set(0, 0.02, k * PANEL); m.visible = false; S.add(m); return m; });
 const aim = new THREE.Mesh(new THREE.RingGeometry(0.35, 0.48, 32), new THREE.MeshBasicMaterial({color: 0xf52f9b, transparent: true, opacity: 0.85, depthWrite: false, toneMapped: false}));
 aim.position.set(0, 4, 0.03); S.add(aim);
 
@@ -339,7 +344,7 @@ function shotTarget(shot, ax, fz) {
 function startThrow(p, serve) {
   if (p.throwT >= 0) return;
   p.throwT = 0; p.hold = true; st.ball.held = p; st.ball.live = false; p.serveThrow = !!serve;
-  if (p === P[0]) { st.throwAim = st.aimX; }
+  if (p === P[0]) { st.throwAim = st.aimX; st.serveAimY = st.serveY; }
 }
 function release(p) {
   const b = st.ball, from = p.pocketWorld(new THREE.Vector3());
@@ -353,7 +358,8 @@ function release(p) {
   if ((p.cpu || AUTO) && !p.serveThrow && shot === 'throw') {        /* the computer keeps its throws in the court */
     for (let k = 0; k < 10; k++) { const cx = -4.8 + Math.random() * 7.2, cy = 2.8 + Math.random() * 2.8; aimAt.call(null, cy, cx); b.wall = false; b.bounces = 0; const pr = predict(5); if (pr.land && pr.land.x < HALF - 0.6 && pr.land.z > PANEL * 3 && pr.land.z < L - 3) { tx = cx; ty = cy; break; } }
   }
-  if (p.serveThrow) {                     /* find the height on the wall that brings the serve down between lines 4 and 7 */
+  if (p.serveThrow && p === P[0] && !AUTO) ty = st.serveAimY;      /* your serve goes where the aim was when you tapped */
+  else if (p.serveThrow) {                     /* find the height on the wall that brings the serve down between lines 4 and 7 */
     const goal = PANEL * (4.6 + Math.random() * 1.8); let best = 4, bd = 1e9;
     for (let y = 1.5; y < 11; y += 0.25) { aimAt(y); b.wall = false; b.bounces = 0; const pr = predict(5); if (pr.land) { const e = Math.abs(pr.land.z - goal); if (e < bd) { bd = e; best = y; } } }
     ty = best;
@@ -529,7 +535,23 @@ function step(dt) {
   if (st.phase === 'rally' && b.live && b.by === 1 && b.wall) { const pr = predict(2.5); if (pr.land && b.bounces === 0) { land.visible = true; land.position.x = pr.land.x; land.position.z = pr.land.z; } else land.visible = false; }
   else land.visible = false;
   st.aimX += st.aimDir * dt * 5.5; if (st.aimX > 1.8) { st.aimX = 1.8; st.aimDir = -1; } if (st.aimX < -4.8) { st.aimX = -4.8; st.aimDir = 1; }
-  aim.position.x = st.aimX; aim.position.y = 3.6 + Math.sin(performance.now() / 600) * 0.4;
+  /* the serve: the aim rides up and down the front wall, its shadow shows where it will land; lines 4 and 7 flash when it's in */
+  st.serveY = 5.2 + Math.sin(performance.now() / 700) * 3.4;
+  const serving = st.phase === 'serve' && st.server === 0 && me.throwT < 0;
+  aim.position.x = st.aimX; aim.position.y = serving ? st.serveY : 3.6 + Math.sin(performance.now() / 600) * 0.4; aim.scale.setScalar(serving ? 1.7 : 1);
+  let inZone = false;
+  if (serving) {
+    const from = me.pocketWorld(new THREE.Vector3()), tgt = new THREE.Vector3(st.aimX, st.serveY, 0), sp = SPEED * 0.82, T = from.distanceTo(tgt) / sp;
+    const p = from.clone(), v = tgt.clone().sub(from).divideScalar(T); v.y += 0.5 * G * T; let wall = false, at = null;
+    for (let t = 0; t < 5; t += 1 / 90) { v.y -= G / 90; p.addScaledVector(v, 1 / 90);
+      if (p.z < 0.075 && v.z < 0) { p.z = 0.075; v.z *= -0.82; v.x *= 0.95; wall = true; }
+      if (p.x < -HALF + 0.075 && v.x < 0) { p.x = -HALF + 0.075; v.x *= -0.8; }
+      if (p.y < 0.075 && v.y < 0) { if (wall) { at = {x: p.x, z: p.z}; break; } else break; } }
+    if (at) { shadow.visible = true; shadow.position.set(at.x, 0.018, at.z); inZone = at.z > PANEL * 4 && at.z < PANEL * 7 && at.x < HALF; } else shadow.visible = false;
+    shadow.material.color.set(inZone ? 0x2ee66b : 0x000000); shadow.material.opacity = inZone ? 0.85 : 0.55;
+  } else shadow.visible = false;
+  const fl = inZone ? 0.55 + 0.45 * Math.sin(performance.now() / 70) : 0;
+  zoneLines.forEach(z => { z.material.opacity = fl; z.visible = fl > 0; });
   aim.visible = st.guide && !me.holding && ((st.phase === 'serve' && st.server === 0) || (st.phase === 'rally' && b.by === 1));
   showMarks(st.guide && me.holding && st.phase === 'rally');
   if (me.holding) st.throwAim = st.aimX;
