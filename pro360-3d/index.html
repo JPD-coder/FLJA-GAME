@@ -28,8 +28,10 @@ html,body{margin:0;height:100%;background:#07090b;overflow:hidden;touch-action:n
 @media (orientation:portrait){#aimb{top:calc(46px + env(safe-area-inset-top,0px))}}
 #act.hot{border-color:#ffd54a;box-shadow:0 0 0 4px rgba(255,213,74,.35);color:#ffd54a}
 #load{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#07090b;z-index:9;font-size:15px;color:#e8c46a;letter-spacing:.06em}
-#pad .sh,#pad .fz{display:none}
-body.rally #pad .sh,body.rally #pad .fz{display:block}
+#pad .fz{display:none}
+#pad .sh{opacity:.4;pointer-events:none}
+body.rally #pad .sh{opacity:1;pointer-events:auto}
+body.rally #pad .fz{display:block}
 body.rally #act{display:none}
 #hint{left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);font-size:11px;color:rgba(255,255,255,.7);background:rgba(0,0,0,.45);padding:4px 10px;border-radius:6px;white-space:nowrap}
 #again{left:50%;top:45%;transform:translateX(-50%);display:none;padding:12px 22px;border-radius:10px;border:0;background:#e8c46a;color:#111;font-weight:800;font-size:16px}
@@ -405,7 +407,7 @@ function tap(e) {
   let u = null;
   if (h.object.userData.u) u = h.object.userData.u;
   else if (h.object === side && h.uv.y > 0.64) { const px = h.uv.x * 1746; for (const [a, b, l] of SIDE_AD) if (px >= a && px < b) u = l; }
-  else if (h.object === front && h.uv.y < 0.48 && h.uv.y > 0.1) u = 'https://casinodaniabeach.com/jai-alai/';
+  
   if (u) { const a = document.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove(); }
 }
 
