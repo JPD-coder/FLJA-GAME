@@ -257,8 +257,8 @@ class Player {
     let spX = 0.28 + run * 0.12, spY = 0, uaRx = -0.55 - run * 0.25 * s, uaRz = -0.25, faRx = -0.55, uaLx = -0.35 + run * 0.5 * s, uaLz = 0.18, faLx = -0.9;
     let pelY = -0.075 - Math.abs(c) * 0.03 * run;
     /* the throw: wind the cesta back, then whip it through */
-    if (this.throwT >= 0) {
-      const t = this.throwT, wind = Math.min(1, t / 0.32), rel = t < 0.32 ? 0 : Math.min(1, (t - 0.32) / 0.22), out = t < 0.54 ? 0 : Math.min(1, (t - 0.54) / 0.35);
+    if (this.throwT >= 0 || this.holding) {
+      const t = this.holding ? 0.16 : this.throwT, wind = Math.min(1, t / 0.32), rel = t < 0.32 ? 0 : Math.min(1, (t - 0.32) / 0.22), out = t < 0.54 ? 0 : Math.min(1, (t - 0.54) / 0.35);
       const e = x => x * x * (3 - 2 * x);
       const w = e(wind), r = e(rel), o = e(out);
       spY = -0.85 * w + 1.5 * r - 0.65 * o;
@@ -290,6 +290,19 @@ const trailG = new THREE.BufferGeometry(); trailG.setAttribute('position', new T
 const trail = new THREE.Line(trailG, new THREE.LineBasicMaterial({vertexColors: true, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false})); trail.frustumCulled = false; S.add(trail);
 const land = new THREE.Mesh(new THREE.RingGeometry(0.22, 0.32, 32), new THREE.MeshBasicMaterial({color: 0xffd54a, transparent: true, opacity: 0.7, depthWrite: false}));
 land.rotation.x = -Math.PI / 2; land.position.y = 0.015; S.add(land);
+const SHOTS = [['throw', 'Throw'], ['rebound', 'Rebound'], ['cut', 'Cut'], ['side', 'Side Wall'], ['two', 'Two-Wall']];
+const marks = SHOTS.map(([k, n]) => {
+  const g = new THREE.Group();
+  const ring = new THREE.Mesh(new THREE.RingGeometry(0.3, 0.42, 32), new THREE.MeshBasicMaterial({color: 0xffd54a, transparent: true, opacity: 0.9, depthWrite: false, toneMapped: false, side: THREE.DoubleSide}));
+  const lt = canvasTex(256, 64, (c, w, h) => { c.font = 'bold 34px -apple-system,Segoe UI,Arial'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineWidth = 6; c.strokeStyle = 'rgba(0,0,0,.8)'; c.strokeText(n, w / 2, h / 2); c.fillStyle = '#ffd54a'; c.fillText(n, w / 2, h / 2); });
+  const lab = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 0.65), new THREE.MeshBasicMaterial({map: lt, transparent: true, depthWrite: false, toneMapped: false, side: THREE.DoubleSide}));
+  lab.position.y = 0.85; g.add(ring, lab); g.visible = false; S.add(g); return {k, g};
+});
+function showMarks(on) {
+  const me = P[0];
+  marks.forEach(m => { m.g.visible = on; if (!on) return; const t = shotTarget(m.k, st.aimX, me.pos.z);
+    if (m.k === 'two') { m.g.position.set(-HALF + 0.04, t.y, t.z); m.g.rotation.y = Math.PI / 2; } else { m.g.position.set(t.x, t.y, 0.04); m.g.rotation.y = 0; } });
+}
 const aim = new THREE.Mesh(new THREE.RingGeometry(0.35, 0.48, 32), new THREE.MeshBasicMaterial({color: 0xffd54a, transparent: true, opacity: 0.85, depthWrite: false, toneMapped: false}));
 aim.position.set(0, 4, 0.03); S.add(aim);
 
@@ -308,11 +321,19 @@ function say(t, s, dur = 1.6) { $('mt').textContent = t; $('ms').textContent = s
 function placeForServe() {
   const sv = P[st.server], rc = P[1 - st.server];
   sv.pos.set(-0.5, 0, PANEL * 9.6); rc.pos.set(2.6, 0, PANEL * 8.2);
-  P.forEach(p => { p.vel.set(0, 0, 0); p.throwT = -1; p.hold = false; p.target = null; p.sure = false; }); $('speed').classList.remove('on');
+  P.forEach(p => { p.vel.set(0, 0, 0); p.throwT = -1; p.hold = false; p.target = null; p.sure = false; p.holding = false; }); $('speed').classList.remove('on');
   const b = st.ball; b.live = false; b.held = sv; b.by = st.server; b.wall = false; b.bounces = 0; b.serve = true;
   st.phase = 'serve'; view.yaw = 0; view.pitch = 0;
   $('act').textContent = st.server === 0 ? 'Serve' : 'Throw';
   if (st.server === 1 || AUTO) later(() => { if (st.phase === 'serve') startThrow(P[st.server], true); }, 1.3);
+}
+/* where each shot hits: you get the same spot the guide shows you */
+function shotTarget(shot, ax, fz) {
+  if (shot === 'rebound') return {x: ax * 0.5, y: 8.2, z: 0, sp: 0.86, dead: false};
+  if (shot === 'cut') return {x: Math.min(ax, -1.5), y: 1.05, z: 0, sp: 1.12, dead: true};
+  if (shot === 'side') return {x: -HALF + 0.7, y: 3.4, z: 0, sp: 1, dead: false};
+  if (shot === 'two') return {x: -HALF + 0.08, y: 2.6, z: Math.max(3, fz * 0.4), sp: 1, dead: false};
+  return {x: ax, y: 3.8, z: 0, sp: 1, dead: false};
 }
 function startThrow(p, serve) {
   if (p.throwT >= 0) return;
@@ -323,13 +344,9 @@ function release(p) {
   const b = st.ball, from = p.pocketWorld(new THREE.Vector3());
   /* where on the front wall: you throw at the aim mark; the computer picks a spot, sometimes a carom off the side wall */
   let tx, ty, tz = 0, spMul = 1; const shot = p.serveThrow ? 'serve' : (p.shot || 'throw');
-  const ax = p === P[0] ? (st.guide ? st.throwAim : 0.5) : -2.5 + Math.random() * 6.5;
-  b.dead = false;
-  if (shot === 'serve' || shot === 'throw') { tx = ax; ty = 3.2 + Math.random() * 1.4; }
-  else if (shot === 'rebound') { tx = ax * 0.5; ty = 9 + Math.random(); spMul = 0.86; }
-  else if (shot === 'cut') { tx = Math.min(ax, -1.5); ty = 0.9 + Math.random() * 0.3; spMul = 1.12; b.dead = true; }
-  else if (shot === 'side') { tx = -HALF + 0.7; ty = 3 + Math.random(); }
-  else if (shot === 'two') { tx = -HALF + 0.08; ty = 2.6; tz = Math.max(3, from.z * 0.4); }
+  const me = p === P[0] && !AUTO, ax = me ? (st.guide ? st.throwAim : 0.5) : -2.5 + Math.random() * 6.5;
+  const T0 = shotTarget(shot === 'serve' ? 'throw' : shot, ax, from.z);
+  tx = T0.x; ty = T0.y + (me ? 0 : Math.random() - 0.3); tz = T0.z; spMul = T0.sp; b.dead = T0.dead;
   const sp = (p.serveThrow ? SPEED * 0.82 : SPEED) * spMul;
   const aimAt = (ty2, tx2 = tx) => { const tgt = new THREE.Vector3(tx2, ty2, tz), T = from.distanceTo(tgt) / sp; b.p.copy(from); b.v.copy(tgt).sub(from).divideScalar(T); b.v.y += 0.5 * G * T; };
   if ((p.cpu || AUTO) && !p.serveThrow && shot === 'throw') {        /* the computer keeps its throws in the court */
@@ -386,7 +403,7 @@ function act(shot) {
   if (st.over) return;
   const me = P[0];
   if (st.phase === 'serve' && st.server === 0) { startThrow(me, true); return; }
-  if (st.phase === 'rally') { st.buffered = 0.45; st.shot = shot || 'throw'; }
+  if (st.phase === 'rally' && me.holding) { me.holding = false; me.shot = shot || 'throw'; startThrow(me, false); }
 }
 document.querySelectorAll('#pad .sh').forEach(b => b.addEventListener('pointerdown', e => { e.preventDefault(); audio(); act(b.dataset.s); }));
 /* Fight: run at the other side and swing; he loses a second. Speed: dash to where the ball will land */
@@ -489,13 +506,17 @@ function step(dt) {
         if (rc.throwT < 0 || rc.fake) { if (rc.stun > 0) continue;
           rc.pocketWorld(tmp); const d = Math.hypot(b.p.x - (rc.pos.x + 0.35), b.p.z - rc.pos.z), dy = b.p.y;
           if (d < (rc.cpu ? 1.05 : rc.sure ? REACH + 1.2 : REACH) && dy < (rc.sure ? 3.6 : 2.6) && dy > 0.1) {
-            if ((rc.cpu || AUTO) ? !rc.miss : (st.buffered > 0 || rc.sure)) { const sure = rc.sure; rc.sure = false; if (!rc.cpu) $('speed').classList.remove('on'); st.buffered = 0; rc.target = null; rc.shot = rc.cpu || AUTO ? ['throw', 'throw', 'rebound', 'cut', 'two', 'side'][(Math.random() * 6) | 0] : (st.buffered > 0 || !sure ? st.shot : st.shot || 'throw'); startThrow(rc, false); crack(0.8); return; }
+            if ((rc.cpu || AUTO) ? !rc.miss : true) { rc.sure = false; rc.target = null; crack(0.8);
+              if (rc.cpu || AUTO) { rc.shot = ['throw', 'throw', 'rebound', 'cut', 'two', 'side'][(Math.random() * 6) | 0]; startThrow(rc, false); return; }
+              /* you caught it: it sits in your cesta until you pick a shot (3 seconds, then it goes as a Throw) */
+              $('speed').classList.remove('on'); rc.holding = true; b.held = rc; b.live = false; st.holdT = 3; return; }
           }
         }
       }
     }
   }
   st.buffered = Math.max(0, st.buffered - dt);
+  if (me.holding) { st.holdT -= dt; if (st.holdT <= 0) { me.holding = false; me.shot = 'throw'; startThrow(me, false); } }
   ball.position.copy(b.p);
   /* trail */
   for (let i = TRN - 1; i > 0; i--) { trailPos[i * 3] = trailPos[i * 3 - 3]; trailPos[i * 3 + 1] = trailPos[i * 3 - 2]; trailPos[i * 3 + 2] = trailPos[i * 3 - 1]; }
@@ -508,13 +529,16 @@ function step(dt) {
   else land.visible = false;
   st.aimX += st.aimDir * dt * 5.5; if (st.aimX > 1.8) { st.aimX = 1.8; st.aimDir = -1; } if (st.aimX < -4.8) { st.aimX = -4.8; st.aimDir = 1; }
   aim.position.x = st.aimX; aim.position.y = 3.6 + Math.sin(performance.now() / 600) * 0.4;
-  aim.visible = st.guide && ((st.phase === 'serve' && st.server === 0) || (st.phase === 'rally' && b.by === 1));
+  aim.visible = st.guide && !me.holding && ((st.phase === 'serve' && st.server === 0) || (st.phase === 'rally' && b.by === 1));
+  showMarks(st.guide && me.holding && st.phase === 'rally');
+  if (me.holding) st.throwAim = st.aimX;
   if (!st.guide) land.visible = false;
   document.body.classList.toggle('rally', st.phase === 'rally' || (st.phase === 'serve' && st.server === 1));
   guidePath(dt);
   /* is the ball in your reach right now? light the button */
   let hot = false; if (st.phase === 'rally' && b.live && b.by === 1 && b.wall) { hot = Math.hypot(b.p.x - (me.pos.x + 0.35), b.p.z - me.pos.z) < REACH + 1.2 && b.p.y < 3; }
   $('act').classList.toggle('hot', st.phase === 'serve' && st.server === 0);
+  if (me.holding) hot = true;
   if (hot !== st.hot) { st.hot = hot; document.querySelectorAll('#pad .sh').forEach(x => x.classList.toggle('hot', hot)); }
   /* crowd: still, then on their feet for a point */
   if (st.cheer > 0) {
