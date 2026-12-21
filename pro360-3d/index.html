@@ -4,7 +4,7 @@
 html,body{margin:0;height:100%;background:#07090b;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:#fff}
 #c{position:fixed;inset:0;width:100%;height:100%;display:block}
 .hud{position:fixed;z-index:5}
-#score{top:calc(10px + env(safe-area-inset-top,0px));left:calc(10px + env(safe-area-inset-left,0px));display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.62);border:1px solid rgba(255,255,255,.15);border-radius:8px;padding:6px 12px;font-weight:700;font-size:13px}
+#score{top:calc(10px + env(safe-area-inset-top,0px));left:calc(84px + env(safe-area-inset-left,0px));display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.62);border:1px solid rgba(255,255,255,.15);border-radius:8px;padding:6px 12px;font-weight:700;font-size:13px}
 #score .t{display:flex;align-items:center;gap:6px}
 #score .bar{width:4px;height:18px;border-radius:2px}
 #score .n{font-size:20px;min-width:16px;text-align:center}
@@ -24,15 +24,25 @@ html,body{margin:0;height:100%;background:#07090b;overflow:hidden;touch-action:n
 #pad .fz{width:50px;height:50px;padding:0;background:rgba(0,0,0,.25)}
 #pad .fz img{width:34px;height:34px;display:block;margin:auto}
 #pad .fz.on{border-color:#e0392c;background:rgba(224,57,44,.35)}
+#back{top:calc(10px + env(safe-area-inset-top,0px));left:calc(10px + env(safe-area-inset-left,0px));background:rgba(0,0,0,.62);border:1px solid rgba(255,255,255,.25);border-radius:8px;padding:7px 12px;color:#fff;font-weight:700;font-size:13px;text-decoration:none}
+#pause{top:calc(46px + env(safe-area-inset-top,0px));right:calc(86px + env(safe-area-inset-right,0px));background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.25);border-radius:8px;padding:6px 12px;color:#fff;font-weight:700;font-size:12px}
+#paused{position:fixed;inset:0;z-index:8;display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px;background:rgba(0,0,0,.55)}
+#paused b{font-size:30px;font-style:italic;letter-spacing:.04em}
+#paused button{padding:12px 26px;border-radius:10px;border:0;background:#e8c46a;color:#111;font-weight:800;font-size:16px}
 #aimb{top:calc(46px + env(safe-area-inset-top,0px));right:calc(10px + env(safe-area-inset-right,0px));background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.25);border-radius:8px;padding:6px 12px;color:#fff;font-weight:700;font-size:12px}
 #aimb[aria-pressed=false]{color:#aaa}
-@media (orientation:portrait){#aimb{top:calc(46px + env(safe-area-inset-top,0px))}}
+@media (orientation:portrait){#back{top:calc(10px + env(safe-area-inset-top,0px));left:calc(10px + env(safe-area-inset-left,0px));background:rgba(0,0,0,.62);border:1px solid rgba(255,255,255,.25);border-radius:8px;padding:7px 12px;color:#fff;font-weight:700;font-size:13px;text-decoration:none}
+#pause{top:calc(46px + env(safe-area-inset-top,0px));right:calc(86px + env(safe-area-inset-right,0px));background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.25);border-radius:8px;padding:6px 12px;color:#fff;font-weight:700;font-size:12px}
+#paused{position:fixed;inset:0;z-index:8;display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px;background:rgba(0,0,0,.55)}
+#paused b{font-size:30px;font-style:italic;letter-spacing:.04em}
+#paused button{padding:12px 26px;border-radius:10px;border:0;background:#e8c46a;color:#111;font-weight:800;font-size:16px}
+#aimb{top:calc(46px + env(safe-area-inset-top,0px))}}
 #act.hot{box-shadow:0 0 0 5px rgba(255,59,48,.35),0 0 18px rgba(255,59,48,.8)}
 #load{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#07090b;z-index:9;font-size:15px;color:#e8c46a;letter-spacing:.06em}
 #pad .fz,#pad .sh{display:none}
 body.rally #pad .sh{display:block}
 body.rally #pad .fz{display:block}
-body.rally #act{display:none}
+body.rally #act,body.between #act{display:none}
 #hint{left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);font-size:11px;color:rgba(255,255,255,.7);background:rgba(0,0,0,.45);padding:4px 10px;border-radius:6px;white-space:nowrap}
 #again{left:50%;top:45%;transform:translateX(-50%);display:none;padding:12px 22px;border-radius:10px;border:0;background:#e8c46a;color:#111;font-weight:800;font-size:16px}
 </style>
@@ -53,6 +63,9 @@ body.rally #act{display:none}
 <button class="fz" id="speed" style="right:104px;bottom:40px" aria-label="Speed"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJ1cCIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzVmZTBmZiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzEzNmZkMCIvPjwvbGluZWFyR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IGlkPSJib2x0IiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZmZmN2IwIi8+PHN0b3Agb2Zmc2V0PSIuNSIgc3RvcC1jb2xvcj0iI2ZmZDIxZiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2ZmOTUwMCIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxnIHN0cm9rZT0iIzlmZThmZiIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWNhcD0icm91bmQiPjxwYXRoIGQ9Ik0xIDI2IEw5IDI2Ii8+PHBhdGggZD0iTTAgMzQgTDcgMzQiLz48cGF0aCBkPSJNMiA0MiBMOCA0MiIvPjwvZz48cGF0aCBkPSJNMTAgNTAgTDEwIDI0IEMxMCAxOCAxMyAxNCAxOSAxNCBMMjcgMTQgQzMwIDE0IDMxIDE2IDMxIDE5IEwzMSAyNSBDMzUgMjkgNDIgMzEgNDkgMzMgQzU2IDM1IDYxIDM5IDYxIDQ1IEw2MSA1MCBaIiBmaWxsPSJ1cmwoI3VwKSIgc3Ryb2tlPSIjMGEyYTRhIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik04IDQ5IEw2MiA0OSBDNjMgNTMgNjEgNTcgNTcgNTcgTDEyIDU3IEM5IDU3IDcgNTQgOCA0OSBaIiBmaWxsPSIjZjRmMmVjIiBzdHJva2U9IiMwYTJhNGEiIHN0cm9rZS13aWR0aD0iMi40IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTTEwIDUzLjUgTDYwIDUzLjUiIHN0cm9rZT0iI2I5YzJjYyIgc3Ryb2tlLXdpZHRoPSIxLjYiLz48ZyBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iMi40IiBzdHJva2UtbGluZWNhcD0icm91bmQiPjxwYXRoIGQ9Ik0zMSAyNyBMMzYgMjUiLz48cGF0aCBkPSJNMzUgMzAgTDQwIDI4Ii8+PC9nPjxjaXJjbGUgY3g9IjE1IiBjeT0iMjAiIHI9IjIuNCIgZmlsbD0iIzBhMmE0YSIgb3BhY2l0eT0iLjUiLz48cGF0aCBkPSJNMjcgMTggTDEzIDM4IEwyMSAzOCBMMTYgNTIgTDM0IDMwIEwyNSAzMCBMMzEgMTggWiIgZmlsbD0idXJsKCNib2x0KSIgc3Ryb2tlPSIjN2EzYTAwIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48L3N2Zz4=" alt=""></button>
 </div>
 <button class="hud" id="aimb" aria-pressed="true">Aim On</button>
+<a class="hud" id="back" href="https://jpd-coder.github.io/FLJA-GAME/">&#8249; Back</a>
+<button class="hud" id="pause">Pause</button>
+<div id="paused"><b>Paused</b><button id="resume">Resume</button></div>
 <button class="hud" id="again">Play again</button>
 <div class="hud" id="hint">Drag the court to look around &#183; first to 7</div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
@@ -329,11 +342,26 @@ function placeForServe() {
   sv.pos.set(-0.5, 0, PANEL * 9.6); rc.pos.set(2.6, 0, PANEL * 8.2);
   P.forEach(p => { p.vel.set(0, 0, 0); p.throwT = -1; p.hold = false; p.target = null; p.sure = false; p.holding = false; }); $('speed').classList.remove('on');
   const b = st.ball; b.live = false; b.held = sv; b.by = st.server; b.wall = false; b.bounces = 0; b.serve = true;
-  st.phase = 'serve'; view.yaw = 0; view.pitch = 0;
+  st.phase = 'serve'; view.yaw = 0; view.pitch = 0; st.serveT = 0; st.serveRange = null;
   $('act').textContent = st.server === 0 ? 'Serve' : 'Throw';
   if (st.server === 1 || AUTO) later(() => { if (st.phase === 'serve') startThrow(P[st.server], true); }, 1.3);
 }
 /* where each shot hits: you get the same spot the guide shows you */
+/* where on the wall a serve lands it at line 2 (low) and line 9 (high): the aim rides between them, lines 4 to 7 in the middle */
+function serveLand(from, x, y) {
+  const tgt = new THREE.Vector3(x, y, 0), sp = SPEED * 0.82, T = from.distanceTo(tgt) / sp;
+  const p = from.clone(), v = tgt.clone().sub(from).divideScalar(T); v.y += 0.5 * G * T; let wall = false;
+  for (let t = 0; t < 5; t += 1 / 90) { v.y -= G / 90; p.addScaledVector(v, 1 / 90);
+    if (p.z < 0.075 && v.z < 0) { p.z = 0.075; v.z *= -0.82; v.x *= 0.95; wall = true; }
+    if (p.x < -HALF + 0.075 && v.x < 0) { p.x = -HALF + 0.075; v.x *= -0.8; }
+    if (p.y < 0.075 && v.y < 0) return wall ? {x: p.x, z: p.z} : null; }
+  return null;
+}
+function serveRange(me) {
+  const from = me.pocketWorld(new THREE.Vector3()); let lo = 2, hi = 9;
+  for (let y = 1; y < 13; y += 0.1) { const l = serveLand(from, -1, y); if (!l) continue; if (l.z < PANEL * 2.3) lo = y; if (l.z < PANEL * 9) hi = y; }
+  return [lo, Math.max(hi, lo + 1)];
+}
 function shotTarget(shot, ax, fz) {
   if (shot === 'rebound') return {x: ax * 0.5, y: 8.2, z: 0, sp: 0.86, dead: false};
   if (shot === 'cut') return {x: Math.min(ax, -1.5), y: 1.05, z: 0, sp: 1.12, dead: true};
@@ -344,7 +372,7 @@ function shotTarget(shot, ax, fz) {
 function startThrow(p, serve) {
   if (p.throwT >= 0) return;
   p.throwT = 0; p.hold = true; st.ball.held = p; st.ball.live = false; p.serveThrow = !!serve;
-  if (p === P[0]) { st.throwAim = st.aimX; st.serveAimY = st.serveY; }
+  if (p === P[0]) { st.throwAim = st.aimX; st.serveAimY = st.serveY; st.serveGoal = serve && !AUTO ? serveLand(p.pocketWorld(new THREE.Vector3()), st.aimX, st.serveY) : null; }
 }
 function release(p) {
   const b = st.ball, from = p.pocketWorld(new THREE.Vector3());
@@ -358,7 +386,10 @@ function release(p) {
   if ((p.cpu || AUTO) && !p.serveThrow && shot === 'throw') {        /* the computer keeps its throws in the court */
     for (let k = 0; k < 10; k++) { const cx = -4.8 + Math.random() * 7.2, cy = 2.8 + Math.random() * 2.8; aimAt.call(null, cy, cx); b.wall = false; b.bounces = 0; const pr = predict(5); if (pr.land && pr.land.x < HALF - 0.6 && pr.land.z > PANEL * 3 && pr.land.z < L - 3) { tx = cx; ty = cy; break; } }
   }
-  if (p.serveThrow && p === P[0] && !AUTO) ty = st.serveAimY;      /* your serve goes where the aim was when you tapped */
+  if (p.serveThrow && p === P[0] && !AUTO) {      /* your serve lands where the shadow was when you tapped */
+    ty = st.serveAimY; const g = st.serveGoal;
+    if (g) { let bd = 1e9; for (let y = 1; y < 13; y += 0.05) { const l = serveLand(from, tx, y); if (l) { const e = Math.abs(l.z - g.z); if (e < bd) { bd = e; ty = y; } } } }
+  }
   else if (p.serveThrow) {                     /* find the height on the wall that brings the serve down between lines 4 and 7 */
     const goal = PANEL * (4.6 + Math.random() * 1.8); let best = 4, bd = 1e9;
     for (let y = 1.5; y < 11; y += 0.25) { aimAt(y); b.wall = false; b.bounces = 0; const pr = predict(5); if (pr.land) { const e = Math.abs(pr.land.z - goal); if (e < bd) { bd = e; best = y; } } }
@@ -418,6 +449,11 @@ $('fight').addEventListener('pointerdown', e => { e.preventDefault(); audio(); c
   if (Math.hypot(me.pos.x - ai.pos.x, me.pos.z - ai.pos.z) < 6) { me.dash = {x: ai.pos.x - 0.6, z: ai.pos.z + 0.4, t: 0.5}; me.swing = 0.6; ai.stun = 1.3; crack(0.5); say('Fight!', 'He loses a step', 0.9); $('fight').classList.add('on'); setTimeout(() => $('fight').classList.remove('on'), 400); } });
 $('speed').addEventListener('pointerdown', e => { e.preventDefault(); audio(); const me = P[0]; if (!P.length || st.phase !== 'rally') return;
   me.sure = true; me.target = null; me.retarget = 0; $('speed').classList.add('on'); });
+if (!/github\.io$/.test(location.hostname)) $('back').href = 'https://claude.ai/artifact/R9qdfZutx585RNqNHore6o';
+function setPause(on) { st.paused = on; $('paused').style.display = on ? 'flex' : 'none'; $('pause').textContent = on ? 'Resume' : 'Pause'; }
+$('pause').addEventListener('click', () => setPause(!st.paused));
+$('resume').addEventListener('click', () => setPause(false));
+document.addEventListener('visibilitychange', () => { if (document.hidden && P.length && !st.over) setPause(true); });
 $('aimb').addEventListener('click', () => { st.guide = !st.guide; $('aimb').textContent = 'Aim ' + (st.guide ? 'On' : 'Off'); $('aimb').setAttribute('aria-pressed', st.guide); });
 const view = {yaw: 0, pitch: 0, drag: null};
 cv.addEventListener('pointerdown', e => { audio(); view.drag = {x: e.clientX, y: e.clientY, id: e.pointerId, moved: 0}; });
@@ -536,20 +572,19 @@ function step(dt) {
   else land.visible = false;
   st.aimX += st.aimDir * dt * 5.5; if (st.aimX > 1.8) { st.aimX = 1.8; st.aimDir = -1; } if (st.aimX < -4.8) { st.aimX = -4.8; st.aimDir = 1; }
   /* the serve: the aim rides up and down the front wall, its shadow shows where it will land; lines 4 and 7 flash when it's in */
-  st.serveY = 5.2 + Math.sin(performance.now() / 700) * 3.4;
   const serving = st.phase === 'serve' && st.server === 0 && me.throwT < 0;
+  if (serving && !st.serveRange) st.serveRange = serveRange(me);
+  if (serving) { const [lo, hi] = st.serveRange; st.serveT = (st.serveT || 0) + dt; st.serveY = lo + (hi - lo) * (0.5 - 0.5 * Math.cos(st.serveT * 2 * Math.PI / 3.4)); }
+  else st.serveRange = null;
+  if (serving) st.aimX = THREE.MathUtils.clamp(st.aimX, -3.2, 0.8);
   aim.position.x = st.aimX; aim.position.y = serving ? st.serveY : 3.6 + Math.sin(performance.now() / 600) * 0.4; aim.scale.setScalar(serving ? 1.7 : 1);
   let inZone = false;
   if (serving) {
-    const from = me.pocketWorld(new THREE.Vector3()), tgt = new THREE.Vector3(st.aimX, st.serveY, 0), sp = SPEED * 0.82, T = from.distanceTo(tgt) / sp;
-    const p = from.clone(), v = tgt.clone().sub(from).divideScalar(T); v.y += 0.5 * G * T; let wall = false, at = null;
-    for (let t = 0; t < 5; t += 1 / 90) { v.y -= G / 90; p.addScaledVector(v, 1 / 90);
-      if (p.z < 0.075 && v.z < 0) { p.z = 0.075; v.z *= -0.82; v.x *= 0.95; wall = true; }
-      if (p.x < -HALF + 0.075 && v.x < 0) { p.x = -HALF + 0.075; v.x *= -0.8; }
-      if (p.y < 0.075 && v.y < 0) { if (wall) { at = {x: p.x, z: p.z}; break; } else break; } }
+    const at = serveLand(me.pocketWorld(new THREE.Vector3()), st.aimX, st.serveY);
     if (at) { shadow.visible = true; shadow.position.set(at.x, 0.018, at.z); inZone = at.z > PANEL * 4 && at.z < PANEL * 7 && at.x < HALF; } else shadow.visible = false;
     shadow.material.color.set(inZone ? 0x2ee66b : 0x000000); shadow.material.opacity = inZone ? 0.85 : 0.55;
   } else shadow.visible = false;
+  st.inZone = inZone;
   const fl = inZone ? 0.55 + 0.45 * Math.sin(performance.now() / 70) : 0;
   zoneLines.forEach(z => { z.material.opacity = fl; z.visible = fl > 0; });
   aim.visible = st.guide && !me.holding && ((st.phase === 'serve' && st.server === 0) || (st.phase === 'rally' && b.by === 1));
@@ -557,6 +592,7 @@ function step(dt) {
   if (me.holding) st.throwAim = st.aimX;
   if (!st.guide) land.visible = false;
   document.body.classList.toggle('rally', st.phase === 'rally' || (st.phase === 'serve' && st.server === 1));
+  document.body.classList.toggle('between', st.phase === 'point');
   guidePath(dt);
   /* is the ball in your reach right now? light the button */
   let hot = false; if (st.phase === 'rally' && b.live && b.by === 1 && b.wall) { hot = Math.hypot(b.p.x - (me.pos.x + 0.35), b.p.z - me.pos.z) < REACH + 1.2 && b.p.y < 3; }
@@ -574,7 +610,9 @@ function step(dt) {
   if (st.msgT > 0) { st.msgT -= dt; if (st.msgT <= 0) $('msg').style.opacity = 0; }
   /* camera: low behind you, follows smoothly; drag turns it all the way round */
   const portrait = innerHeight > innerWidth;
-  const dist = portrait ? 6.6 : 4.9, hgt = portrait ? 2.9 : 2.25;
+  const behind = st.ball.live || st.ball.held ? THREE.MathUtils.clamp(st.ball.p.z - me.pos.z, 0, 12) : 0;   /* pull back further when the ball goes past you */
+  st.camBack = THREE.MathUtils.lerp(st.camBack || 0, behind, 1 - Math.exp(-dt * 2));
+  const dist = (portrait ? 9.6 : 7.6) + st.camBack * 0.45, hgt = (portrait ? 4.1 : 3.3) + st.camBack * 0.22;
   const yw = view.yaw, pt = view.pitch;
   const tp = tmp.set(me.pos.x * 0.85 + Math.sin(yw) * dist, hgt + pt * 4, me.pos.z + Math.cos(yw) * dist);
   camPos.lerp(tp, 1 - Math.exp(-dt * 5));
@@ -585,7 +623,7 @@ function step(dt) {
 }
 function frame(now) {
   const dt = TEST ? 1 / 60 : Math.min(0.05, (now - last) / 1000); last = now;
-  if (P.length) step(dt);
+  if (P.length && !st.paused) step(dt);
   R.render(S, cam); requestAnimationFrame(frame);
 }
 function resize() { const w = innerWidth, h = innerHeight; R.setSize(w, h, false); cam.aspect = w / h; cam.fov = w < h ? 72 : 55; cam.updateProjectionMatrix(); }
@@ -605,5 +643,5 @@ addEventListener('resize', resize); resize();
   window.__ready = 1;
 })();
 requestAnimationFrame(frame);
-window.__dbg = {st, P: () => P, cam, view, run: n => { for (let i = 0; i < n; i++) step(1 / 60); }, log};
+window.__dbg = {zone: () => st.inZone, st, P: () => P, cam, view, run: n => { for (let i = 0; i < n; i++) step(1 / 60); }, log};
 </script>
