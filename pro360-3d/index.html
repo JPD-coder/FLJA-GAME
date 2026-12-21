@@ -168,7 +168,7 @@ function mergeGeo(gs) {               // small merge, also paints body/head whit
 /* ---------- players: the 3D models, given a skeleton here ---------- */
 async function makeRig(gltf, base) {
   const rig = await (await fetch(base + '.rig.json')).json();
-  const buf = new Uint8Array(await (await fetch(base + '-skin.bin')).arrayBuffer());
+  const b64 = (await (await fetch(base + '-skin.json')).json()).b64, bs = atob(b64), buf = new Uint8Array(bs.length); for (let i = 0; i < bs.length; i++) buf[i] = bs.charCodeAt(i);
   let mesh = null; gltf.scene.traverse(o => { if (o.isMesh && !mesh) mesh = o; });
   const geo = mesh.geometry, n = geo.attributes.position.count;
   const si = new Uint16Array(n * 4); for (let i = 0; i < n * 4; i++) si[i] = buf[i];
@@ -468,7 +468,8 @@ addEventListener('resize', resize); resize();
 /* ---------- start ---------- */
 (async () => {
   try {
-    const [g0, g1] = await Promise.all([loadG('groupers.glb'), loadG('peloteros.glb')]);
+    let M = {groupers: 'groupers.glb', peloteros: 'peloteros.glb'}; try { const r = await fetch('models.json'); if (r.ok) M = Object.assign(M, await r.json()); } catch (e) {}
+    const [g0, g1] = await Promise.all([loadG(M.groupers), loadG(M.peloteros)]);
     const [r0, r1] = await Promise.all([makeRig(g0, 'groupers'), makeRig(g1, 'peloteros')]);
     P = [new Player(r0, 0, false), new Player(r1, 1, true)];
     $('load').style.display = 'none'; placeForServe();
