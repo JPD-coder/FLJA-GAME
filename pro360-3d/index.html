@@ -15,9 +15,22 @@ html,body{margin:0;height:100%;background:#07090b;overflow:hidden;touch-action:n
 #msg span{font-size:14px;color:#ddd;text-shadow:0 1px 6px #000}
 #joy{left:calc(22px + env(safe-area-inset-left,0px));bottom:calc(22px + env(safe-area-inset-bottom,0px));width:124px;height:124px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:rgba(255,255,255,.06)}
 #knob{position:absolute;left:37px;top:37px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.85)}
-#act{right:calc(26px + env(safe-area-inset-right,0px));bottom:calc(30px + env(safe-area-inset-bottom,0px));width:96px;height:96px;border-radius:50%;border:2px solid rgba(255,255,255,.55);background:rgba(255,255,255,.08);color:#fff;font-weight:700;font-size:17px}
+#act{position:absolute;right:70px;bottom:70px;width:96px;height:96px;border-radius:50%;border:2px solid rgba(255,255,255,.55);background:rgba(255,255,255,.08);color:#fff;font-weight:700;font-size:17px}
+#pad{right:calc(14px + env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));width:236px;height:236px;pointer-events:none}
+#pad button{position:absolute;pointer-events:auto;border-radius:50%;border:2px solid rgba(255,255,255,.5);background:rgba(255,255,255,.07);color:#fff;font-weight:700;-webkit-tap-highlight-color:transparent;touch-action:none}
+#pad .sh{width:62px;height:62px;font-size:11px;line-height:1.05;padding:0}
+#pad .sh.hot{border-color:#ffd54a;color:#ffd54a;box-shadow:0 0 0 3px rgba(255,213,74,.3)}
+#pad .fz{width:50px;height:50px;padding:0;background:rgba(0,0,0,.25)}
+#pad .fz img{width:34px;height:34px;display:block;margin:auto}
+#pad .fz.on{border-color:#e0392c;background:rgba(224,57,44,.35)}
+#aimb{top:calc(46px + env(safe-area-inset-top,0px));right:calc(10px + env(safe-area-inset-right,0px));background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.25);border-radius:8px;padding:6px 12px;color:#fff;font-weight:700;font-size:12px}
+#aimb[aria-pressed=false]{color:#aaa}
+@media (orientation:portrait){#aimb{top:calc(46px + env(safe-area-inset-top,0px))}}
 #act.hot{border-color:#ffd54a;box-shadow:0 0 0 4px rgba(255,213,74,.35);color:#ffd54a}
 #load{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#07090b;z-index:9;font-size:15px;color:#e8c46a;letter-spacing:.06em}
+#pad .sh,#pad .fz{display:none}
+body.rally #pad .sh,body.rally #pad .fz{display:block}
+body.rally #act{display:none}
 #hint{left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);font-size:11px;color:rgba(255,255,255,.7);background:rgba(0,0,0,.45);padding:4px 10px;border-radius:6px;white-space:nowrap}
 #again{left:50%;top:45%;transform:translateX(-50%);display:none;padding:12px 22px;border-radius:10px;border:0;background:#e8c46a;color:#111;font-weight:800;font-size:16px}
 </style>
@@ -27,7 +40,17 @@ html,body{margin:0;height:100%;background:#07090b;overflow:hidden;touch-action:n
 <div class="hud" id="tag">Pro 360&#176; View &#183; 3D test</div>
 <div class="hud" id="msg"><b id="mt"></b><span id="ms"></span></div>
 <div class="hud" id="joy"><div id="knob"></div></div>
-<button class="hud" id="act">Serve</button>
+<div class="hud" id="pad">
+<button id="act">Serve</button>
+<button class="sh" data-s="throw" style="right:6px;bottom:166px">Throw</button>
+<button class="sh" data-s="rebound" style="right:90px;bottom:160px">Rebound</button>
+<button class="sh" data-s="cut" style="right:156px;bottom:104px">Cut</button>
+<button class="sh" data-s="two" style="right:170px;bottom:26px">Two-<br>Wall</button>
+<button class="sh" data-s="side" style="right:0;bottom:86px">Side<br>Wall</button>
+<button class="fz" id="fight" style="right:96px;bottom:94px" aria-label="Fight"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PGRlZnM+PHJhZGlhbEdyYWRpZW50IGlkPSJ5IiBjeD0iLjQ1IiBjeT0iLjQiIHI9Ii43Ij48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZmY1OWEiLz48c3RvcCBvZmZzZXQ9Ii42IiBzdG9wLWNvbG9yPSIjZmZkOTFhIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZmZiMzAwIi8+PC9yYWRpYWxHcmFkaWVudD48L2RlZnM+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMzIgMzIpIHNjYWxlKC45NCkgdHJhbnNsYXRlKC0zMiAtMzIpIj48cG9seWdvbiBwb2ludHM9IjM2LjAsNC42IDQwLjAsMTQuNiA1MC42LDEwLjEgNDguNiwyMC41IDYwLjMsMjEuNCA1Mi43LDI5LjUgNjIuMywzNS42IDUxLjMsMzkuMiA1Ni4zLDQ4LjggNDQuNyw0Ny4wIDQzLjcsNTcuNSAzNC43LDUwLjcgMjguMCw1OS40IDI0LjAsNDkuNCAxMy40LDUzLjkgMTUuNCw0My41IDMuNyw0Mi42IDExLjMsMzQuNSAxLjcsMjguNCAxMi43LDI0LjggNy43LDE1LjIgMTkuMywxNy4wIDIwLjMsNi41IDI5LjMsMTMuMyIgZmlsbD0iIzFmNWZlMCIgc3Ryb2tlPSIjMWY1ZmUwIiBzdHJva2Utd2lkdGg9IjUuMiIgc3Ryb2tlLWxpbmVqb2luPSJtaXRlciIvPjxwb2x5Z29uIHBvaW50cz0iMzYuMCw0LjYgNDAuMCwxNC42IDUwLjYsMTAuMSA0OC42LDIwLjUgNjAuMywyMS40IDUyLjcsMjkuNSA2Mi4zLDM1LjYgNTEuMywzOS4yIDU2LjMsNDguOCA0NC43LDQ3LjAgNDMuNyw1Ny41IDM0LjcsNTAuNyAyOC4wLDU5LjQgMjQuMCw0OS40IDEzLjQsNTMuOSAxNS40LDQzLjUgMy43LDQyLjYgMTEuMywzNC41IDEuNywyOC40IDEyLjcsMjQuOCA3LjcsMTUuMiAxOS4zLDE3LjAgMjAuMyw2LjUgMjkuMywxMy4zIiBmaWxsPSIjZTMyNjFjIiBzdHJva2U9IiNlMzI2MWMiIHN0cm9rZS13aWR0aD0iMi42IiBzdHJva2UtbGluZWpvaW49Im1pdGVyIi8+PHBvbHlnb24gcG9pbnRzPSIzNi4wLDQuNiA0MC4wLDE0LjYgNTAuNiwxMC4xIDQ4LjYsMjAuNSA2MC4zLDIxLjQgNTIuNywyOS41IDYyLjMsMzUuNiA1MS4zLDM5LjIgNTYuMyw0OC44IDQ0LjcsNDcuMCA0My43LDU3LjUgMzQuNyw1MC43IDI4LjAsNTkuNCAyNC4wLDQ5LjQgMTMuNCw1My45IDE1LjQsNDMuNSAzLjcsNDIuNiAxMS4zLDM0LjUgMS43LDI4LjQgMTIuNywyNC44IDcuNywxNS4yIDE5LjMsMTcuMCAyMC4zLDYuNSAyOS4zLDEzLjMiIGZpbGw9InVybCgjeSkiLz48ZyB0cmFuc2Zvcm09InJvdGF0ZSgtOSAzMiAzMykiPjx0ZXh0IHg9IjMyIiB5PSIzNy42IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iSW1wYWN0LCdBcmlhbCBCbGFjaycsQXJpYWwsc2Fucy1zZXJpZiIgZm9udC13ZWlnaHQ9IjkwMCIgZm9udC1zaXplPSIxMy41IiBsZXR0ZXItc3BhY2luZz0iLjIiIGZpbGw9IiNlMzI2MWMiIHN0cm9rZT0iIzFhMmE2YyIgc3Ryb2tlLXdpZHRoPSIyLjQiIHBhaW50LW9yZGVyPSJzdHJva2UiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPktBUE9XPC90ZXh0PjwvZz48L2c+PC9zdmc+" alt=""></button>
+<button class="fz" id="speed" style="right:96px;bottom:36px" aria-label="Speed"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJ1cCIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzVmZTBmZiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzEzNmZkMCIvPjwvbGluZWFyR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IGlkPSJib2x0IiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZmZmN2IwIi8+PHN0b3Agb2Zmc2V0PSIuNSIgc3RvcC1jb2xvcj0iI2ZmZDIxZiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2ZmOTUwMCIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxnIHN0cm9rZT0iIzlmZThmZiIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWNhcD0icm91bmQiPjxwYXRoIGQ9Ik0xIDI2IEw5IDI2Ii8+PHBhdGggZD0iTTAgMzQgTDcgMzQiLz48cGF0aCBkPSJNMiA0MiBMOCA0MiIvPjwvZz48cGF0aCBkPSJNMTAgNTAgTDEwIDI0IEMxMCAxOCAxMyAxNCAxOSAxNCBMMjcgMTQgQzMwIDE0IDMxIDE2IDMxIDE5IEwzMSAyNSBDMzUgMjkgNDIgMzEgNDkgMzMgQzU2IDM1IDYxIDM5IDYxIDQ1IEw2MSA1MCBaIiBmaWxsPSJ1cmwoI3VwKSIgc3Ryb2tlPSIjMGEyYTRhIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik04IDQ5IEw2MiA0OSBDNjMgNTMgNjEgNTcgNTcgNTcgTDEyIDU3IEM5IDU3IDcgNTQgOCA0OSBaIiBmaWxsPSIjZjRmMmVjIiBzdHJva2U9IiMwYTJhNGEiIHN0cm9rZS13aWR0aD0iMi40IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTTEwIDUzLjUgTDYwIDUzLjUiIHN0cm9rZT0iI2I5YzJjYyIgc3Ryb2tlLXdpZHRoPSIxLjYiLz48ZyBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iMi40IiBzdHJva2UtbGluZWNhcD0icm91bmQiPjxwYXRoIGQ9Ik0zMSAyNyBMMzYgMjUiLz48cGF0aCBkPSJNMzUgMzAgTDQwIDI4Ii8+PC9nPjxjaXJjbGUgY3g9IjE1IiBjeT0iMjAiIHI9IjIuNCIgZmlsbD0iIzBhMmE0YSIgb3BhY2l0eT0iLjUiLz48cGF0aCBkPSJNMjcgMTggTDEzIDM4IEwyMSAzOCBMMTYgNTIgTDM0IDMwIEwyNSAzMCBMMzEgMTggWiIgZmlsbD0idXJsKCNib2x0KSIgc3Ryb2tlPSIjN2EzYTAwIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48L3N2Zz4=" alt=""></button>
+</div>
+<button class="hud" id="aimb" aria-pressed="true">Aim On</button>
 <button class="hud" id="again">Play again</button>
 <div class="hud" id="hint">Drag the court to look around &#183; first to 7</div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
@@ -140,7 +163,7 @@ const SKIN = [0xf1c7a1, 0xd59b6f, 0x9c6a43, 0x6b4428, 0xe8b48c];
 const crowdN = ROWS * 80;
 const crowd = new THREE.InstancedMesh(pg, new THREE.MeshStandardMaterial({roughness: 0.85, vertexColors: true}), crowdN);
 const seat = []; const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), SC = new THREE.Vector3(1, 1, 1);
-{ let i = 0; for (let r = 0; r < ROWS; r++) for (let k = 0; k < 80; k++, i++) {
+{ let i = 0; for (let r = 0; r < ROWS; r++) for (let k = 0; k < 80; k++, i++) { if (r === 0) { M4.makeScale(0, 0, 0); crowd.setMatrixAt(i, M4); seat.push({x: 0, y: -50, z: 0, ph: 0, team: 2}); continue; }
   const x = HALF + 6 + r * 1.05, y = 0.5 + r * 0.5, z = 0.6 + k * 0.7 + (r % 2) * 0.3 + Math.random() * 0.15;
   seat.push({x, y, z, ph: Math.random() * 6.28, team: Math.random() < 0.5 ? 0 : 1});
   Q.setFromEuler(new THREE.Euler(0, -Math.PI / 2 + (Math.random() - 0.5) * 0.4, 0));
@@ -152,7 +175,7 @@ const seat = []; const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), V =
 crowd.instanceColor.needsUpdate = true; S.add(crowd);
 /* heads in skin tones: a second instanced set on top */
 const heads = new THREE.InstancedMesh(new THREE.SphereGeometry(0.15, 10, 8), new THREE.MeshStandardMaterial({roughness: 0.7}), crowdN);
-seat.forEach((s, i) => { M4.compose(V.set(s.x, s.y + 0.93, s.z), Q.identity(), SC.setScalar(1.02)); heads.setMatrixAt(i, M4); heads.setColorAt(i, new THREE.Color(SKIN[(Math.random() * SKIN.length) | 0])); });
+seat.forEach((s, i) => { M4.compose(V.set(s.x, s.y + 0.93, s.z), Q.identity(), SC.setScalar(s.team === 2 ? 0 : 1.02)); heads.setMatrixAt(i, M4); heads.setColorAt(i, new THREE.Color(SKIN[(Math.random() * SKIN.length) | 0])); });
 S.add(heads);
 /* the room's lights in the ceiling */
 const lampMat = new THREE.MeshBasicMaterial({color: 0xfff6e0});
@@ -193,6 +216,20 @@ async function makeRig(gltf, base) {
 }
 
 const loader = new GLTFLoader();
+/* the VIP front row: the six seated fans, in their tuxedos and dresses, on the couches by the deck */
+async function addFans(M) {
+  const gs = await Promise.all(M.fans.map(u => loadG(u)));
+  const spots = []; for (let z = 1.2; z < L - 0.5; z += 1.05) spots.push(z);
+  gs.forEach((g, n) => {
+    let mesh = null; g.scene.updateMatrixWorld(true); g.scene.traverse(o => { if (o.isMesh && !mesh) mesh = o; });
+    const mine = spots.filter((_, i) => (i * 7 + 3) % 6 === n);
+    const im = new THREE.InstancedMesh(mesh.geometry, mesh.material, mine.length);
+    mesh.material.roughness = 0.8; mesh.material.metalness = 0;
+    const base = mesh.matrixWorld.clone(), sc = 0.76;
+    mine.forEach((z, i) => { M4.compose(V.set(HALF + 5.75, 0.86 * sc - 0.02, z), Q.setFromEuler(new THREE.Euler(0, -Math.PI / 2 + (Math.random() - 0.5) * 0.3, 0)), SC.setScalar(sc)); im.setMatrixAt(i, M4.clone().multiply(base)); });
+    im.receiveShadow = true; S.add(im);
+  });
+}
 const loadG = u => new Promise((ok, no) => loader.load(u, ok, undefined, no));
 
 class Player {
@@ -261,7 +298,7 @@ function crack(v = 1) { if (!AC) return; const t = AC.currentTime, n = AC.create
 function roar() { if (!AC) return; const t = AC.currentTime, n = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(); n.buffer = roarBuf; f.type = 'lowpass'; f.frequency.value = 1300; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.55, t + 0.35); g.gain.exponentialRampToValueAtTime(0.001, t + 2.8); n.connect(f).connect(g).connect(AC.destination); n.start(t); }
 
 /* ---------- game state ---------- */
-const st = {score: [0, 0], server: 0, phase: 'load', ball: {p: new THREE.Vector3(), v: new THREE.Vector3(), live: false, by: -1, wall: false, bounces: 0, held: null}, cheer: 0, cheerTeam: 0, msgT: 0, aimX: 0, aimDir: 1, buffered: 0, over: false};
+const st = {guide: true, shot: 'throw', score: [0, 0], server: 0, phase: 'load', ball: {p: new THREE.Vector3(), v: new THREE.Vector3(), live: false, by: -1, wall: false, bounces: 0, held: null}, cheer: 0, cheerTeam: 0, msgT: 0, aimX: 0, aimDir: 1, buffered: 0, over: false};
 let P = [];
 const $ = id => document.getElementById(id);
 function say(t, s, dur = 1.6) { $('mt').textContent = t; $('ms').textContent = s || ''; $('msg').style.opacity = 1; st.msgT = dur; }
@@ -283,12 +320,17 @@ function startThrow(p, serve) {
 function release(p) {
   const b = st.ball, from = p.pocketWorld(new THREE.Vector3());
   /* where on the front wall: you throw at the aim mark; the computer picks a spot, sometimes a carom off the side wall */
-  let tx, ty;
-  if (p === P[0]) { tx = st.throwAim; ty = p.serveThrow ? 3.4 : 3.2 + Math.random() * 1.5; }
-  else { tx = Math.random() < 0.35 ? -4.6 + Math.random() : -2.5 + Math.random() * 6.5; ty = p.serveThrow ? 3.4 : 3.0 + Math.random() * 2.2; }
-  const sp = p.serveThrow ? SPEED * 0.82 : SPEED;
-  const aimAt = (ty2, tx2 = tx) => { const tgt = new THREE.Vector3(tx2, ty2, 0), T = from.distanceTo(tgt) / sp; b.p.copy(from); b.v.copy(tgt).sub(from).divideScalar(T); b.v.y += 0.5 * G * T; };
-  if (p.cpu || (AUTO && p !== P[0]) || (AUTO && !p.serveThrow)) if (!p.serveThrow) {        /* the computer keeps its throws in the court */
+  let tx, ty, tz = 0, spMul = 1; const shot = p.serveThrow ? 'serve' : (p.shot || 'throw');
+  const ax = p === P[0] ? (st.guide ? st.throwAim : 0.5) : -2.5 + Math.random() * 6.5;
+  b.dead = false;
+  if (shot === 'serve' || shot === 'throw') { tx = ax; ty = 3.2 + Math.random() * 1.4; }
+  else if (shot === 'rebound') { tx = ax * 0.5; ty = 9 + Math.random(); spMul = 0.86; }
+  else if (shot === 'cut') { tx = Math.min(ax, -1.5); ty = 0.9 + Math.random() * 0.3; spMul = 1.12; b.dead = true; }
+  else if (shot === 'side') { tx = -HALF + 0.7; ty = 3 + Math.random(); }
+  else if (shot === 'two') { tx = -HALF + 0.08; ty = 2.6; tz = Math.max(3, from.z * 0.4); }
+  const sp = (p.serveThrow ? SPEED * 0.82 : SPEED) * spMul;
+  const aimAt = (ty2, tx2 = tx) => { const tgt = new THREE.Vector3(tx2, ty2, tz), T = from.distanceTo(tgt) / sp; b.p.copy(from); b.v.copy(tgt).sub(from).divideScalar(T); b.v.y += 0.5 * G * T; };
+  if ((p.cpu || AUTO) && !p.serveThrow && shot === 'throw') {        /* the computer keeps its throws in the court */
     for (let k = 0; k < 10; k++) { const cx = -4.8 + Math.random() * 7.2, cy = 2.8 + Math.random() * 2.8; aimAt.call(null, cy, cx); b.wall = false; b.bounces = 0; const pr = predict(5); if (pr.land && pr.land.x < HALF - 0.6 && pr.land.z > PANEL * 3 && pr.land.z < L - 3) { tx = cx; ty = cy; break; } }
   }
   if (p.serveThrow) {                     /* find the height on the wall that brings the serve down between lines 4 and 7 */
@@ -321,7 +363,7 @@ function predict(maxT = 4) {
     if (p.z < 0.075 && v.z < 0) { p.z = 0.075; v.z *= -0.82; v.x *= 0.95; wall = true; }
     if (p.x < -HALF + 0.075 && v.x < 0) { p.x = -HALF + 0.075; v.x *= -0.8; }
     if (p.z > L - 0.075 && v.z > 0) { p.z = L - 0.075; v.z *= -0.6; }
-    if (p.y < 0.075 && v.y < 0) { if (!firstLand && wall) firstLand = {x: p.x, z: p.z}; bo++; if (bo >= 2) break; p.y = 0.075; v.y *= -0.62; v.x *= 0.9; v.z *= 0.9; }
+    if (p.y < 0.075 && v.y < 0) { if (!firstLand && wall) firstLand = {x: p.x, z: p.z}; bo++; if (bo >= 2) break; p.y = 0.075; v.y *= b.dead ? -0.3 : -0.62; v.x *= 0.9; v.z *= 0.9; }
     if (wall && p.y > 0.5 && p.y < 2.3 && p.z > 3) out.push({t, x: p.x, y: p.y, z: p.z});
   }
   return {spots: out, land: firstLand};
@@ -338,12 +380,19 @@ function moveJ(e) { const r = jEl.getBoundingClientRect(); let dx = (e.clientX -
 addEventListener('keydown', e => { keys[e.key.toLowerCase()] = 1; if (e.key === ' ') { e.preventDefault(); act(); } });
 addEventListener('keyup', e => { keys[e.key.toLowerCase()] = 0; });
 $('act').addEventListener('pointerdown', e => { e.preventDefault(); audio(); act(); });
-function act() {
+function act(shot) {
   if (st.over) return;
   const me = P[0];
   if (st.phase === 'serve' && st.server === 0) { startThrow(me, true); return; }
-  if (st.phase === 'rally') st.buffered = 0.45;
+  if (st.phase === 'rally') { st.buffered = 0.45; st.shot = shot || 'throw'; }
 }
+document.querySelectorAll('#pad .sh').forEach(b => b.addEventListener('pointerdown', e => { e.preventDefault(); audio(); act(b.dataset.s); }));
+/* Fight: run at the other side and swing; he loses a second. Speed: dash to where the ball will land */
+$('fight').addEventListener('pointerdown', e => { e.preventDefault(); audio(); const me = P[0], ai = P[1]; if (!P.length || st.phase !== 'rally') return;
+  if (Math.hypot(me.pos.x - ai.pos.x, me.pos.z - ai.pos.z) < 6) { me.dash = {x: ai.pos.x - 0.6, z: ai.pos.z + 0.4, t: 0.5}; me.swing = 0.6; ai.stun = 1.3; crack(0.5); say('Fight!', 'He loses a step', 0.9); $('fight').classList.add('on'); setTimeout(() => $('fight').classList.remove('on'), 400); } });
+$('speed').addEventListener('pointerdown', e => { e.preventDefault(); audio(); const me = P[0]; if (!P.length || st.phase !== 'rally') return;
+  const pr = predict(3); const t = pr.spots[0] || pr.land; if (t) { me.dash = {x: t.x - 0.35, z: t.z, t: 0.9}; $('speed').classList.add('on'); setTimeout(() => $('speed').classList.remove('on'), 400); } });
+$('aimb').addEventListener('click', () => { st.guide = !st.guide; $('aimb').textContent = 'Aim ' + (st.guide ? 'On' : 'Off'); $('aimb').setAttribute('aria-pressed', st.guide); });
 const view = {yaw: 0, pitch: 0, drag: null};
 cv.addEventListener('pointerdown', e => { audio(); view.drag = {x: e.clientX, y: e.clientY, id: e.pointerId, moved: 0}; });
 cv.addEventListener('pointermove', e => { const d = view.drag; if (!d || d.id !== e.pointerId) return; const dx = e.clientX - d.x, dy = e.clientY - d.y; d.moved += Math.abs(dx) + Math.abs(dy); d.x = e.clientX; d.y = e.clientY; view.yaw -= dx * 0.006; view.pitch = THREE.MathUtils.clamp(view.pitch + dy * 0.004, -0.5, 0.6); });
@@ -361,13 +410,32 @@ function tap(e) {
 }
 
 /* ---------- the loop ---------- */
+/* the guide: a dotted path of your Throw from where you stand to the aim mark and back down the court */
+const GN = 60, gPos = new Float32Array(GN * 3), gGeo = new THREE.BufferGeometry(); gGeo.setAttribute('position', new THREE.BufferAttribute(gPos, 3));
+const gPts = new THREE.Points(gGeo, new THREE.PointsMaterial({color: 0xffd54a, size: 0.09, transparent: true, opacity: 0.8, depthWrite: false})); gPts.frustumCulled = false; S.add(gPts);
+let gT = 0;
+function guidePath(dt) {
+  const b = st.ball, me = P[0];
+  const show = st.guide && st.phase === 'rally' && b.live && b.by === 1 && b.wall;
+  gPts.visible = show; if (!show || (gT -= dt) > 0) return; gT = 0.12;
+  const from = me.pocketWorld(new THREE.Vector3()), tgt = new THREE.Vector3(st.aimX, 3.8, 0), T = from.distanceTo(tgt) / SPEED;
+  const p = from.clone(), v = tgt.clone().sub(from).divideScalar(T); v.y += 0.5 * G * T; let wall = false, k = 0;
+  for (let t = 0; k < GN && t < 3.5; t += 1 / 60) {
+    v.y -= G / 60; p.addScaledVector(v, 1 / 60);
+    if (p.z < 0.075 && v.z < 0) { p.z = 0.075; v.z *= -0.82; wall = true; }
+    if (p.x < -HALF + 0.075 && v.x < 0) { p.x = -HALF + 0.075; v.x *= -0.8; }
+    if (p.y < 0.075) { if (wall) { gPos.set([p.x, 0.08, p.z], k * 3); k++; break; } p.y = 0.075; v.y *= -0.6; }
+    if (Math.round(t * 60) % 3 === 0) { gPos.set([p.x, p.y, p.z], k * 3); k++; }
+  }
+  gGeo.setDrawRange(0, k); gGeo.attributes.position.needsUpdate = true;
+}
 function think(ai, k, dt) {
   const b = st.ball;
   if (st.phase === 'rally' && b.live && b.by === 1 - k && b.wall) {
     if (!ai.target || ai.retarget <= 0) { const pr = predict(); let best = null; for (const s of pr.spots) { const d = Math.hypot(s.x - 0.35 - ai.pos.x, s.z - ai.pos.z); if (d / 7.6 <= s.t + 0.05) { best = s; break; } } ai.target = best || pr.spots[pr.spots.length - 1] || null; ai.retarget = 0.25; ai.miss = Math.random() < (AUTO ? 0.05 : 0.1); }
     ai.retarget -= dt;
   } else if (st.phase === 'rally' && b.by === k) { ai.target = {x: k ? 2.5 : -1.5, z: PANEL * 9.5}; }
-  if (ai.target && ai.throwT < 0 && st.phase === 'rally') { tmp.set(ai.target.x - 0.35 - ai.pos.x, 0, ai.target.z - ai.pos.z); const d = tmp.length(); ai.vel.lerp(tmp.normalize().multiplyScalar(d > 0.15 ? Math.min(7.6, d * 4) : 0), 1 - Math.exp(-dt * 8)); }
+  if (ai.target && ai.throwT < 0 && !(ai.stun > 0) && st.phase === 'rally') { tmp.set(ai.target.x - 0.35 - ai.pos.x, 0, ai.target.z - ai.pos.z); const d = tmp.length(); ai.vel.lerp(tmp.normalize().multiplyScalar(d > 0.15 ? Math.min(7.6, d * 4) : 0), 1 - Math.exp(-dt * 8)); }
   else ai.vel.multiplyScalar(Math.exp(-dt * 8));
 }
 const tmp = new THREE.Vector3(), camPos = new THREE.Vector3(0, 3, 50), camLook = new THREE.Vector3(0, 2, 20);
@@ -386,10 +454,13 @@ function step(dt) {
   /* the computer: run to the best catch spot */
   think(ai, 1, dt); if (AUTO) think(me, 0, dt);
   for (const p of P) {
+    if (p.stun > 0) { p.stun -= dt; p.vel.multiplyScalar(0.8); }
+    if (p.dash) { const dx = p.dash.x - p.pos.x, dz = p.dash.z - p.pos.z, d = Math.hypot(dx, dz); p.dash.t -= dt; if (d < 0.2 || p.dash.t <= 0) p.dash = null; else p.vel.set(dx / d * 13, 0, dz / d * 13); }
+    if (p.swing > 0) { p.swing -= dt; if (p.throwT < 0) { p.throwT = 0.2; p.fake = true; } }
     p.pos.addScaledVector(p.vel, dt);
     p.pos.x = THREE.MathUtils.clamp(p.pos.x, -HALF + 0.5, HALF - 0.4); p.pos.z = THREE.MathUtils.clamp(p.pos.z, 4, L - 0.8);
     p.speed = Math.hypot(p.vel.x, p.vel.z);
-    if (p.throwT >= 0) { p.throwT += dt; if (p.hold && p.throwT >= 0.34) release(p); if (p.throwT > 0.95) p.throwT = -1; }
+    if (p.throwT >= 0) { p.throwT += dt; if (p.hold && p.throwT >= 0.34) release(p); if (p.fake && p.throwT > 0.9) { p.fake = false; } if (p.throwT > 0.95) p.throwT = -1; }
     p.pose(dt);
   }
   if (Math.hypot(me.pos.x - ai.pos.x, me.pos.z - ai.pos.z) < 1.2) { tmp.set(me.pos.x - ai.pos.x, 0, me.pos.z - ai.pos.z).setLength(0.6 * dt * 10); me.pos.add(tmp); ai.pos.sub(tmp); }
@@ -408,15 +479,15 @@ function step(dt) {
         if (!b.wall) return point(1 - b.by, 'Never reached the wall');
         if (b.serve && b.bounces === 0 && (b.p.z < PANEL * 4 || b.p.z > PANEL * 7)) return point(1 - b.by, b.p.z < PANEL * 4 ? 'Serve short' : 'Serve long');
         b.bounces++; if (b.bounces >= 2) return point(b.by, 'Two bounces');
-        b.p.y = 0.075; b.v.y *= -0.62; b.v.x *= 0.9; b.v.z *= 0.9; crack(0.35);
+        b.p.y = 0.075; b.v.y *= b.dead ? -0.3 : -0.62; b.v.x *= 0.9; b.v.z *= b.dead ? 0.6 : 0.9; crack(0.35);
       }
       /* catches */
       if (b.wall) {
         const rc = P[1 - b.by];
-        if (rc.throwT < 0) {
+        if (rc.throwT < 0 || rc.fake) { if (rc.stun > 0) continue;
           rc.pocketWorld(tmp); const d = Math.hypot(b.p.x - (rc.pos.x + 0.35), b.p.z - rc.pos.z), dy = b.p.y;
           if (d < (rc.cpu ? 1.05 : REACH) && dy < 2.6 && dy > 0.15) {
-            if ((rc.cpu || AUTO) ? !rc.miss : st.buffered > 0) { st.buffered = 0; rc.target = null; startThrow(rc, false); crack(0.8); return; }
+            if ((rc.cpu || AUTO) ? !rc.miss : st.buffered > 0) { st.buffered = 0; rc.target = null; rc.shot = rc.cpu || AUTO ? ['throw', 'throw', 'rebound', 'cut', 'two', 'side'][(Math.random() * 6) | 0] : st.shot; startThrow(rc, false); crack(0.8); return; }
           }
         }
       }
@@ -435,14 +506,18 @@ function step(dt) {
   else land.visible = false;
   st.aimX += st.aimDir * dt * 5.5; if (st.aimX > 3.0) { st.aimX = 3.0; st.aimDir = -1; } if (st.aimX < -4.8) { st.aimX = -4.8; st.aimDir = 1; }
   aim.position.x = st.aimX; aim.position.y = 3.6 + Math.sin(performance.now() / 600) * 0.4;
-  aim.visible = (st.phase === 'serve' && st.server === 0) || (st.phase === 'rally' && b.by === 1);
+  aim.visible = st.guide && ((st.phase === 'serve' && st.server === 0) || (st.phase === 'rally' && b.by === 1));
+  if (!st.guide) land.visible = false;
+  document.body.classList.toggle('rally', st.phase === 'rally' || (st.phase === 'serve' && st.server === 1));
+  guidePath(dt);
   /* is the ball in your reach right now? light the button */
   let hot = false; if (st.phase === 'rally' && b.live && b.by === 1 && b.wall) { hot = Math.hypot(b.p.x - (me.pos.x + 0.35), b.p.z - me.pos.z) < REACH + 1.2 && b.p.y < 3; }
-  $('act').classList.toggle('hot', hot || (st.phase === 'serve' && st.server === 0));
+  $('act').classList.toggle('hot', st.phase === 'serve' && st.server === 0);
+  if (hot !== st.hot) { st.hot = hot; document.querySelectorAll('#pad .sh').forEach(x => x.classList.toggle('hot', hot)); }
   /* crowd: still, then on their feet for a point */
   if (st.cheer > 0) {
     st.cheer -= dt; const tnow = performance.now() / 1000;
-    seat.forEach((s, i) => { const up = s.team === st.cheerTeam ? Math.max(0, Math.sin(tnow * 9 + s.ph)) * 0.35 * Math.min(1, st.cheer) : 0; M4.compose(V.set(s.x, s.y + up, s.z), Q.setFromEuler(new THREE.Euler(0, -Math.PI / 2, 0)), SC.setScalar(1)); crowd.setMatrixAt(i, M4); M4.compose(V.set(s.x, s.y + up + 0.93, s.z), Q.identity(), SC.setScalar(1.02)); heads.setMatrixAt(i, M4); });
+    seat.forEach((s, i) => { if (s.team === 2) return; const up = s.team === st.cheerTeam ? Math.max(0, Math.sin(tnow * 9 + s.ph)) * 0.35 * Math.min(1, st.cheer) : 0; M4.compose(V.set(s.x, s.y + up, s.z), Q.setFromEuler(new THREE.Euler(0, -Math.PI / 2, 0)), SC.setScalar(1)); crowd.setMatrixAt(i, M4); M4.compose(V.set(s.x, s.y + up + 0.93, s.z), Q.identity(), SC.setScalar(1.02)); heads.setMatrixAt(i, M4); });
     crowd.instanceMatrix.needsUpdate = true; heads.instanceMatrix.needsUpdate = true;
   }
   if (st.msgT > 0) { st.msgT -= dt; if (st.msgT <= 0) $('msg').style.opacity = 0; }
@@ -468,10 +543,11 @@ addEventListener('resize', resize); resize();
 /* ---------- start ---------- */
 (async () => {
   try {
-    let M = {groupers: 'groupers.glb', peloteros: 'peloteros.glb'}; try { const r = await fetch('models.json'); if (r.ok) M = Object.assign(M, await r.json()); } catch (e) {}
+    let M = {groupers: 'groupers.glb', peloteros: 'peloteros.glb', fans: ['fan-m1.glb', 'fan-m2.glb', 'fan-m3.glb', 'fan-w1.glb', 'fan-w2.glb', 'fan-w3.glb']}; try { const r = await fetch('models.json'); if (r.ok) M = Object.assign(M, await r.json()); } catch (e) {}
     const [g0, g1] = await Promise.all([loadG(M.groupers), loadG(M.peloteros)]);
     const [r0, r1] = await Promise.all([makeRig(g0, 'groupers'), makeRig(g1, 'peloteros')]);
     P = [new Player(r0, 0, false), new Player(r1, 1, true)];
+    addFans(M).catch(() => {});
     $('load').style.display = 'none'; placeForServe();
     say('Square Groupers vs Peloteros', 'Tap Serve to start', 2.2);
   } catch (e) { $('load').textContent = 'Could not load the players: ' + e.message; }
