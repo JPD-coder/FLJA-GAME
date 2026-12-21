@@ -152,33 +152,33 @@ for (let i = 0, z = 2; z < L - 1; i++, z += 5.2) {
   const b = new THREE.Mesh(new THREE.PlaneGeometry(5, 0.62), new THREE.MeshBasicMaterial({map: s.tex, toneMapped: false}));
   b.rotation.y = -Math.PI / 2; b.position.set(HALF + 4.9, 0.55, z + 2.5); b.userData.u = s.u; S.add(b); pick.push(b);
 }
-/* stands and crowd, mixed in both teams' colors */
+/* stands and crowd */
 const stand = new THREE.Group(); S.add(stand);
 const stepMat = new THREE.MeshStandardMaterial({color: 0x1a1d22, roughness: 0.95});
 const ROWS = 13;
 for (let r = 0; r < ROWS; r++) { const st = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.5, L + 6), stepMat); st.position.set(HALF + 6 + r * 1.05, 0.25 + r * 0.5, L / 2 + 1); stand.add(st); }
-const body = new THREE.CylinderGeometry(0.2, 0.26, 0.75, 7); body.translate(0, 0.375, 0);
-const head = new THREE.SphereGeometry(0.15, 8, 6); head.translate(0, 0.92, 0);
-const pg = mergeGeo([body, head]);
-const COLS = [0x9be22d, 0x111111, 0xff2e93, 0x18c3cc, 0x2a6fdb, 0x9be22d, 0xff2e93, 0xffffff, 0x1b1b1b];
-const SKIN = [0xf1c7a1, 0xd59b6f, 0x9c6a43, 0x6b4428, 0xe8b48c];
-const crowdN = ROWS * 80;
-const crowd = new THREE.InstancedMesh(pg, new THREE.MeshStandardMaterial({roughness: 0.85, vertexColors: true}), crowdN);
-const seat = []; const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), SC = new THREE.Vector3(1, 1, 1);
-{ let i = 0; for (let r = 0; r < ROWS; r++) for (let k = 0; k < 80; k++, i++) { if (r === 0) { M4.makeScale(0, 0, 0); crowd.setMatrixAt(i, M4); seat.push({x: 0, y: -50, z: 0, ph: 0, team: 2}); continue; }
-  const x = HALF + 6 + r * 1.05, y = 0.5 + r * 0.5, z = 0.6 + k * 0.7 + (r % 2) * 0.3 + Math.random() * 0.15;
-  seat.push({x, y, z, ph: Math.random() * 6.28, team: Math.random() < 0.5 ? 0 : 1});
-  Q.setFromEuler(new THREE.Euler(0, -Math.PI / 2 + (Math.random() - 0.5) * 0.4, 0));
-  M4.compose(V.set(x, y, z), Q, SC.setScalar(0.9 + Math.random() * 0.2)); crowd.setMatrixAt(i, M4);
-  const t = seat[i].team, c = new THREE.Color(t ? [0xd8277d, 0x15a3ab, 0x151515, 0xd8277d, 0xeeeeee][(Math.random() * 5) | 0] : [0x7fbf26, 0x151515, 0xd9b52a, 0x7fbf26, 0x2c2c2c][(Math.random() * 5) | 0]);
-  c.multiplyScalar(0.75 + Math.random() * 0.3);
-  crowd.setColorAt(i, c);
-} }
-crowd.instanceColor.needsUpdate = true; S.add(crowd);
-/* heads in skin tones: a second instanced set on top */
-const heads = new THREE.InstancedMesh(new THREE.SphereGeometry(0.15, 10, 8), new THREE.MeshStandardMaterial({roughness: 0.7}), crowdN);
-seat.forEach((s, i) => { M4.compose(V.set(s.x, s.y + 0.93, s.z), Q.identity(), SC.setScalar(s.team === 2 ? 0 : 1.02)); heads.setMatrixAt(i, M4); heads.setColorAt(i, new THREE.Color(SKIN[(Math.random() * SKIN.length) | 0])); });
-S.add(heads);
+/* every seat: the six fans, sitting (and some standing), drawn from photos of their 3D models */
+const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), SC = new THREE.Vector3(1, 1, 1);
+const seat = [];
+{
+  const atlas = tex('crowd.webp'); atlas.anisotropy = 4;
+  const mat = new THREE.MeshBasicMaterial({map: atlas, alphaTest: 0.5, side: THREE.DoubleSide, color: 0xd6d6d6});
+  const FRAME = 1.72 * 1.02;                              // a photo's height in model units
+  const per = [];
+  for (let n = 0; n < 12; n++) {                          // 0-5 sitting, 6-11 standing
+    const g = new THREE.PlaneGeometry(FRAME * 256 / 384, FRAME); g.translate(0, FRAME / 2, 0);
+    const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, ((n % 6) + uv.getX(i)) / 6, (uv.getY(i) + (n < 6 ? 1 : 0)) / 2);
+    per.push({g, list: []});
+  }
+  for (let r = 1; r < ROWS; r++) for (let k = 0; k < 74; k++) {
+    const stand = r === ROWS - 1 || Math.random() < 0.1, n = (Math.random() * 6 | 0) + (stand ? 6 : 0);
+    const sc = stand ? 0.98 + Math.random() * 0.06 : 0.76 + Math.random() * 0.04;
+    const x = HALF + 6 + r * 1.05 + (stand ? 0.15 : -0.3), y = 0.5 + r * 0.5 - (stand ? 0 : 0.42), z = 0.8 + k * 0.62 + (r % 2) * 0.3 + (Math.random() - 0.5) * 0.12;
+    const s = {x, y, z, sc, yaw: -Math.PI / 2 + (Math.random() - 0.5) * 0.25, ph: Math.random() * 6.28, team: Math.random() < 0.5 ? 0 : 1, n, i: per[n].list.length};
+    per[n].list.push(s); seat.push(s);
+  }
+  per.forEach((p, n) => { const im = new THREE.InstancedMesh(p.g, mat, p.list.length); p.list.forEach(s => { M4.compose(V.set(s.x, s.y, s.z), Q.setFromEuler(new THREE.Euler(0, s.yaw, 0)), SC.setScalar(s.sc)); im.setMatrixAt(s.i, M4); s.im = im; }); S.add(im); });
+}
 /* the room's lights in the ceiling */
 const lampMat = new THREE.MeshBasicMaterial({color: 0xfff6e0});
 
@@ -308,7 +308,7 @@ function say(t, s, dur = 1.6) { $('mt').textContent = t; $('ms').textContent = s
 function placeForServe() {
   const sv = P[st.server], rc = P[1 - st.server];
   sv.pos.set(-0.5, 0, PANEL * 9.6); rc.pos.set(2.6, 0, PANEL * 8.2);
-  P.forEach(p => { p.vel.set(0, 0, 0); p.throwT = -1; p.hold = false; p.target = null; });
+  P.forEach(p => { p.vel.set(0, 0, 0); p.throwT = -1; p.hold = false; p.target = null; p.sure = false; }); $('speed').classList.remove('on');
   const b = st.ball; b.live = false; b.held = sv; b.by = st.server; b.wall = false; b.bounces = 0; b.serve = true;
   st.phase = 'serve'; view.yaw = 0; view.pitch = 0;
   $('act').textContent = st.server === 0 ? 'Serve' : 'Throw';
@@ -366,7 +366,7 @@ function predict(maxT = 4) {
     if (p.x < -HALF + 0.075 && v.x < 0) { p.x = -HALF + 0.075; v.x *= -0.8; }
     if (p.z > L - 0.075 && v.z > 0) { p.z = L - 0.075; v.z *= -0.6; }
     if (p.y < 0.075 && v.y < 0) { if (!firstLand && wall) firstLand = {x: p.x, z: p.z}; bo++; if (bo >= 2) break; p.y = 0.075; v.y *= b.dead ? -0.3 : -0.62; v.x *= 0.9; v.z *= 0.9; }
-    if (wall && p.y > 0.5 && p.y < 2.3 && p.z > 3) out.push({t, x: p.x, y: p.y, z: p.z});
+    if (wall && p.y > 0.22 && p.y < 2.3 && p.z > 1.8) out.push({t, x: p.x, y: p.y, z: p.z});
   }
   return {spots: out, land: firstLand};
 }
@@ -393,7 +393,7 @@ document.querySelectorAll('#pad .sh').forEach(b => b.addEventListener('pointerdo
 $('fight').addEventListener('pointerdown', e => { e.preventDefault(); audio(); const me = P[0], ai = P[1]; if (!P.length || st.phase !== 'rally') return;
   if (Math.hypot(me.pos.x - ai.pos.x, me.pos.z - ai.pos.z) < 6) { me.dash = {x: ai.pos.x - 0.6, z: ai.pos.z + 0.4, t: 0.5}; me.swing = 0.6; ai.stun = 1.3; crack(0.5); say('Fight!', 'He loses a step', 0.9); $('fight').classList.add('on'); setTimeout(() => $('fight').classList.remove('on'), 400); } });
 $('speed').addEventListener('pointerdown', e => { e.preventDefault(); audio(); const me = P[0]; if (!P.length || st.phase !== 'rally') return;
-  const pr = predict(3); const t = pr.spots[0] || pr.land; if (t) { me.dash = {x: t.x - 0.35, z: t.z, t: 0.9}; $('speed').classList.add('on'); setTimeout(() => $('speed').classList.remove('on'), 400); } });
+  me.sure = true; me.target = null; me.retarget = 0; $('speed').classList.add('on'); });
 $('aimb').addEventListener('click', () => { st.guide = !st.guide; $('aimb').textContent = 'Aim ' + (st.guide ? 'On' : 'Off'); $('aimb').setAttribute('aria-pressed', st.guide); });
 const view = {yaw: 0, pitch: 0, drag: null};
 cv.addEventListener('pointerdown', e => { audio(); view.drag = {x: e.clientX, y: e.clientY, id: e.pointerId, moved: 0}; });
@@ -434,10 +434,10 @@ function guidePath(dt) {
 function think(ai, k, dt) {
   const b = st.ball;
   if (st.phase === 'rally' && b.live && b.by === 1 - k && b.wall) {
-    if (!ai.target || ai.retarget <= 0) { const pr = predict(); let best = null; for (const s of pr.spots) { const d = Math.hypot(s.x - 0.35 - ai.pos.x, s.z - ai.pos.z); if (d / 7.6 <= s.t + 0.05) { best = s; break; } } ai.target = best || pr.spots[pr.spots.length - 1] || null; ai.retarget = 0.25; ai.miss = Math.random() < (AUTO ? 0.05 : 0.1); }
+    if (!ai.target || ai.retarget <= 0) { const pr = predict(); let best = null; for (const s of pr.spots) { const d = Math.hypot(s.x - 0.35 - ai.pos.x, s.z - ai.pos.z); if (d / (ai.sure ? 20 : 7.6) <= s.t + 0.05) { best = s; break; } } ai.target = best || pr.spots[pr.spots.length - 1] || null; ai.retarget = 0.25; ai.miss = ai.sure ? false : Math.random() < (AUTO ? 0.05 : 0.1); }
     ai.retarget -= dt;
   } else if (st.phase === 'rally' && b.by === k) { ai.target = {x: k ? 2.5 : -1.5, z: PANEL * 9.5}; }
-  if (ai.target && ai.throwT < 0 && !(ai.stun > 0) && st.phase === 'rally') { tmp.set(ai.target.x - 0.35 - ai.pos.x, 0, ai.target.z - ai.pos.z); const d = tmp.length(); ai.vel.lerp(tmp.normalize().multiplyScalar(d > 0.15 ? Math.min(7.6, d * 4) : 0), 1 - Math.exp(-dt * 8)); }
+  if (ai.target && ai.throwT < 0 && !(ai.stun > 0) && st.phase === 'rally') { tmp.set(ai.target.x - 0.35 - ai.pos.x, 0, ai.target.z - ai.pos.z); const d = tmp.length(); ai.vel.lerp(tmp.normalize().multiplyScalar(d > 0.15 ? Math.min(ai.sure ? 20 : 7.6, d * (ai.sure ? 8 : 4)) : 0), 1 - Math.exp(-dt * (ai.sure ? 14 : 8))); }
   else ai.vel.multiplyScalar(Math.exp(-dt * 8));
 }
 const tmp = new THREE.Vector3(), camPos = new THREE.Vector3(0, 3, 50), camLook = new THREE.Vector3(0, 2, 20);
@@ -452,9 +452,9 @@ function step(dt) {
   const yaw = view.yaw, cs = Math.cos(yaw), sn = Math.sin(yaw);
   const mx = ix * cs + iz * sn, mz = -ix * sn + iz * cs;
   const want = new THREE.Vector3(mx, 0, mz).clampLength(0, 1).multiplyScalar(7.2);
-  if (!AUTO) me.vel.lerp(want, 1 - Math.exp(-dt * 10));
+  if (!AUTO && !me.sure) me.vel.lerp(want, 1 - Math.exp(-dt * 10));
   /* the computer: run to the best catch spot */
-  think(ai, 1, dt); if (AUTO) think(me, 0, dt);
+  think(ai, 1, dt); if (AUTO || me.sure) think(me, 0, dt);
   for (const p of P) {
     if (p.stun > 0) { p.stun -= dt; p.vel.multiplyScalar(0.8); }
     if (p.dash) { const dx = p.dash.x - p.pos.x, dz = p.dash.z - p.pos.z, d = Math.hypot(dx, dz); p.dash.t -= dt; if (d < 0.2 || p.dash.t <= 0) p.dash = null; else p.vel.set(dx / d * 13, 0, dz / d * 13); }
@@ -488,8 +488,8 @@ function step(dt) {
         const rc = P[1 - b.by];
         if (rc.throwT < 0 || rc.fake) { if (rc.stun > 0) continue;
           rc.pocketWorld(tmp); const d = Math.hypot(b.p.x - (rc.pos.x + 0.35), b.p.z - rc.pos.z), dy = b.p.y;
-          if (d < (rc.cpu ? 1.05 : REACH) && dy < 2.6 && dy > 0.15) {
-            if ((rc.cpu || AUTO) ? !rc.miss : st.buffered > 0) { st.buffered = 0; rc.target = null; rc.shot = rc.cpu || AUTO ? ['throw', 'throw', 'rebound', 'cut', 'two', 'side'][(Math.random() * 6) | 0] : st.shot; startThrow(rc, false); crack(0.8); return; }
+          if (d < (rc.cpu ? 1.05 : rc.sure ? REACH + 1.2 : REACH) && dy < (rc.sure ? 3.6 : 2.6) && dy > 0.1) {
+            if ((rc.cpu || AUTO) ? !rc.miss : (st.buffered > 0 || rc.sure)) { const sure = rc.sure; rc.sure = false; if (!rc.cpu) $('speed').classList.remove('on'); st.buffered = 0; rc.target = null; rc.shot = rc.cpu || AUTO ? ['throw', 'throw', 'rebound', 'cut', 'two', 'side'][(Math.random() * 6) | 0] : (st.buffered > 0 || !sure ? st.shot : st.shot || 'throw'); startThrow(rc, false); crack(0.8); return; }
           }
         }
       }
@@ -506,7 +506,7 @@ function step(dt) {
   /* landing mark for your catches, aim mark sweeping on the front wall */
   if (st.phase === 'rally' && b.live && b.by === 1 && b.wall) { const pr = predict(2.5); if (pr.land && b.bounces === 0) { land.visible = true; land.position.x = pr.land.x; land.position.z = pr.land.z; } else land.visible = false; }
   else land.visible = false;
-  st.aimX += st.aimDir * dt * 5.5; if (st.aimX > 3.0) { st.aimX = 3.0; st.aimDir = -1; } if (st.aimX < -4.8) { st.aimX = -4.8; st.aimDir = 1; }
+  st.aimX += st.aimDir * dt * 5.5; if (st.aimX > 1.8) { st.aimX = 1.8; st.aimDir = -1; } if (st.aimX < -4.8) { st.aimX = -4.8; st.aimDir = 1; }
   aim.position.x = st.aimX; aim.position.y = 3.6 + Math.sin(performance.now() / 600) * 0.4;
   aim.visible = st.guide && ((st.phase === 'serve' && st.server === 0) || (st.phase === 'rally' && b.by === 1));
   if (!st.guide) land.visible = false;
@@ -519,8 +519,10 @@ function step(dt) {
   /* crowd: still, then on their feet for a point */
   if (st.cheer > 0) {
     st.cheer -= dt; const tnow = performance.now() / 1000;
-    seat.forEach((s, i) => { if (s.team === 2) return; const up = s.team === st.cheerTeam ? Math.max(0, Math.sin(tnow * 9 + s.ph)) * 0.35 * Math.min(1, st.cheer) : 0; M4.compose(V.set(s.x, s.y + up, s.z), Q.setFromEuler(new THREE.Euler(0, -Math.PI / 2, 0)), SC.setScalar(1)); crowd.setMatrixAt(i, M4); M4.compose(V.set(s.x, s.y + up + 0.93, s.z), Q.identity(), SC.setScalar(1.02)); heads.setMatrixAt(i, M4); });
-    crowd.instanceMatrix.needsUpdate = true; heads.instanceMatrix.needsUpdate = true;
+    const ims = new Set();
+    seat.forEach(s => { const up = s.team === st.cheerTeam ? Math.max(0, Math.sin(tnow * 9 + s.ph)) * 0.3 * Math.min(1, st.cheer) : 0; M4.compose(V.set(s.x, s.y + up, s.z), Q.setFromEuler(new THREE.Euler(0, s.yaw, 0)), SC.setScalar(s.sc)); s.im.setMatrixAt(s.i, M4); ims.add(s.im); });
+    ims.forEach(m => m.instanceMatrix.needsUpdate = true);
+
   }
   if (st.msgT > 0) { st.msgT -= dt; if (st.msgT <= 0) $('msg').style.opacity = 0; }
   /* camera: low behind you, follows smoothly; drag turns it all the way round */
