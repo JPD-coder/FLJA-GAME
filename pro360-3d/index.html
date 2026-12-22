@@ -347,7 +347,7 @@ function placeForServe() {
   const sv = P[st.server], rc = P[1 - st.server];
   sv.pos.set(-0.5, 0, PANEL * 9.6); rc.pos.set(2.6, 0, PANEL * 8.2);
   P.forEach(p => { p.vel.set(0, 0, 0); p.throwT = -1; p.hold = false; p.target = null; p.sure = false; p.holding = false; }); $('speed').classList.remove('on');
-  const b = st.ball; b.live = false; b.held = sv; b.by = st.server; b.wall = false; b.bounces = 0; b.serve = true;
+  const b = st.ball; b.live = false; b.free = false; b.held = sv; b.by = st.server; b.wall = false; b.bounces = 0; b.serve = true;
   st.phase = 'serve'; view.yaw = 0; view.pitch = 0; st.serveT = 0; st.serveRange = null;
   $('act').textContent = st.server === 0 ? 'Serve' : 'Throw';
   if (st.server === 1 || AUTO) later(() => { if (st.phase === 'serve') startThrow(P[st.server], true); }, 1.3);
@@ -422,7 +422,7 @@ function release(p) {
     ty = best;
   }
   aimAt(ty);
-  b.live = true; b.held = null; b.by = P.indexOf(p); b.wall = false; b.bounces = 0; b.serve = !!p.serveThrow; p.hold = false;
+  b.live = true; b.free = false; b.held = null; b.by = P.indexOf(p); b.wall = false; b.bounces = 0; b.serve = !!p.serveThrow; p.hold = false;
   crack(0.7); st.phase = 'rally';
   if (p === P[0]) $('act').textContent = 'Throw';
 }
@@ -431,7 +431,7 @@ function later(fn, t) { timers.push({fn, t}); }
 function point(winner, why) {
   if (st.phase === 'point') return;
   log.push([winner, why, st.ball.by]);
-  st.phase = 'point'; st.ball.live = false; st.score[winner]++; $('s0').textContent = st.score[0]; $('s1').textContent = st.score[1];
+  st.phase = 'point'; st.ball.free = true; st.score[winner]++; $('s0').textContent = st.score[0]; $('s1').textContent = st.score[1];
   say('Point: ' + (winner ? 'Peloteros' : 'Square Groupers'), why, 2.2); st.cheer = 2.4; st.cheerTeam = winner; roar();
   if (st.score[winner] >= WIN) { later(() => { say((winner ? 'Peloteros' : 'Square Groupers') + ' win', st.score[0] + ' \u2013 ' + st.score[1], 99); $('again').style.display = 'block'; st.over = true; }, 1.8); return; }
   st.server = winner; later(placeForServe, 2.3);
@@ -559,17 +559,26 @@ function step(dt) {
     const sub = 4, h = dt / sub;
     for (let i = 0; i < sub && b.live; i++) {
       b.v.y -= G * h; b.p.addScaledVector(b.v, h);
-      if (b.p.z < 0.075 && b.v.z < 0) { b.p.z = 0.075; if (b.bounces > 0 && !b.wall) return point(1 - b.by, 'Hit the floor before the wall'); if (b.p.y < 0.55) return point(1 - b.by, 'Under the line'); b.v.z *= -0.82; b.v.x *= 0.95; b.wall = true; crack(1); }
+      const F = b.free;                     /* after a call the ball keeps flying and bouncing, it just counts for nothing */
+      if (b.p.z < 0.075 && b.v.z < 0) { b.p.z = 0.075;
+        if (!F && b.bounces > 0 && !b.wall) point(1 - b.by, 'Hit the floor before the wall');
+        else if (!F && b.p.y < 0.55) point(1 - b.by, 'Under the line');
+        b.v.z *= -0.82; b.v.x *= 0.95; if (!b.free) b.wall = true; crack(1); }
       if (b.p.x < -HALF + 0.075 && b.v.x < 0) { b.p.x = -HALF + 0.075; b.v.x *= -0.8; crack(0.6); }
       if (b.p.z > L - 0.075 && b.v.z > 0) { b.p.z = L - 0.075; b.v.z *= -0.6; crack(0.5); }
-      if (b.p.y > HW - 0.1 && b.v.y > 0) return point(1 - b.by, 'Over the wall');
-      if (b.p.x > HALF + 0.3) return b.bounces > 0 && b.wall ? point(b.by, 'Into the screen after the bounce') : point(1 - b.by, 'Out on the open side');
+      if (!b.free && b.p.y > HW - 0.1 && b.v.y > 0) point(1 - b.by, 'Over the wall');
+      if (!b.free && b.p.x > HALF + 0.3) { if (b.bounces > 0 && b.wall) point(b.by, 'Into the screen after the bounce'); else point(1 - b.by, 'Out on the open side'); }
+      if (b.free && b.p.x > HALF + 4.6) { b.live = false; break; }    /* into the stands */
       if (b.p.y < 0.075 && b.v.y < 0) {
-        if (!b.wall) return point(1 - b.by, 'Never reached the wall');
-        if (b.serve && b.bounces === 0 && (b.p.z < PANEL * 4 || b.p.z > PANEL * 7)) return point(1 - b.by, b.p.z < PANEL * 4 ? 'Serve short' : 'Serve long');
-        b.bounces++; if (b.bounces >= 2) return point(b.by, 'Two bounces');
-        b.p.y = 0.075; b.v.y *= b.dead ? -0.3 : -0.62; b.v.x *= 0.9; b.v.z *= b.dead ? 0.6 : 0.9; crack(0.35);
+        if (!b.free) {
+          if (!b.wall) point(1 - b.by, 'Never reached the wall');
+          else if (b.serve && b.bounces === 0 && (b.p.z < PANEL * 4 || b.p.z > PANEL * 7)) point(1 - b.by, b.p.z < PANEL * 4 ? 'Serve short' : 'Serve long');
+          else { b.bounces++; if (b.bounces >= 2) point(b.by, 'Two bounces'); }
+        }
+        b.p.y = 0.075; b.v.y *= b.dead ? -0.3 : -0.62; b.v.x *= 0.9; b.v.z *= b.dead ? 0.6 : 0.9; if (Math.abs(b.v.y) > 0.6) crack(0.35);
+        if (Math.abs(b.v.y) < 0.6) { b.v.y = 0; b.v.x *= 0.96; b.v.z *= 0.96; }   /* rolling */
       }
+      if (b.free) continue;
       /* catches */
       if (b.wall) {
         const rc = P[1 - b.by];
