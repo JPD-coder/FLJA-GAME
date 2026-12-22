@@ -252,10 +252,10 @@ class Player {
   constructor(rig, team, cpu) {
     this.r = rig; this.team = team; this.cpu = cpu;
     this.root = new THREE.Group(); this.fig = new THREE.Group(); this.root.add(this.fig);
-    const k = 1.86 / 1.716; this.fig.scale.setScalar(k); this.fig.rotation.y = Math.PI; this.fig.position.y = 0.858 * k;
+    const k = 1.25 * 1.86 / 1.716;   /* 25% bigger than life so they read from the back-wall camera */ this.fig.scale.setScalar(k); this.fig.rotation.y = Math.PI; this.fig.position.y = 0.858 * k;
     this.fig.add(rig.sm);
     const ring = new THREE.Mesh(new THREE.RingGeometry(0.62, 0.72, 48), new THREE.MeshBasicMaterial({color: cpu ? 0xffffff : 0xffd54a, transparent: true, opacity: cpu ? 0.18 : 0.85, depthWrite: false}));
-    ring.rotation.x = -Math.PI / 2; ring.position.y = 0.012; this.root.add(ring); this.ring = ring;
+    ring.rotation.x = -Math.PI / 2; ring.position.y = 0.012; ring.scale.setScalar(1.25); this.root.add(ring); this.ring = ring;
     S.add(this.root);
     this.pos = this.root.position; this.vel = new THREE.Vector3(); this.ph = 0; this.throwT = -1; this.hold = false; this.face = 0; this.speed = 0;
   }
