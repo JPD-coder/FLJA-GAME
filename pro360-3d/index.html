@@ -13,6 +13,7 @@ html,body{margin:0;height:100%;background:#07090b;overflow:hidden;touch-action:n
 #msg b{display:block;font-size:clamp(22px,4.2vw,40px);font-style:italic;text-shadow:0 2px 10px #000}
 #msg span{font-size:14px;color:#ddd;text-shadow:0 1px 6px #000}
 #joy{right:calc(22px + env(safe-area-inset-right,0px));bottom:calc(22px + env(safe-area-inset-bottom,0px));width:124px;height:124px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:rgba(255,255,255,.06)}
+@media (max-width:520px){#joy{width:110px;height:110px;right:calc(14px + env(safe-area-inset-right,0px))}#joy #knob{left:30px;top:30px}}
 #knob{position:absolute;left:37px;top:37px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.85)}
 #act{position:absolute;left:112px;bottom:80px;background:rgba(224,57,44,.38)!important;border:3px solid #ff3b30!important;color:#fff!important;width:96px;height:96px;border-radius:50%;border:2px solid rgba(255,255,255,.55);background:rgba(255,255,255,.08);color:#fff;font-weight:700;font-size:17px}
 #pad{left:calc(6px + env(safe-area-inset-left,0px));bottom:calc(6px + env(safe-area-inset-bottom,0px));width:320px;height:300px;pointer-events:none}
@@ -728,7 +729,12 @@ function frame(now) {
   if (P.length && !st.paused) { if (rep) runReplay(dt); else step(dt); }
   R.render(S, cam); requestAnimationFrame(frame);
 }
-function resize() { const w = innerWidth, h = innerHeight; R.setSize(w, h, false); cam.aspect = w / h; cam.fov = w < h ? 72 : 55; cam.updateProjectionMatrix(); }
+function fitPad() {   /* the shot circle never reaches the joystick: it shrinks to the room left of the stick */
+  const w = innerWidth, h = innerHeight, j = jEl.getBoundingClientRect(), room = (j.left || w - 146) - 12 - 6;
+  const k = Math.min(h <= 360 ? 0.85 : 1, room / 320, (h - 120) / 300);
+  $('pad').style.transform = 'scale(' + Math.max(0.5, k).toFixed(3) + ')'; $('pad').style.transformOrigin = '0 100%';
+}
+function resize() { const w = innerWidth, h = innerHeight; R.setSize(w, h, false); fitPad(); cam.aspect = w / h; cam.fov = w < h ? 72 : 55; cam.updateProjectionMatrix(); }
 addEventListener('resize', resize); resize();
 
 /* ---------- start ---------- */

@@ -6865,7 +6865,7 @@ window.Table = (function (T2) {
     var tall = H >= W, m = Math.min(W, H);
     L = { tall: tall, top: sat + 6, jr: Math.max(46, Math.min(66, m * 0.155)), br: Math.max(34, Math.min(42, m * 0.1)), sr: Math.max(22, Math.min(27, m * 0.064)) };
     L.jr = 62; L.jx = W - sar - 22 - L.jr; L.jy = H - sab - 22 - L.jr;   /* the 3D View's pad: the shots in a circle, Fight and Speed in the middle, Serve on its own; the joystick on the right */
-    L.pk = H <= 360 ? 0.85 : W <= 520 ? 0.75 : 1; L.pox = sal + 6; L.poy = H - sab - 6;
+    L.pk = Math.max(0.5, Math.min(H <= 360 ? 0.85 : 1, (L.jx - L.jr - 12 - sal - 6) / 320, (H - sab - 120) / 300)); L.pox = sal + 6; L.poy = H - sab - 6;   // the shot circle never reaches the joystick
     L.f = Math.max(H * 0.8, W * 0.62); L.hz = tall ? H * 0.34 : H * 0.36;
     tune();
   }
