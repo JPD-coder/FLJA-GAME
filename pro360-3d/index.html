@@ -4,7 +4,7 @@
 html,body{margin:0;height:100%;background:#07090b;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:#fff}
 #c{position:fixed;inset:0;width:100%;height:100%;display:block}
 .hud{position:fixed;z-index:5}
-#score{top:calc(36px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.62);border:1px solid rgba(255,255,255,.15);border-radius:8px;padding:6px 12px;font-weight:700;font-size:13px}
+#score{position:static;justify-content:center;display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.62);border:1px solid rgba(255,255,255,.15);border-radius:8px;padding:6px 12px;font-weight:700;font-size:13px}
 @media (max-width:520px){#score{font-size:11px;gap:6px;padding:5px 8px;white-space:nowrap}#score .n{font-size:16px}}
 #score .t{display:flex;align-items:center;gap:6px}
 #score .bar{width:4px;height:18px;border-radius:2px}
@@ -27,7 +27,9 @@ html,body{margin:0;height:100%;background:#07090b;overflow:hidden;touch-action:n
 #paused{position:fixed;inset:0;z-index:8;display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px;background:rgba(0,0,0,.55)}
 #paused b{font-size:30px;font-style:italic;letter-spacing:.04em}
 #paused button{padding:12px 26px;border-radius:10px;border:0;background:#e8c46a;color:#111;font-weight:800;font-size:16px}
-#tools{top:calc(6px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);display:flex;flex-direction:row;gap:5px;align-items:center}
+#top{top:calc(6px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:5px;align-items:stretch}
+#tools{display:flex;flex-direction:row;gap:5px}
+#tools a,#tools button{flex:1 1 0;white-space:nowrap;padding-left:4px!important;padding-right:4px!important}
 #tools a,#tools button{display:block;min-width:0;text-align:center;background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.25);border-radius:7px;padding:5px 8px;color:#fff;font:700 11px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;text-decoration:none}
 #tools #snd{font-size:15px;padding:3px 8px}
 #aimb[aria-pressed=false]{color:#aaa}
@@ -46,7 +48,6 @@ body.rally #act,body.between #act{display:none}
 </style>
 <canvas id="c"></canvas>
 <div id="load">Loading the fronton&#8230;</div>
-<div class="hud" id="score"><div class="t"><i class="bar" style="background:#9be22d"></i>Square Groupers <span class="n" id="s0">0</span></div><span>&#8211;</span><div class="t"><span class="n" id="s1">0</span> Peloteros<i class="bar" style="background:#ff2e93"></i></div></div>
 <div class="hud" id="msg"><b id="mt"></b><span id="ms"></span></div>
 <div class="hud" id="joy"><div id="knob"></div></div>
 <div class="hud" id="pad">
@@ -59,12 +60,13 @@ body.rally #act,body.between #act{display:none}
 <button class="fz" id="fight" style="right:104px;bottom:104px" aria-label="Fight"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PGRlZnM+PHJhZGlhbEdyYWRpZW50IGlkPSJ5IiBjeD0iLjQ1IiBjeT0iLjQiIHI9Ii43Ij48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZmY1OWEiLz48c3RvcCBvZmZzZXQ9Ii42IiBzdG9wLWNvbG9yPSIjZmZkOTFhIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZmZiMzAwIi8+PC9yYWRpYWxHcmFkaWVudD48L2RlZnM+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMzIgMzIpIHNjYWxlKC45NCkgdHJhbnNsYXRlKC0zMiAtMzIpIj48cG9seWdvbiBwb2ludHM9IjM2LjAsNC42IDQwLjAsMTQuNiA1MC42LDEwLjEgNDguNiwyMC41IDYwLjMsMjEuNCA1Mi43LDI5LjUgNjIuMywzNS42IDUxLjMsMzkuMiA1Ni4zLDQ4LjggNDQuNyw0Ny4wIDQzLjcsNTcuNSAzNC43LDUwLjcgMjguMCw1OS40IDI0LjAsNDkuNCAxMy40LDUzLjkgMTUuNCw0My41IDMuNyw0Mi42IDExLjMsMzQuNSAxLjcsMjguNCAxMi43LDI0LjggNy43LDE1LjIgMTkuMywxNy4wIDIwLjMsNi41IDI5LjMsMTMuMyIgZmlsbD0iIzFmNWZlMCIgc3Ryb2tlPSIjMWY1ZmUwIiBzdHJva2Utd2lkdGg9IjUuMiIgc3Ryb2tlLWxpbmVqb2luPSJtaXRlciIvPjxwb2x5Z29uIHBvaW50cz0iMzYuMCw0LjYgNDAuMCwxNC42IDUwLjYsMTAuMSA0OC42LDIwLjUgNjAuMywyMS40IDUyLjcsMjkuNSA2Mi4zLDM1LjYgNTEuMywzOS4yIDU2LjMsNDguOCA0NC43LDQ3LjAgNDMuNyw1Ny41IDM0LjcsNTAuNyAyOC4wLDU5LjQgMjQuMCw0OS40IDEzLjQsNTMuOSAxNS40LDQzLjUgMy43LDQyLjYgMTEuMywzNC41IDEuNywyOC40IDEyLjcsMjQuOCA3LjcsMTUuMiAxOS4zLDE3LjAgMjAuMyw2LjUgMjkuMywxMy4zIiBmaWxsPSIjZTMyNjFjIiBzdHJva2U9IiNlMzI2MWMiIHN0cm9rZS13aWR0aD0iMi42IiBzdHJva2UtbGluZWpvaW49Im1pdGVyIi8+PHBvbHlnb24gcG9pbnRzPSIzNi4wLDQuNiA0MC4wLDE0LjYgNTAuNiwxMC4xIDQ4LjYsMjAuNSA2MC4zLDIxLjQgNTIuNywyOS41IDYyLjMsMzUuNiA1MS4zLDM5LjIgNTYuMyw0OC44IDQ0LjcsNDcuMCA0My43LDU3LjUgMzQuNyw1MC43IDI4LjAsNTkuNCAyNC4wLDQ5LjQgMTMuNCw1My45IDE1LjQsNDMuNSAzLjcsNDIuNiAxMS4zLDM0LjUgMS43LDI4LjQgMTIuNywyNC44IDcuNywxNS4yIDE5LjMsMTcuMCAyMC4zLDYuNSAyOS4zLDEzLjMiIGZpbGw9InVybCgjeSkiLz48ZyB0cmFuc2Zvcm09InJvdGF0ZSgtOSAzMiAzMykiPjx0ZXh0IHg9IjMyIiB5PSIzNy42IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iSW1wYWN0LCdBcmlhbCBCbGFjaycsQXJpYWwsc2Fucy1zZXJpZiIgZm9udC13ZWlnaHQ9IjkwMCIgZm9udC1zaXplPSIxMy41IiBsZXR0ZXItc3BhY2luZz0iLjIiIGZpbGw9IiNlMzI2MWMiIHN0cm9rZT0iIzFhMmE2YyIgc3Ryb2tlLXdpZHRoPSIyLjQiIHBhaW50LW9yZGVyPSJzdHJva2UiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPktBUE9XPC90ZXh0PjwvZz48L2c+PC9zdmc+" alt=""></button>
 <button class="fz" id="speed" style="right:104px;bottom:40px" aria-label="Speed"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJ1cCIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzVmZTBmZiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzEzNmZkMCIvPjwvbGluZWFyR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IGlkPSJib2x0IiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZmZmN2IwIi8+PHN0b3Agb2Zmc2V0PSIuNSIgc3RvcC1jb2xvcj0iI2ZmZDIxZiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2ZmOTUwMCIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxnIHN0cm9rZT0iIzlmZThmZiIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWNhcD0icm91bmQiPjxwYXRoIGQ9Ik0xIDI2IEw5IDI2Ii8+PHBhdGggZD0iTTAgMzQgTDcgMzQiLz48cGF0aCBkPSJNMiA0MiBMOCA0MiIvPjwvZz48cGF0aCBkPSJNMTAgNTAgTDEwIDI0IEMxMCAxOCAxMyAxNCAxOSAxNCBMMjcgMTQgQzMwIDE0IDMxIDE2IDMxIDE5IEwzMSAyNSBDMzUgMjkgNDIgMzEgNDkgMzMgQzU2IDM1IDYxIDM5IDYxIDQ1IEw2MSA1MCBaIiBmaWxsPSJ1cmwoI3VwKSIgc3Ryb2tlPSIjMGEyYTRhIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik04IDQ5IEw2MiA0OSBDNjMgNTMgNjEgNTcgNTcgNTcgTDEyIDU3IEM5IDU3IDcgNTQgOCA0OSBaIiBmaWxsPSIjZjRmMmVjIiBzdHJva2U9IiMwYTJhNGEiIHN0cm9rZS13aWR0aD0iMi40IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTTEwIDUzLjUgTDYwIDUzLjUiIHN0cm9rZT0iI2I5YzJjYyIgc3Ryb2tlLXdpZHRoPSIxLjYiLz48ZyBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iMi40IiBzdHJva2UtbGluZWNhcD0icm91bmQiPjxwYXRoIGQ9Ik0zMSAyNyBMMzYgMjUiLz48cGF0aCBkPSJNMzUgMzAgTDQwIDI4Ii8+PC9nPjxjaXJjbGUgY3g9IjE1IiBjeT0iMjAiIHI9IjIuNCIgZmlsbD0iIzBhMmE0YSIgb3BhY2l0eT0iLjUiLz48cGF0aCBkPSJNMjcgMTggTDEzIDM4IEwyMSAzOCBMMTYgNTIgTDM0IDMwIEwyNSAzMCBMMzEgMTggWiIgZmlsbD0idXJsKCNib2x0KSIgc3Ryb2tlPSIjN2EzYTAwIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48L3N2Zz4=" alt=""></button>
 </div>
-<div class="hud" id="tools">
+<div class="hud" id="top"><div id="tools">
 <a id="back" href="https://jpd-coder.github.io/FLJA-GAME/">&#8249; Back</a>
 <button id="pause">Pause</button>
 <button id="aimb" aria-pressed="true">Aim On</button>
 <button id="snd" aria-label="Sound on" aria-pressed="true">&#128266;</button>
 </div>
+<div id="score"><div class="t"><i class="bar" style="background:#9be22d"></i>Square Groupers <span class="n" id="s0">0</span></div><span>&#8211;</span><div class="t"><span class="n" id="s1">0</span> Peloteros<i class="bar" style="background:#ff2e93"></i></div></div></div>
 <div id="paused"><b>Paused</b><button id="resume">Resume</button></div>
 <button class="hud" id="again">Play again</button>
 <div class="hud" id="hint">Drag the court to look around &#183; first to 7</div>
