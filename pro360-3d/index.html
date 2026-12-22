@@ -247,6 +247,23 @@ function mergeGeo(gs) {               // small merge, also paints body/head whit
 }
 
 /* ---------- players: the 3D models, given a skeleton here ---------- */
+function addBelt(geo, si, bone, bh, yc, hgt, c1, c2) {   /* follows the waist all the way round, just outside the shorts */
+  const pa = geo.attributes.position, N = 64, R = new Float32Array(N).fill(0); let cx = 0, cz = 0, n = 0;
+  const pts = []; for (let i = 0; i < pa.count; i++) { const y = pa.getY(i); if (Math.abs(y - yc) > hgt * 0.6) continue; const b = si[i * 4]; if (b >= 3 && b <= 8) continue; pts.push([pa.getX(i), pa.getZ(i)]); cx += pa.getX(i); cz += pa.getZ(i); n++; }
+  if (n < 20) return; cx /= n; cz /= n;
+  pts.forEach(([x, z]) => { const a = Math.atan2(x - cx, z - cz), k = ((Math.round(a / (2 * Math.PI) * N) % N) + N) % N, r = Math.hypot(x - cx, z - cz); if (r > R[k]) R[k] = r; });
+  for (let k = 0; k < N; k++) if (!R[k]) R[k] = R[(k + N - 1) % N] || 0.15;
+  const Rs = R.map((r, k) => (R[(k + N - 1) % N] + 2 * r + R[(k + 1) % N]) / 4 + 0.006);
+  const pos = [], uv = [], ix = [];
+  for (let k = 0; k <= N; k++) { const a = k / N * 2 * Math.PI, r = Rs[k % N], x = cx + Math.sin(a) * r - bh.x, z = cz + Math.cos(a) * r - bh.z;
+    pos.push(x, yc + hgt / 2 - bh.y, z, x, yc - hgt / 2 - bh.y, z); uv.push(k / N, 1, k / N, 0);
+    if (k < N) { const q = k * 2; ix.push(q, q + 1, q + 2, q + 1, q + 3, q + 2); } }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(ix); g.computeVertexNormals();
+  const c = document.createElement('canvas'); c.width = 512; c.height = 32; const x2 = c.getContext('2d'); const blocks = 16, w = 512 / blocks;
+  x2.fillStyle = c2; x2.fillRect(0, 0, 512, 32); x2.fillStyle = c1; for (let i = 0; i < blocks; i++) x2.fillRect(i * w + w * 0.14, 4, w * 0.72, 24);
+  const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 4;
+  const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({map: tx, roughness: 0.6, side: THREE.DoubleSide})); m.castShadow = false; bone.add(m);
+}
 async function makeRig(gltf, base) {
   if (!makeRig.bundle) makeRig.bundle = fetch('rigs.json').then(r => r.ok ? r.json() : {}).catch(() => ({}));   /* the newer players' skeletons travel in one file */
   const bun = (await makeRig.bundle)[base];
@@ -275,6 +292,7 @@ async function makeRig(gltf, base) {
   const spH = new THREE.Vector3(...rig.bones[1][1]), pa = geo.attributes.position; let bz = Infinity;   /* where the number goes: the middle of the upper back */
   for (let i = 0; i < pa.count; i++) { const x = pa.getX(i), y = pa.getY(i); if (Math.abs(x - spH.x) < 0.07 && y > spH.y + 0.1 && y < spH.y + 0.3) bz = Math.min(bz, pa.getZ(i)); }
   const back = new THREE.Vector3(spH.x, spH.y + 0.2, (isFinite(bz) ? bz : spH.z - 0.12) - 0.012).sub(spH);
+  if (base === 'groupers') addBelt(geo, si, B.pelvis, new THREE.Vector3(...rig.bones[0][1]), 0.122, 0.026, '#f6c41c', '#111');   /* a crisp belt band in place of the painted one */
   return {sm, B, pocket, back, minY: -0.858};
 }
 
