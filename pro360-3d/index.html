@@ -4,8 +4,8 @@
 html,body{margin:0;height:100%;background:#07090b;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:#fff}
 #c{position:fixed;inset:0;width:100%;height:100%;display:block}
 .hud{position:fixed;z-index:5}
-#score{top:calc(10px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.62);border:1px solid rgba(255,255,255,.15);border-radius:8px;padding:6px 12px;font-weight:700;font-size:13px}
-@media (max-width:520px){#score{font-size:11px;gap:6px;padding:5px 8px;white-space:nowrap;transform:translateX(calc(-50% - 30px))}#score .n{font-size:16px}}
+#score{top:calc(36px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.62);border:1px solid rgba(255,255,255,.15);border-radius:8px;padding:6px 12px;font-weight:700;font-size:13px}
+@media (max-width:520px){#score{font-size:11px;gap:6px;padding:5px 8px;white-space:nowrap}#score .n{font-size:16px}}
 #score .t{display:flex;align-items:center;gap:6px}
 #score .bar{width:4px;height:18px;border-radius:2px}
 #score .n{font-size:20px;min-width:16px;text-align:center}
@@ -17,7 +17,8 @@ html,body{margin:0;height:100%;background:#07090b;overflow:hidden;touch-action:n
 #act{position:absolute;right:77px;bottom:77px;background:rgba(224,57,44,.38)!important;border:3px solid #ff3b30!important;color:#fff!important;width:96px;height:96px;border-radius:50%;border:2px solid rgba(255,255,255,.55);background:rgba(255,255,255,.08);color:#fff;font-weight:700;font-size:17px}
 #pad{right:calc(10px + env(safe-area-inset-right,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));width:250px;height:250px;pointer-events:none}
 #pad button{position:absolute;pointer-events:auto;border-radius:50%;border:2px solid rgba(255,255,255,.5);background:rgba(255,255,255,.07);color:#fff;font-weight:700;-webkit-tap-highlight-color:transparent;touch-action:none}
-#pad .sh{width:62px;height:62px;font-size:11px;line-height:1.05;padding:0}
+#pad .sh{width:62px;height:62px;font-size:10px;line-height:1.05;padding:0;letter-spacing:-.02em;overflow:hidden}
+#pad .sh[data-s=rebound]{font-size:9px}
 #pad .sh{border:3px solid var(--c);color:var(--c);text-shadow:0 1px 3px #000}
 #pad .sh.hot{border-color:var(--c);color:var(--c);background:rgba(0,0,0,.35);box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 40%,transparent),0 0 14px var(--c)}
 #pad .fz{width:50px;height:50px;padding:0;background:rgba(0,0,0,.25)}
@@ -26,8 +27,8 @@ html,body{margin:0;height:100%;background:#07090b;overflow:hidden;touch-action:n
 #paused{position:fixed;inset:0;z-index:8;display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px;background:rgba(0,0,0,.55)}
 #paused b{font-size:30px;font-style:italic;letter-spacing:.04em}
 #paused button{padding:12px 26px;border-radius:10px;border:0;background:#e8c46a;color:#111;font-weight:800;font-size:16px}
-#tools{top:calc(10px + env(safe-area-inset-top,0px));right:calc(10px + env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:6px;align-items:stretch}
-#tools a,#tools button{display:block;min-width:64px;text-align:center;background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.25);border-radius:7px;padding:5px 8px;color:#fff;font:700 11px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;text-decoration:none}
+#tools{top:calc(6px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);display:flex;flex-direction:row;gap:5px;align-items:center}
+#tools a,#tools button{display:block;min-width:0;text-align:center;background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.25);border-radius:7px;padding:5px 8px;color:#fff;font:700 11px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;text-decoration:none}
 #tools #snd{font-size:15px;padding:3px 8px}
 #aimb[aria-pressed=false]{color:#aaa}
 @media (orientation:portrait){#paused{position:fixed;inset:0;z-index:8;display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px;background:rgba(0,0,0,.55)}
@@ -270,16 +271,17 @@ class Player {
     let pelY = -0.075 - Math.abs(c) * 0.03 * run;
     /* the throw: wind the cesta back, then whip it through */
     if (this.throwT >= 0 || this.holding) {
-      const t = this.holding ? 0.16 : this.throwT, wind = Math.min(1, t / 0.32), rel = t < 0.32 ? 0 : Math.min(1, (t - 0.32) / 0.22), out = t < 0.54 ? 0 : Math.min(1, (t - 0.54) / 0.35);
+      const t = this.holding ? 0.24 : this.throwT, wind = Math.min(1, t / 0.32), rel = t < 0.32 ? 0 : Math.min(1, (t - 0.32) / 0.16), out = t < 0.48 ? 0 : Math.min(1, (t - 0.48) / 0.32);
       const e = x => x * x * (3 - 2 * x);
       const w = e(wind), r = e(rel), o = e(out);
-      spY = -0.85 * w + 1.5 * r - 0.65 * o;
-      uaRz = -0.25 - 1.05 * w + 0.25 * r + 1.05 * o;
-      uaRx = -0.55 + 1.25 * w - 2.55 * r + 1.85 * o;
-      faRx = -0.55 - 0.45 * w + 0.6 * r + 0.4 * o;
-      uaLx = -0.35 - 0.7 * w + 0.4 * r + 0.3 * o; uaLz = 0.18 + 0.5 * w - 0.3 * o;
-      thL = -0.55 * w + 0.1 * o - 0.28 * (1 - w); thR = 0.25 * w - 0.28 * (1 - w);
-      spX = 0.28 + 0.25 * r - 0.25 * o;
+      /* cesta swings back behind him, then whips forward over the top toward the front wall, then follows through */
+      uaRx = -0.55 + 2.05 * w - 3.6 * r + 1.7 * o;
+      uaRz = -0.25 - 0.5 * w + 0.3 * r + 0.3 * o;
+      faRx = -0.55 + 0.35 * w + 0.1 * r - 0.5 * o;
+      spY = -0.25 * w + 0.85 * r - 0.3 * o;
+      spX = 0.28 - 0.13 * w + 0.3 * r - 0.05 * o;
+      uaLx = -0.35 - 0.75 * w + 0.9 * r; uaLz = 0.18 + 0.3 * w - 0.2 * r;
+      thL = -0.28 + 0.1 * w - 0.45 * r + 0.1 * o; thR = -0.28 + 0.4 * r - 0.1 * o;
     }
     B.thL.rotation.set(thL, 0, 0.05); B.thR.rotation.set(thR, 0, -0.05);
     B.shinL.rotation.set(shL, 0, 0); B.shinR.rotation.set(shR, 0, 0);
@@ -400,7 +402,7 @@ function release(p) {
   let tx, ty, tz = 0, spMul = 1; const shot = p.serveThrow ? 'serve' : (p.shot || 'throw');
   const me = p === P[0] && !AUTO, ax = me ? (st.guide ? st.throwAim : 0.5) : -2.5 + Math.random() * 6.5;
   const T0 = shotTarget(shot === 'serve' ? 'throw' : shot, ax, from.z, from);
-  tx = T0.x; ty = T0.y + (me ? 0 : Math.random() - 0.3); tz = T0.z; spMul = T0.sp; b.dead = T0.dead;
+  tx = T0.x; ty = T0.y + (me ? 0 : shot === 'rebound' ? -Math.random() * 1.2 : Math.random() - 0.3); tz = T0.z; spMul = T0.sp; b.dead = T0.dead;
   const sp = (p.serveThrow ? SPEED * 0.82 : SPEED) * spMul;
   const aimAt = (ty2, tx2 = tx) => { const tgt = new THREE.Vector3(tx2, ty2, tz), T = from.distanceTo(tgt) / sp; b.p.copy(from); b.v.copy(tgt).sub(from).divideScalar(T); b.v.y += 0.5 * G * T; };
   if ((p.cpu || AUTO) && !p.serveThrow && shot === 'throw') {        /* the computer keeps its throws in the court */
@@ -543,7 +545,7 @@ function step(dt) {
     p.pos.addScaledVector(p.vel, dt);
     p.pos.x = THREE.MathUtils.clamp(p.pos.x, -HALF + 0.5, HALF - 0.4); p.pos.z = THREE.MathUtils.clamp(p.pos.z, 4, L - 0.8);
     p.speed = Math.hypot(p.vel.x, p.vel.z);
-    if (p.throwT >= 0) { p.throwT += dt; if (p.hold && p.throwT >= 0.34) release(p); if (p.fake && p.throwT > 0.9) { p.fake = false; } if (p.throwT > 0.95) p.throwT = -1; }
+    if (p.throwT >= 0) { p.throwT += dt; if (p.hold && p.throwT >= 0.44) release(p);   /* the ball leaves as the cesta comes through toward the wall */ if (p.fake && p.throwT > 0.9) { p.fake = false; } if (p.throwT > 0.95) p.throwT = -1; }
     p.pose(dt);
   }
   if (Math.hypot(me.pos.x - ai.pos.x, me.pos.z - ai.pos.z) < 1.2) { tmp.set(me.pos.x - ai.pos.x, 0, me.pos.z - ai.pos.z).setLength(0.6 * dt * 10); me.pos.add(tmp); ai.pos.sub(tmp); }
