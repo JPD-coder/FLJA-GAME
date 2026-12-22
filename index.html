@@ -6503,7 +6503,7 @@ window.Table = (function () {
     var wallH = Math.max(46, H * 0.07), barH = Math.max(150, Math.min(250, H * 0.27)), backH = Math.max(10, H * 0.018), side = 5;
     L = { wallH: wallH, barH: barH, backH: backH, side: side, cx: side, cw: W - side * 2, cy: wallH, ch: H - wallH - barH - backH };
     L.u = L.ch / (C.FRONT - C.BACK); L.barY = H - barH; L.jr = Math.min(barH * 0.3, W * 0.15); L.jx = W - L.jr - 18; L.jy = H - L.jr - 16;   /* the 3D View's pad: the shots in a circle, Fight and Speed in the middle, Serve on its own; the joystick on the right */
-    L.pk = Math.min((W - 2 * L.jr - 36) / 252, (barH - 6) / 252); L.pox = 6; L.poy = H - 4;
+    L.pk = Math.min((W - 2 * L.jr - 36) / 252, (barH - 6) / 196); L.pox = 6; L.poy = H - 2;
     var sw = W / 2 - L.jr - 10; L.br = Math.min(barH * 0.215, sw * 0.24);
     L.tw = Math.max(30, Math.min(52, W * 0.086)); L.th = wallH * 0.6;
     bg = null; tune();
@@ -6512,7 +6512,7 @@ window.Table = (function () {
   function Xz(z) { return L.cx + z * L.cw; }                           // the side wall is on the left
   function toLogical(e) { return turn === 1 ? { x: vh - e.clientY, y: e.clientX } : turn === 2 ? { x: e.clientY, y: vw - e.clientX } : { x: e.clientX - ox, y: e.clientY }; }
   function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.lineTo(x + w - r, y); c.quadraticCurveTo(x + w, y, x + w, y + r); c.lineTo(x + w, y + h - r); c.quadraticCurveTo(x + w, y + h, x + w - r, y + h); c.lineTo(x + r, y + h); c.quadraticCurveTo(x, y + h, x, y + h - r); c.lineTo(x, y + r); c.quadraticCurveTo(x, y, x + r, y); c.closePath(); }
-  var PADXY = { 0: [126, 126], 1: [210, 99], 2: [178, 197], 3: [42, 99], 4: [74, 197], 5: [126, 38], 6: [98, 126], 7: [154, 126] };   // Serve, Throw, Rebound, Two-Wall, Cut, Side Wall (under Fight and Speed), Fight, Speed: a ring
+  var PADXY = { 0: [126, 104], 1: [210, 82], 2: [178, 161], 3: [42, 82], 4: [74, 161], 5: [126, 34], 6: [98, 104], 7: [154, 104] };   // Serve, Throw, Rebound, Two-Wall, Cut, Side Wall (under Fight and Speed), Fight, Speed: a ring
   function btnPos(i) { var c = PADXY[i], r = i === 0 ? 40 : i >= 6 ? 25 : 32; return { x: L.pox + c[0] * L.pk, y: L.poy - c[1] * L.pk, r: r * L.pk }; }
   function cShown(i) { var sv = !game || game.phase !== 'rally'; return BTNS[i].s === -1 ? sv : !sv; }   // Serve on its own; in the rally the shots, Fight and Speed
   function topPos(i) { var g = 4, x = i < 3 ? 4 + i * (L.tw + g) : W - 4 - (5 - i) * L.tw - (4 - i) * g; return { x: x, y: (L.wallH - L.th) / 2 - 1, w: L.tw, h: L.th }; }   // Menu and Mode far left, Music and Pause far right
@@ -6866,12 +6866,12 @@ window.Table = (function (T2) {
     var tall = H >= W, m = Math.min(W, H);
     L = { tall: tall, top: sat + 6, jr: Math.max(46, Math.min(66, m * 0.155)), br: Math.max(34, Math.min(42, m * 0.1)), sr: Math.max(22, Math.min(27, m * 0.064)) };
     L.jr = 62; L.jx = W - sar - 22 - L.jr; L.jy = H - sab - 22 - L.jr;   /* the 3D View's pad: the shots in a circle, Fight and Speed in the middle, Serve on its own; the joystick on the right */
-    L.pk = Math.max(0.5, Math.min(H <= 360 ? 0.85 : 1, (L.jx - L.jr - 12 - sal - 6) / 252, (H - sab - 120) / 252)); L.pox = sal + 6; L.poy = H - sab - 6;   // the shot circle never reaches the joystick
+    L.pk = Math.max(0.5, Math.min(H <= 360 ? 0.85 : 1, (L.jx - L.jr - 12 - sal - 6) / 252, (H - sab - 120) / 196)); L.pox = sal + 6; L.poy = H - Math.max(2, sab - 14);   // the shot circle never reaches the joystick
     L.f = Math.max(H * 0.8, W * 0.62); L.hz = tall ? H * 0.34 : H * 0.36;
     tune();
   }
   function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.lineTo(x + w - r, y); c.quadraticCurveTo(x + w, y, x + w, y + r); c.lineTo(x + w, y + h - r); c.quadraticCurveTo(x + w, y + h, x + w - r, y + h); c.lineTo(x + r, y + h); c.quadraticCurveTo(x, y + h, x, y + h - r); c.lineTo(x, y + r); c.quadraticCurveTo(x, y, x + r, y); c.closePath(); }
-  var PADXY = { 0: [126, 126], 1: [178, 197], 2: [42, 99], 3: [74, 197], 4: [126, 38], 5: [98, 126], 6: [154, 126], 7: [210, 99] };   // Serve, Rebound, Two-Wall, Cut, Side Wall (under Fight and Speed), Fight, Speed, Throw: a ring
+  var PADXY = { 0: [126, 104], 1: [178, 161], 2: [42, 82], 3: [74, 161], 4: [126, 34], 5: [98, 104], 6: [154, 104], 7: [210, 82] };   // Serve, Rebound, Two-Wall, Cut, Side Wall (under Fight and Speed), Fight, Speed, Throw: a ring
   function btnPos(i) { var c = PADXY[i], r = i === 0 ? 40 : i === 5 || i === 6 ? 25 : 32; return { x: L.pox + c[0] * L.pk, y: L.poy - c[1] * L.pk, r: r * L.pk }; }
   function topPos(i) {
     var k = TOP[i].k, y = L.top;
