@@ -99,6 +99,8 @@ const DBL = QP.get('d') === '1', EMB = QP.get('emb') === '1', ME_BACK = QP.get('
 const LVL = {easy: {miss: 0.2, run: 0.88}, normal: {miss: 0.1, run: 1}, hard: {miss: 0.04, run: 1.1}}[QP.get('lv')] || {miss: 0.1, run: 1};   /* the game's CPU level */
 const RUN = 7.2 * 1.2, CPU_RUN = 7.6 * 1.2 * LVL.run;   /* everyone runs 20% faster than before */
 const NM = (() => { const a = (QP.get('nm') || '').split('|'); return a.length === 6 && a.every(Boolean) ? a : ['Serve', 'Throw', 'Rebound', 'Cut', 'Two-Wall', 'Side Wall']; })();   /* shot names in the game's language */
+const KEYS = ['groupers', 'peloteros', 'booties', 'skunk', 'donjuans', 'seamen', 'usa', 'fra', 'esp', 'eus', 'mex', 'phi', 'fl'];   /* the 3D player of each team */
+const MK = [0, 1].map(t => KEYS.includes(QP.get('k' + t)) ? QP.get('k' + t) : t ? 'peloteros' : 'groupers');
 const post = m => { if (EMB) try { parent.postMessage(Object.assign({fl3d: 1}, m), '*'); } catch (e) {} };
 post({t: 'alive'});
 
@@ -730,21 +732,21 @@ function frame(now) {
   R.render(S, cam); requestAnimationFrame(frame);
 }
 function fitPad() {   /* the shot circle never reaches the joystick: it shrinks to the room left of the stick */
-  const w = innerWidth, h = innerHeight, j = jEl.getBoundingClientRect(), room = (j.left || w - 146) - 12 - 6;
+  const w = innerWidth, h = innerHeight, j = jEl.getBoundingClientRect(), jl = j.width > 50 && j.left > 100 ? j.left : w - (w <= 520 ? 124 : 146), room = jl - 14 - 6;
   const k = Math.min(h <= 360 ? 0.85 : 1, room / 320, (h - 120) / 300);
   $('pad').style.transform = 'scale(' + Math.max(0.5, k).toFixed(3) + ')'; $('pad').style.transformOrigin = '0 100%';
 }
 function resize() { const w = innerWidth, h = innerHeight; R.setSize(w, h, false); fitPad(); cam.aspect = w / h; cam.fov = w < h ? 72 : 55; cam.updateProjectionMatrix(); }
-addEventListener('resize', resize); resize();
+addEventListener('resize', resize); resize(); setTimeout(fitPad, 300);
 
 /* ---------- start ---------- */
 (async () => {
   try {
     let M = {groupers: 'groupers.glb', peloteros: 'peloteros.glb', fans: ['fan-m1.glb', 'fan-m2.glb', 'fan-m3.glb', 'fan-w1.glb', 'fan-w2.glb', 'fan-w3.glb']}; try { const r = await fetch('models.json'); if (r.ok) M = Object.assign(M, await r.json()); } catch (e) {}
-    const [g0, g1] = await Promise.all([loadG(M.groupers), loadG(M.peloteros)]);
-    if (DBL) { const [r0, r0b, r1, r1b] = [await makeRig(g0, 'groupers'), await makeRig(g0, 'groupers'), await makeRig(g1, 'peloteros'), await makeRig(g1, 'peloteros')];
+    const [g0, g1] = await Promise.all(MK.map(k => loadG(M[k] || k + '.glb')));
+    if (DBL) { const [r0, r0b, r1, r1b] = [await makeRig(g0, MK[0]), await makeRig(g0, MK[0]), await makeRig(g1, MK[1]), await makeRig(g1, MK[1])];
       P = [new Player(r0, 0, false, ME_BACK ? 'b' : 'f'), new Player(r0b, 0, true, ME_BACK ? 'f' : 'b'), new Player(r1, 1, true, 'f'), new Player(r1b, 1, true, 'b')]; }
-    else { const [r0, r1] = await Promise.all([makeRig(g0, 'groupers'), makeRig(g1, 'peloteros')]); P = [new Player(r0, 0, false), new Player(r1, 1, true)]; }
+    else { const r0 = await makeRig(g0, MK[0]), r1 = await makeRig(g1, MK[1]); P = [new Player(r0, 0, false), new Player(r1, 1, true)]; }
     addFans(M).catch(() => {});
     $('load').style.display = 'none'; placeForServe();
     say(TN[0] + ' vs ' + TN[1], 'Tap ' + NM[0] + ' to start', 2.2); post({t: 'ready'});

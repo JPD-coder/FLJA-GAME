@@ -4056,7 +4056,8 @@ window.FLFeedback = (function () {
     var se = cfg.seats || [1, 0], me = se[0] ? 'f' : se[1] ? 'b' : 'f';   // in doubles you play the court you picked; the CPU plays your partner
     var q = 't0=' + encodeURIComponent(tm[0].n) + '&t1=' + encodeURIComponent(tm[1].n) + '&c0=' + encodeURIComponent(tm[0].c) + '&c1=' + encodeURIComponent(tm[1].c) + '&to=' + (cfg.target || 7) +
       '&d=' + (cfg.singles ? 0 : 1) + '&me=' + me + '&lv=' + (cfg.level || 'normal') + '&pc=' + (PACE[cfg.pace] || 0.88) + '&snd=' + (cfg.sound ? 1 : 0) + '&aim=' + (cfg.guide !== false ? 1 : 0) +
-      '&nm=' + encodeURIComponent(shotNames().join('|')) + (score ? '&sc=' + score.join('-') : '');
+      '&nm=' + encodeURIComponent(shotNames().join('|')) + (score ? '&sc=' + score.join('-') : '') +
+      [0, 1].map(function (t) { var k = ['groupers', 'peloteros', 'booties', 'skunk', 'donjuans', 'seamen', 'usa', 'fra', 'esp', 'eus', 'mex', 'phi'][cfg.pick[t]]; return k ? '&k' + t + '=' + k : ''; }).join('');   // each team's own 3D player
     var fr = $('fl3d');
     if (!fr) { fr = document.createElement('iframe'); fr.id = 'fl3d'; fr.title = '3D View'; fr.setAttribute('allow', 'autoplay; fullscreen'); fr.style.cssText = 'position:fixed;left:0;top:0;width:100vw;height:100vh;height:100dvh;border:0;z-index:2147483000;background:#07090b'; document.body.appendChild(fr); }
     fr.hidden = false; fr.src = 'pro360-3d/index.html?' + q + '&emb=1' + (window.FL_MUSIC ? '&mus=1' : ''); FL3D.on = true; FL3D.ok = false;
