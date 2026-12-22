@@ -115,6 +115,7 @@ const WIN = Math.max(3, Math.min(21, +QP.get('to') || 7));
 const TEST = location.search.includes('test'), AUTO = location.search.includes('auto');
 const DBL = QP.get('d') === '1', EMB = QP.get('emb') === '1', ME_BACK = QP.get('me') === 'b';
 const LVL = {easy: {miss: 0.2, run: 0.88}, normal: {miss: 0.1, run: 1}, hard: {miss: 0.04, run: 1.1}}[QP.get('lv')] || {miss: 0.1, run: 1};   /* the game's CPU level */
+const HOLD = Math.max(0.8, Math.min(3, +QP.get('hd') || 1.8));   /* throw within the game's hold time (by pace), or it goes on its own */
 const RUN = 7.2 * 1.2, CPU_RUN = 7.6 * 1.2 * LVL.run;   /* everyone runs 20% faster than before */
 const NM = (() => { const a = (QP.get('nm') || '').split('|'); return a.length === 6 && a.every(Boolean) ? a : ['Serve', 'Throw', 'Rebound', 'Cut', 'Two-Wall', 'Side Wall']; })();   /* shot names in the game's language */
 const KEYS = ['groupers', 'peloteros', 'booties', 'skunk', 'donjuans', 'seamen', 'usa', 'fra', 'esp', 'eus', 'mex', 'phi', 'fl'];   /* the 3D player of each team */
@@ -686,7 +687,7 @@ function step(dt) {
             if ((rc.cpu || AUTO) ? !rc.miss : true) { rc.sure = false; rc.target = null; crack(0.8); P.forEach(o => { o.sure = false; }); $('speed').classList.remove('on');
               if (rc.cpu || AUTO) { rc.shot = ['throw', 'throw', 'rebound', 'cut', 'two', 'side'][(Math.random() * 6) | 0]; startThrow(rc, false); return; }
               /* you caught it: it sits in your cesta until you pick a shot (3 seconds, then it goes as a Throw) */
-              $('speed').classList.remove('on'); rc.holding = true; b.held = rc; b.live = false; st.holdT = 3; return; }
+              $('speed').classList.remove('on'); rc.holding = true; b.held = rc; b.live = false; st.holdT = HOLD; return; }
           }
         }
       }
