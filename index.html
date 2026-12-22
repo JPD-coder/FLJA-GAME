@@ -1026,6 +1026,7 @@ body.wiz.pv-setup #bar, body.wiz .app:has(#setup:not([hidden])) #bar { display: 
       <p class="guide-note">Each shot shows where it will go on the wall and floor; red means a fault. The aim moves slower on Easy pace and faster on Hard.</p>
       <h3>3. Run and Catch</h3>
       <p class="guide-p">Push the joystick under your right thumb to run: a nudge walks, a full push runs. You can also hold a finger on the court to run to that spot, or use the arrow keys on a keyboard. Any ball that passes one of your players is caught, from the floor up to a full stretch overhead, on the fly or after one bounce; only a ball well over his head goes by.</p>
+      <p class="guide-p"><b>3D View</b> (first in the mode list) plays the match on a real 3D fronton, one against one: the joystick is on the right and the shot buttons are in a circle on the left. Serve when the shadow on the floor turns green and lines 4 and 7 flash red. A ball you reach is caught and held in your cesta: tap a shot to throw it (three seconds, then it goes as a Throw), and with Aim on each shot&#8217;s ring shows where it will hit. Rebound&#8217;s ring rides up and down the front wall: let it go high and it carries to the back wall. The sneaker runs you to the ball and always makes the catch.</p>
       <h3>4. Score</h3>
       <p class="guide-p">A match is played to 9 points unless you choose 15 or 21 in Play Settings. Every throw must hit the front wall above the low red line, and the wall is good all the way up to the gold line at its top. A ball that goes over the top of the front or back wall is out. Miss, or let the ball bounce twice, and the other team scores. Catch a ball off the back wall and it must go straight back in one motion: you have three seconds at Easy pace, two at Normal and one at Hard, or the point goes to the other team.</p>
       <h3>5. Music</h3>
@@ -2250,7 +2251,7 @@ window.FLFeedback = (function () {
   }
   function changeView(v) {                                         // same match, different camera: allowed at any moment
     if (!MULTI) return;
-    if (v === 'table' || v === '4d') { cfg.table = v === '4d' ? '4d' : true; save(); buildSetup(); show(); return; }                    // Cocktail Table is its own screen: it opens when the match starts
+    if (v === 'table' || v === '4d' || v === '3d') { cfg.table = v === '4d' || v === '3d' ? v : true; save(); buildSetup(); show(); return; }                    // Cocktail Table is its own screen: it opens when the match starts
     if (!v && view === 'side' && mode === 'match' && !net.role && window.Table) { var tsc = game ? game.score.slice() : null; cfg.table = true; save(); startDemo(); openTable(tsc); return; }   // cycling modes in a match: Amateur, then Cocktail Table
     cfg.table = false;
     var order = (PROMO ? ['aerial', 'side'] : ['aerial', 'side', 'vintage', 'retro', 'sixties']).filter(viewOK); if (!v) v = order[(order.indexOf(view) + 1) % order.length];
@@ -2300,8 +2301,8 @@ window.FLFeedback = (function () {
     seg($('optLevel'), [['normal', 'Normal'], ['easy', 'Easy'], ['hard', 'Hard']], cfg.level, 'level');
     seg($('optPace'), [['standard', 'Normal'], ['relaxed', 'Easy'], ['pro', 'Hard']], cfg.pace, 'pace');
     seg($('optSound'), [['on', 'On'], ['off', 'Off']], cfg.sound ? 'on' : 'off', 'sound');
-    $('optViewRow').hidden = !MULTI || !!window.FL_VIEW3; if (MULTI) seg($('optView'), [['4d', 'Professional 360\u00b0 View'], ['aerial', 'Professional'], ['side', 'Amateur'], ['table', 'Cocktail Table'], ['vintage', '90s Throwback'], ['retro', '80s Retro'], ['sixties', 'Vintage']].filter(function (m) { return m[0] === 'table' || m[0] === '4d' || viewOK(m[0]); }), cfg.table === '4d' ? '4d' : cfg.table ? 'table' : view, 'view');
-    if (MULTI) { var SHORT = { aerial: 'Professional', side: 'Amateur', table: 'Cocktail Table', '4d': 'Professional 360\u00b0 View', vintage: '90s Throwback', retro: '80s Retro', sixties: 'Vintage' }; [].forEach.call($('optView').querySelectorAll('button'), function (vb) { vb.innerHTML = '<span class="vlong">' + esc(vb.textContent) + '</span><span class="vshort">' + SHORT[vb.dataset.v] + '</span>'; }); }
+    $('optViewRow').hidden = !MULTI || !!window.FL_VIEW3; if (MULTI) seg($('optView'), [['3d', '3D View'], ['4d', 'Professional 360\u00b0 View'], ['aerial', 'Professional'], ['side', 'Amateur'], ['table', 'Cocktail Table'], ['vintage', '90s Throwback'], ['retro', '80s Retro'], ['sixties', 'Vintage']].filter(function (m) { return m[0] === 'table' || m[0] === '3d' || m[0] === '4d' || viewOK(m[0]); }), cfg.table === '3d' ? '3d' : cfg.table === '4d' ? '4d' : cfg.table ? 'table' : view, 'view');
+    if (MULTI) { var SHORT = { aerial: 'Professional', side: 'Amateur', table: 'Cocktail Table', '3d': '3D View', '4d': 'Professional 360\u00b0 View', vintage: '90s Throwback', retro: '80s Retro', sixties: 'Vintage' }; [].forEach.call($('optView').querySelectorAll('button'), function (vb) { vb.innerHTML = '<span class="vlong">' + esc(vb.textContent) + '</span><span class="vshort">' + SHORT[vb.dataset.v] + '</span>'; }); }
     seg($('optType'), [['singles', 'Singles'], ['doubles', 'Doubles']], cfg.singles ? 'singles' : 'doubles', 'type');
     var ft = $('faceToggle'); ft.hidden = !cfg.singles; ft.textContent = 'Be The Star of Your Team ' + (window.FL_FACEOPEN ? '\u2212' : '+'); ft.setAttribute('aria-expanded', String(!!window.FL_FACEOPEN));
     if (!ft.onclick) ft.onclick = function () { window.FL_FACEOPEN = !window.FL_FACEOPEN; buildSetup(); };
@@ -2587,12 +2588,12 @@ window.FLFeedback = (function () {
     if ($('wzAim')) $('wzAim').innerHTML = '<button type="button" data-wz="aim-on" aria-pressed="' + (cfg.guide !== false) + '">On</button><button type="button" data-wz="aim-off" aria-pressed="' + (cfg.guide === false) + '">Off</button>';
     var tx = $('wzSelfieTxt'); if (tx) tx.innerHTML = faceImg ? 'Change Your Picture' : 'Take a Selfie or Upload a Picture<br>to Star in Your Own Game';
     if (WZ.step === 5) {
-      var hv = cfg.table === '4d' ? '4d' : cfg.table ? 'table' : view;
-      $('wzHvMode').innerHTML = [['4d', 'Professional 360\u00b0 View'], ['aerial', 'Professional'], ['side', 'Amateur'], ['table', 'Cocktail Table']].filter(function (m) { return m[0] === 'table' || m[0] === '4d' || viewOK(m[0]); }).map(function (m) { return '<button type="button" data-wz="hvmode-' + m[0] + '" aria-pressed="' + (m[0] === hv) + '">' + m[1] + '</button>'; }).join('');
+      var hv = cfg.table === '3d' ? '3d' : cfg.table === '4d' ? '4d' : cfg.table ? 'table' : view;
+      $('wzHvMode').innerHTML = [['3d', '3D View'], ['4d', 'Professional 360\u00b0 View'], ['aerial', 'Professional'], ['side', 'Amateur'], ['table', 'Cocktail Table']].filter(function (m) { return m[0] === 'table' || m[0] === '3d' || m[0] === '4d' || viewOK(m[0]); }).map(function (m) { return '<button type="button" data-wz="hvmode-' + m[0] + '" aria-pressed="' + (m[0] === hv) + '">' + m[1] + '</button>'; }).join('');
     }
     if (WZ.step === 4) {
-      var curV = cfg.table === '4d' ? '4d' : cfg.table ? 'table' : view;
-      $('wzView').innerHTML = [['4d', 'Professional 360\u00b0 View'], ['aerial', 'Professional'], ['side', 'Amateur'], ['table', 'Cocktail Table'], ['vintage', '90s Throwback'], ['retro', '80s Retro'], ['sixties', 'Vintage']].filter(function (m) { return m[0] === 'table' || m[0] === '4d' || viewOK(m[0]); }).map(function (m) { return '<option value="' + m[0] + '"' + (m[0] === curV ? ' selected' : '') + '>' + m[1] + '</option>'; }).join('');
+      var curV = cfg.table === '3d' ? '3d' : cfg.table === '4d' ? '4d' : cfg.table ? 'table' : view;
+      $('wzView').innerHTML = [['3d', '3D View'], ['4d', 'Professional 360\u00b0 View'], ['aerial', 'Professional'], ['side', 'Amateur'], ['table', 'Cocktail Table'], ['vintage', '90s Throwback'], ['retro', '80s Retro'], ['sixties', 'Vintage']].filter(function (m) { return m[0] === 'table' || m[0] === '3d' || m[0] === '4d' || viewOK(m[0]); }).map(function (m) { return '<option value="' + m[0] + '"' + (m[0] === curV ? ' selected' : '') + '>' + m[1] + '</option>'; }).join('');
       var list = groupList(cfg.comp);
       for (var t = 0; t < 2; t++) {
         var sel = $('wzT' + t), h = '<option value=""' + (picked[t] ? '' : ' selected') + ' disabled>' + (cfg.comp === 'world' ? 'Pick a Country' : 'Pick a Team') + '</option>';
@@ -2636,7 +2637,7 @@ window.FLFeedback = (function () {
     if (a === 'league' || a === 'world') { CH.on = false; WZ.champ = false; cfg.youK = cfg.cpuK = 1; if (CH.m) { cfg.level = 'normal'; cfg.pace = 'standard'; } setComp(a); picked = [false, false]; wzShow(4); return true; }
     if (a === 'champ' || a === 'cup') { var g = a === 'cup' ? 'world' : 'league'; if (g !== CH.g) { CH.g = g; CH.me = -1; CH.m = null; } WZ.champ = true; setComp(CH.g); wzShow(7); return true; }
     if (a === 'ex-open') { exOpen(); return true; }
-    if (a === 'ch-play') { if (CH.me < 0) { $('chMsg').textContent = 'Pick your team.'; return true; } var cv = $('chView').value; if (cv === 'table' || cv === '4d') cfg.table = cv === '4d' ? '4d' : true; else { cfg.table = false; setView(cv); cfg.view = view; } if (CH.g === 'league') { if (EXI >= 0 && CH.me === EXI && EXG) { exUse(); dfStart($('chDraft').value); return true; } if (EXI >= 0 && EX && !EXG && !EX.paid && !exPass) { exTerms(); return true; } dfStart($('chDraft').value); return true; } if (!CH.m) chDraw(CH.me); CH.round = 0; CH.out = false; CH.champ = false; chStart(); return true; }
+    if (a === 'ch-play') { if (CH.me < 0) { $('chMsg').textContent = 'Pick your team.'; return true; } var cv = $('chView').value; if (cv === 'table' || cv === '4d' || cv === '3d') cfg.table = cv === '4d' || cv === '3d' ? cv : true; else { cfg.table = false; setView(cv); cfg.view = view; } if (CH.g === 'league') { if (EXI >= 0 && CH.me === EXI && EXG) { exUse(); dfStart($('chDraft').value); return true; } if (EXI >= 0 && EX && !EXG && !EX.paid && !exPass) { exTerms(); return true; } dfStart($('chDraft').value); return true; } if (!CH.m) chDraw(CH.me); CH.round = 0; CH.out = false; CH.champ = false; chStart(); return true; }
     if (a === 'hvp') { WZ.hvp = true; hvpAsk(); return true; }
     if (a === 'dania') { if (window.FL_NAV) window.FL_NAV('dania' + (cfg.singles ? 'S' : 'D') + (cfg.seats[0] ? 1 : 0) + (cfg.seats[1] ? 1 : 0)); return true; }
     if (a === 'celeb' || a === 'allstar') { if (window.FL_NAV) window.FL_NAV(a); else window.open(a === 'celeb' ? CELEB_URL : ALLSTAR_URL, '_blank'); return true; }
@@ -3397,8 +3398,8 @@ window.FLFeedback = (function () {
     var hh = $('wz7').querySelector('.wz-h'); hh.lastChild.textContent = CH.g === 'world' ? 'World Cup Championships' : 'Fantasy League Championship';
     s.innerHTML = '<option value="">Pick Your Team</option>' + chTeams().map(function (k) { return '<option value="' + k + '">' + esc(chName(k)) + (k === EXI && EXG ? ' (code ' + esc(EXG.code) + ')' : '') + '</option>'; }).join('') + (CH.g === 'league' ? '<option value="code">Expansion Team Code\u2026</option>' : '');
     s.value = CH.me >= 0 ? String(CH.me) : '';
-    var curV = cfg.table === '4d' ? '4d' : cfg.table ? 'table' : view;
-    $('chView').innerHTML = [['4d', 'Professional 360\u00b0 View'], ['aerial', 'Professional'], ['side', 'Amateur'], ['table', 'Cocktail Table'], ['vintage', '90s Throwback'], ['retro', '80s Retro'], ['sixties', 'Vintage']].filter(function (m) { return m[0] === 'table' || m[0] === '4d' || viewOK(m[0]); }).map(function (m) { return '<option value="' + m[0] + '"' + (m[0] === curV ? ' selected' : '') + '>' + m[1] + '</option>'; }).join('');
+    var curV = cfg.table === '3d' ? '3d' : cfg.table === '4d' ? '4d' : cfg.table ? 'table' : view;
+    $('chView').innerHTML = [['3d', '3D View'], ['4d', 'Professional 360\u00b0 View'], ['aerial', 'Professional'], ['side', 'Amateur'], ['table', 'Cocktail Table'], ['vintage', '90s Throwback'], ['retro', '80s Retro'], ['sixties', 'Vintage']].filter(function (m) { return m[0] === 'table' || m[0] === '3d' || m[0] === '4d' || viewOK(m[0]); }).map(function (m) { return '<option value="' + m[0] + '"' + (m[0] === curV ? ' selected' : '') + '>' + m[1] + '</option>'; }).join('');
     var xb = $('chExp'); xb.hidden = CH.g !== 'league'; xb.innerHTML = EX ? 'Edit Expansion Team<small>' + esc(EX.name) + ' \u00b7 ' + esc(EX.code || '') + '</small>' : 'Buy an Expansion Team<small>$499 per year</small>';
     var dd = $('chDraft'), sv = dfLoad(); dd.hidden = CH.g !== 'league';
     dd.innerHTML = '<option value="live">Live Draft \u00b7 You Pick Your Roster</option><option value="skip">Skip Draft \u00b7 CPU Picks All Rosters</option>' + (sv ? '<option value="saved">My Saved Team \u00b7 ' + esc(ROSTER[sv.me] ? ROSTER[sv.me].name : '') + ' (' + esc(sv.at || '') + ')</option>' : '');
@@ -4032,7 +4033,7 @@ window.FLFeedback = (function () {
   function tryStart() {
     if (net.role === 'guest') return;                             // only the host starts an online match
     if (net.role === 'host' && !net.peer) return;
-    unlock(); if (cfg.table && !net.role && window.Table) { openTable(); return; } startMatch();
+    unlock(); if (cfg.table === '3d' && !net.role) { open3D(); return; } if (cfg.table && !net.role && window.Table) { openTable(); return; } startMatch();
   }
   /* 4D borrows the painted players: the sheet tinted for a team's kit, the pose boxes, the mark worn on the back and the hair */
   window.FL4D = {
@@ -4043,6 +4044,12 @@ window.FLFeedback = (function () {
     tail: function (c2, x, y, r, i) { var o = ctx; ctx = c2; try { tailBack(x, y, r, i); } catch (e) { /* no hair drawn */ } ctx = o; }
   };
   /* Cocktail Table: the same match and the same settings, played on the flat top-down table. It covers the page until Menu or Mode */
+  /* 3D View: the match opens on its own 3D page (a real 3D fronton, the players in 3D); Back there comes back here */
+  function open3D() {
+    var tm = [0, 1].map(function (t) { var r = ROSTER[cfg.pick[t]] || ROSTER[t], k = r.kit || {}, nk = k.nk || {}; return { n: cfg.names[t] || r.name, c: nk.helm || r.ui || k.jersey || '#f2efe6' }; });
+    track('start', (cfg.singles ? 'singles' : 'doubles') + '.' + cfg.comp + '.3d');
+    location.href = 'pro360-3d/index.html?t0=' + encodeURIComponent(tm[0].n) + '&t1=' + encodeURIComponent(tm[1].n) + '&c0=' + encodeURIComponent(tm[0].c) + '&c1=' + encodeURIComponent(tm[1].c) + '&to=' + (cfg.target || 7);
+  }
   function openTable(score) {
     if (window.FLFeedback) window.FLFeedback.played('table');
     var tblTeam = function (t) { var r = ROSTER[cfg.pick[t]] || ROSTER[t], k = r.kit || {}, nk = k.nk || {};
@@ -5803,7 +5810,7 @@ window.FLFeedback = (function () {
     pmDraw(); dPaint();
   }
   function promoBuild() {
-    var P = PROMO, NAMES = { aerial: 'Professional', side: 'Amateur', table: 'Cocktail Table', '4d': 'Professional 360\u00b0 View' }, st = document.createElement('style'), F = 'var(--body,system-ui,sans-serif)';
+    var P = PROMO, NAMES = { aerial: 'Professional', side: 'Amateur', table: 'Cocktail Table', '3d': '3D View', '4d': 'Professional 360\u00b0 View' }, st = document.createElement('style'), F = 'var(--body,system-ui,sans-serif)';
     st.textContent = '#promo .pm-back{color:#c9a55c;font:600 13px/1 ' + F + ';letter-spacing:.12em;text-transform:uppercase;text-decoration:none;padding:6px 0;background:none;border:0;cursor:pointer}' +
       '#promo{position:fixed;inset:0;z-index:10040;background:#07070a;color:#f2efe6;overflow:auto;-webkit-overflow-scrolling:touch;display:flex;justify-content:center;font-family:' + F + '}' +
       '#promo[hidden]{display:none}body.promo-open{overflow:hidden}' +
