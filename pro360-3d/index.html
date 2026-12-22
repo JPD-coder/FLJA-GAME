@@ -267,7 +267,7 @@ class Player {
     const crouch = 0.42 * (1 - run * 0.4);
     let thL = -0.28 + run * -0.65 * s * back, thR = -0.28 + run * 0.65 * s * back;
     let shL = crouch + run * 0.8 * Math.max(0, -s), shR = crouch + run * 0.8 * Math.max(0, s);
-    let spX = 0.28 + run * 0.12, spY = 0, uaRx = -0.55 - run * 0.25 * s, uaRz = -0.25, faRx = -0.55, uaLx = -0.35 + run * 0.5 * s, uaLz = 0.18, faLx = -0.9;
+    let uaRy = 0, spX = 0.28 + run * 0.12, spY = 0, uaRx = -0.55 - run * 0.25 * s, uaRz = -0.25, faRx = -0.55, uaLx = -0.35 + run * 0.5 * s, uaLz = 0.18, faLx = -0.9;
     let pelY = -0.075 - Math.abs(c) * 0.03 * run;
     /* the throw: wind the cesta back, then whip it through */
     if (this.throwT >= 0 || this.holding) {
@@ -275,10 +275,12 @@ class Player {
       const e = x => x * x * (3 - 2 * x);
       const w = e(wind), r = e(rel), o = e(out);
       /* cesta swings back behind him, then whips forward over the top toward the front wall, then follows through */
-      uaRx = -0.55 + 2.05 * w - 3.6 * r + 1.7 * o;
-      uaRz = -0.25 - 0.5 * w + 0.3 * r + 0.3 * o;
-      faRx = -0.55 + 0.35 * w + 0.1 * r - 0.5 * o;
-      spY = -0.25 * w + 0.85 * r - 0.3 * o;
+      /* sidearm: the arm comes up level with the shoulder, the cesta sweeps round behind him, then whips flat across to the wall */
+      uaRz = -0.25 - 1.1 * w + 0.1 * r + 0.65 * o;
+      uaRy = -1.3 * w + 2.4 * r + 0.3 * o;
+      uaRx = -0.55 + 0.35 * w - 0.3 * o;
+      faRx = -0.55 + 0.2 * w + 0.2 * r - 0.35 * o;
+      spY = -0.6 * w + 1.3 * r - 0.2 * o;
       spX = 0.28 - 0.13 * w + 0.3 * r - 0.05 * o;
       uaLx = -0.35 - 0.75 * w + 0.9 * r; uaLz = 0.18 + 0.3 * w - 0.2 * r;
       thL = -0.28 + 0.1 * w - 0.45 * r + 0.1 * o; thR = -0.28 + 0.4 * r - 0.1 * o;
@@ -287,7 +289,7 @@ class Player {
     B.shinL.rotation.set(shL, 0, 0); B.shinR.rotation.set(shR, 0, 0);
     B.ftL.rotation.set(-0.15 - (shL - crouch) * 0.3, 0, 0); B.ftR.rotation.set(-0.15 - (shR - crouch) * 0.3, 0, 0);
     B.spine.rotation.set(spX, spY, 0);
-    B.uaR.rotation.set(uaRx, 0, uaRz); B.faR.rotation.set(faRx, 0, 0);
+    B.uaR.rotation.set(uaRx, uaRy, uaRz); B.faR.rotation.set(faRx, 0, 0);
     B.uaL.rotation.set(uaLx, 0, uaLz); B.faL.rotation.set(faLx, 0, 0);
     B.pelvis.position.y = B.pelvis.userData.y0 + pelY; B.pelvis.rotation.set(0, -spY * 0.35, 0);
     B.head.rotation.set(-spX * 0.6, -spY * 0.5, 0);
