@@ -6,7 +6,8 @@ html,body{margin:0;height:100%;background:#07090b;overflow:hidden;touch-action:n
 .hud{position:fixed;z-index:5}
 #score{position:static;justify-content:center;display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.62);border:1px solid rgba(255,255,255,.15);border-radius:8px;padding:6px 12px;font-weight:700;font-size:13px}
 @media (max-width:520px){#score{font-size:11px;gap:6px;padding:5px 8px;white-space:nowrap}#score .n{font-size:16px}}
-#score .t{display:flex;align-items:center;gap:6px}
+#score .t{display:flex;align-items:center;gap:6px}#score .nm{font-weight:700}
+#score{box-sizing:border-box;height:32px;border-radius:16px;border-color:rgba(255,255,255,.3)}
 #score .bar{width:4px;height:18px;border-radius:2px}
 #score .n{font-size:20px;min-width:16px;text-align:center}
 #msg{left:50%;top:22%;transform:translateX(-50%);text-align:center;pointer-events:none;opacity:0;transition:opacity .25s}
@@ -31,7 +32,7 @@ html,body{margin:0;height:100%;background:#07090b;overflow:hidden;touch-action:n
 #paused b{font-size:30px;font-style:italic;letter-spacing:.04em}
 #paused button{padding:12px 26px;border-radius:10px;border:0;background:#e8c46a;color:#111;font-weight:800;font-size:16px}
 #top{top:calc(6px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);display:flex;flex-direction:row-reverse;gap:6px;align-items:center}
-#pbx{display:flex;flex-direction:column;gap:6px;flex:none}#back2{display:none;width:32px;height:32px;border-radius:50%;background:rgba(0,0,0,.62);border:1px solid rgba(255,255,255,.3);color:#fff;font:700 26px/28px -apple-system,Segoe UI,Arial,sans-serif;text-align:center;text-decoration:none}
+#pbx{display:flex;flex-direction:column;gap:6px;flex:none}#back2{display:none;box-sizing:border-box;width:32px;height:32px;border-radius:50%;background:rgba(0,0,0,.62);border:1px solid rgba(255,255,255,.3);color:#fff;font:700 26px/27px -apple-system,Segoe UI,Arial,sans-serif;text-align:center;text-decoration:none}
 #pause{flex:none;width:32px;height:32px;border-radius:50%;padding:0;background:rgba(0,0,0,.62);border:1px solid rgba(255,255,255,.3);color:#fff;font:800 10px/1 -apple-system,Segoe UI,Arial,sans-serif;letter-spacing:-1px}
 @media (max-width:520px){#opts{gap:12px;max-width:190px}#paused .opt{width:50px!important;height:50px!important;font-size:22px!important}}
 #opts{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;max-width:92vw}
@@ -49,11 +50,10 @@ html,body{margin:0;height:100%;background:#07090b;overflow:hidden;touch-action:n
 @media (orientation:landscape) and (max-height:500px){   /* a phone held sideways: the buttons and the score go down the right side */
 #top{left:auto;right:calc(8px + env(safe-area-inset-right,0px));transform:none;flex-direction:row;align-items:flex-start}
 #back2{display:block}
-#score{flex-direction:column;align-items:stretch;gap:3px;padding:5px 9px;font-size:12px;white-space:nowrap}
-#score .t{gap:8px}
+#score{flex-direction:column;align-items:stretch;justify-content:space-evenly;gap:0;height:70px;padding:0 12px;font-size:12px;white-space:nowrap}
 #score>span{display:none}
-#score .t{justify-content:space-between}
-#score .t:last-child{flex-direction:row-reverse}
+#score .t{display:grid;grid-template-columns:4px 1fr auto;column-gap:9px;align-items:center}
+#score .bar{grid-column:1;grid-row:1}#score .nm{grid-column:2;grid-row:1;text-align:left}#score .n{grid-column:3;grid-row:1}
 #score .n{font-size:16px}
 #score .bar{height:14px}
 #rep{left:calc(50% - 80px)}
@@ -85,7 +85,7 @@ body.rep #pad,body.rep #joy{display:none}
 <button class="fz" id="speed" style="left:129px;bottom:79px" aria-label="Speed"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJ1cCIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzVmZTBmZiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzEzNmZkMCIvPjwvbGluZWFyR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IGlkPSJib2x0IiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZmZmN2IwIi8+PHN0b3Agb2Zmc2V0PSIuNSIgc3RvcC1jb2xvcj0iI2ZmZDIxZiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2ZmOTUwMCIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxnIHN0cm9rZT0iIzlmZThmZiIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWNhcD0icm91bmQiPjxwYXRoIGQ9Ik0xIDI2IEw5IDI2Ii8+PHBhdGggZD0iTTAgMzQgTDcgMzQiLz48cGF0aCBkPSJNMiA0MiBMOCA0MiIvPjwvZz48cGF0aCBkPSJNMTAgNTAgTDEwIDI0IEMxMCAxOCAxMyAxNCAxOSAxNCBMMjcgMTQgQzMwIDE0IDMxIDE2IDMxIDE5IEwzMSAyNSBDMzUgMjkgNDIgMzEgNDkgMzMgQzU2IDM1IDYxIDM5IDYxIDQ1IEw2MSA1MCBaIiBmaWxsPSJ1cmwoI3VwKSIgc3Ryb2tlPSIjMGEyYTRhIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik04IDQ5IEw2MiA0OSBDNjMgNTMgNjEgNTcgNTcgNTcgTDEyIDU3IEM5IDU3IDcgNTQgOCA0OSBaIiBmaWxsPSIjZjRmMmVjIiBzdHJva2U9IiMwYTJhNGEiIHN0cm9rZS13aWR0aD0iMi40IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTTEwIDUzLjUgTDYwIDUzLjUiIHN0cm9rZT0iI2I5YzJjYyIgc3Ryb2tlLXdpZHRoPSIxLjYiLz48ZyBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iMi40IiBzdHJva2UtbGluZWNhcD0icm91bmQiPjxwYXRoIGQ9Ik0zMSAyNyBMMzYgMjUiLz48cGF0aCBkPSJNMzUgMzAgTDQwIDI4Ii8+PC9nPjxjaXJjbGUgY3g9IjE1IiBjeT0iMjAiIHI9IjIuNCIgZmlsbD0iIzBhMmE0YSIgb3BhY2l0eT0iLjUiLz48cGF0aCBkPSJNMjcgMTggTDEzIDM4IEwyMSAzOCBMMTYgNTIgTDM0IDMwIEwyNSAzMCBMMzEgMTggWiIgZmlsbD0idXJsKCNib2x0KSIgc3Ryb2tlPSIjN2EzYTAwIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48L3N2Zz4=" alt=""></button>
 </div>
 <div class="hud" id="top"><div id="pbx"><button id="pause" aria-label="Pause">&#10074;&#10074;</button><a id="back2" href="../index.html" aria-label="Back">&#8249;</a></div>
-<div id="score"><div class="t"><i class="bar" style="background:#9be22d"></i>Square Groupers <span class="n" id="s0">0</span></div><span>&#8211;</span><div class="t"><span class="n" id="s1">0</span> Peloteros<i class="bar" style="background:#ff2e93"></i></div></div></div>
+<div id="score"><div class="t"><i class="bar" style="background:#9be22d"></i><b class="nm">Square Groupers</b><span class="n" id="s0">0</span></div><span>&#8211;</span><div class="t"><span class="n" id="s1">0</span><b class="nm">Peloteros</b><i class="bar" style="background:#ff2e93"></i></div></div></div>
 <div id="paused"><b>Paused</b><div id="opts">
 <a id="back" class="opt" href="../index.html" aria-label="Back">&#8249;</a>
 <button id="menu" class="opt emb" aria-label="Menu">&#9776;</button>
@@ -544,7 +544,7 @@ $('speed').addEventListener('pointerdown', e => { e.preventDefault(); audio(); c
   me.sure = true; me.target = null; me.retarget = 0; $('speed').classList.add('on'); });
 /* Back: to the game this page was opened from (the test page on its own goes to the GitHub game) */
 if (!QP.get('t0')) $('back').href = $('back2').href = /github\.io$/.test(location.hostname) ? '../' : 'https://claude.ai/artifact/R9qdfZutx585RNqNHore6o';
-{ const sc = $('score').querySelectorAll('.t'); sc[0].childNodes.forEach(n => { if (n.nodeType === 3 && n.textContent.trim()) n.textContent = TN[0] + ' '; }); sc[1].childNodes.forEach(n => { if (n.nodeType === 3 && n.textContent.trim()) n.textContent = ' ' + TN[1]; });
+{ const sc = $('score').querySelectorAll('.t'), nm = $('score').querySelectorAll('.nm'); nm[0].textContent = TN[0]; nm[1].textContent = TN[1];
   sc[0].querySelector('.bar').style.background = TC[0]; sc[1].querySelector('.bar').style.background = TC[1]; }
 $('snd').addEventListener('click', () => { st.muted = !st.muted; $('snd').innerHTML = st.muted ? '&#128263;' : '&#128266;'; $('snd').setAttribute('aria-label', st.muted ? 'Sound off' : 'Sound on'); $('snd').setAttribute('aria-pressed', !st.muted); });
 function setPause(on) { st.paused = on; $('paused').style.display = on ? 'flex' : 'none'; $('pause').setAttribute('aria-label', on ? 'Resume' : 'Pause'); $('msg').style.visibility = on ? 'hidden' : ''; }
