@@ -229,8 +229,10 @@ function mergeGeo(gs) {               // small merge, also paints body/head whit
 
 /* ---------- players: the 3D models, given a skeleton here ---------- */
 async function makeRig(gltf, base) {
-  const rig = await (await fetch(base + '.rig.json')).json();
-  const b64 = (await (await fetch(base + '-skin.json')).json()).b64, bs = atob(b64), buf = new Uint8Array(bs.length); for (let i = 0; i < bs.length; i++) buf[i] = bs.charCodeAt(i);
+  if (!makeRig.bundle) makeRig.bundle = fetch('rigs.json').then(r => r.ok ? r.json() : {}).catch(() => ({}));   /* the newer players' skeletons travel in one file */
+  const bun = (await makeRig.bundle)[base];
+  const rig = bun ? bun.rig : await (await fetch(base + '.rig.json')).json();
+  const b64 = bun ? bun.b64 : (await (await fetch(base + '-skin.json')).json()).b64, bs = atob(b64), buf = new Uint8Array(bs.length); for (let i = 0; i < bs.length; i++) buf[i] = bs.charCodeAt(i);
   let mesh = null; gltf.scene.traverse(o => { if (o.isMesh && !mesh) mesh = o; });
   const geo = mesh.geometry, n = geo.attributes.position.count;
   const si = new Uint16Array(n * 4); for (let i = 0; i < n * 4; i++) si[i] = buf[i];
