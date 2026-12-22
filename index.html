@@ -6873,9 +6873,11 @@ window.Table = (function (T2) {
   function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.lineTo(x + w - r, y); c.quadraticCurveTo(x + w, y, x + w, y + r); c.lineTo(x + w, y + h - r); c.quadraticCurveTo(x + w, y + h, x + w - r, y + h); c.lineTo(x + r, y + h); c.quadraticCurveTo(x, y + h, x, y + h - r); c.lineTo(x, y + r); c.quadraticCurveTo(x, y, x + r, y); c.closePath(); }
   var PADXY = { 0: [126, 104], 1: [178, 161], 2: [42, 82], 3: [74, 161], 4: [126, 34], 5: [98, 104], 6: [154, 104], 7: [210, 82] };   // Serve, Rebound, Two-Wall, Cut, Side Wall (under Fight and Speed), Fight, Speed, Throw: a ring
   function btnPos(i) { var c = PADXY[i], r = i === 0 ? 40 : i === 5 || i === 6 ? 25 : 32; return { x: L.pox + c[0] * L.pk, y: L.poy - c[1] * L.pk, r: r * L.pk }; }
+  function topShown(i) { var k = TOP[i].k; return k === 'pause' || (paused && (k !== 'music' || (O.hooks && O.hooks.music))); }   // only Pause shows in play; Back, Menu, Mode and Music come up with it
   function topPos(i) {
     var k = TOP[i].k, y = L.top;
-    if (k === 'pause') return { x: W - 8 - 36, y: y, w: 36, h: 36, round: 1 };
+    if (k === 'pause') return { x: 8 + Math.min(W - 8 - 36 * 3 - 12 - 16, 250) + 8, y: y + 2, w: 34, h: 34, round: 1 };   // a small Pause beside the scoreboard
+    if (paused) { var ks = TOP.filter(function (t, j) { return t.k !== 'pause' && topShown(j); }).map(function (t) { return t.k; }), n = ks.length, at = ks.indexOf(k), sz = 48, gp = 14; return { x: W / 2 - (n * sz + (n - 1) * gp) / 2 + at * (sz + gp), y: H * 0.56 - sz / 2, w: sz, h: sz, round: 1, big: 1 }; }
     if (k === 'music') return { x: W - 8 - 36 - 42, y: y, w: 36, h: 36, round: 1 };
     if (k === 'mode') return { x: W - 8 - 36 - 84, y: y, w: 36, h: 36, round: 1 };
     if (k === 'back') return { x: 8, y: y + 42, w: 66, h: 26 };
@@ -6963,7 +6965,7 @@ window.Table = (function (T2) {
   function cheats() { return fightOK() || cheatOK('speed'); }
   function shown(i) { var s = BTNS[i].s, sv = !game || game.phase !== 'rally'; if (s === 'F') return !sv && fightOK(); if (s === 'Z') return !sv && cheatOK('speed'); if (i === 0) return sv || !cheats(); if (i === 7) return !sv && cheats(); return !sv; }
   function btnAt(p) { for (var i = 0; i < BTNS.length; i++) { if (!shown(i)) continue; var b = btnPos(i); if (Math.hypot(p.x - b.x, p.y - b.y) < b.r + 6) return i; } return -1; }
-  function topAt(p) { for (var i = 0; i < TOP.length; i++) { var b = topPos(i); if (p.x >= b.x - 4 && p.x <= b.x + b.w + 4 && p.y >= b.y - 4 && p.y <= b.y + b.h + 4) return i; } return -1; }
+  function topAt(p) { for (var i = 0; i < TOP.length; i++) { if (!topShown(i)) continue; var b = topPos(i); if (p.x >= b.x - 4 && p.x <= b.x + b.w + 4 && p.y >= b.y - 4 && p.y <= b.y + b.h + 4) return i; } return -1; }
   function setJoy(p) { var dx = (p.x - joy.ox) / L.jr, dy = (p.y - joy.oy) / L.jr, m = Math.hypot(dx, dy); if (m > 1) { dx /= m; dy /= m; } joy.x = dx; joy.y = dy; }
   function fire(i) {
     pressed = i; pressT = T; var s = BTNS[i].s;
@@ -7246,11 +7248,11 @@ window.Table = (function (T2) {
     ctx.textAlign = 'center'; ctx.font = '900 24px ' + DISP; ctx.fillStyle = '#fff'; ctx.fillText(game ? game.score[0] + ' \u2013 ' + game.score[1] : '0 \u2013 0', 8 + cw / 2, y + 19);
     if (game && game.server != null) { ctx.fillStyle = GOLD; ctx.beginPath(); ctx.arc(game.server === 0 ? 8 + cw / 2 - 40 : 8 + cw / 2 + 40, y + 30, 2.5, 0, 6.3); ctx.fill(); }
     for (i = 0; i < TOP.length; i++) { var b = topPos(i), k = TOP[i].k, hit = topHit === i && T - topT < 0.18, on = k === 'music' && O.hooks && O.hooks.musicOn && O.hooks.musicOn();
-      if (k === 'music' && !(O.hooks && O.hooks.music)) continue;
-      ctx.fillStyle = hit ? 'rgba(212,175,85,.9)' : 'rgba(7,8,12,.78)'; if (b.round) { ctx.beginPath(); ctx.arc(b.x + 18, b.y + 18, 18, 0, 6.3); } else rr(ctx, b.x, b.y, b.w, b.h, 13); ctx.fill(); ctx.strokeStyle = on ? GOLD : 'rgba(242,239,230,.75)'; ctx.lineWidth = 1.5; ctx.stroke();
+      if (!topShown(i) || (paused && TOP[i].k !== 'pause')) continue;
+      ctx.fillStyle = hit ? 'rgba(212,175,85,.9)' : 'rgba(7,8,12,.78)'; if (b.round) { ctx.beginPath(); ctx.arc(b.x + b.w / 2, b.y + b.h / 2, b.w / 2, 0, 6.3); } else rr(ctx, b.x, b.y, b.w, b.h, 13); ctx.fill(); ctx.strokeStyle = on ? GOLD : 'rgba(242,239,230,.75)'; ctx.lineWidth = 1.5; ctx.stroke();
       ctx.fillStyle = hit ? '#0b0c0f' : on ? GOLD : '#f2efe6'; ctx.textAlign = 'center';
       if (k === 'pause') { if (paused) { ctx.beginPath(); ctx.moveTo(b.x + 14, b.y + 10); ctx.lineTo(b.x + 26, b.y + 18); ctx.lineTo(b.x + 14, b.y + 26); ctx.closePath(); ctx.fill(); } else { ctx.fillRect(b.x + 12, b.y + 11, 4, 14); ctx.fillRect(b.x + 20, b.y + 11, 4, 14); } }
-      else { ctx.font = (k === 'music' ? '900 18px ' : k === 'mode' ? '900 9px ' : '800 11px ') + '' + BODY; ctx.fillText(TOP[i].n, b.x + b.w / 2, b.y + b.h / 2 + 1); } }
+      else { ctx.textBaseline = 'middle'; ctx.font = (k === 'back' ? '700 34px ' : '700 22px ') + 'system-ui,Arial,sans-serif'; ctx.fillText({ back: '\u2039', menu: '\u2630', mode: '\u21c4', music: '\u266a' }[k], b.x + b.w / 2, b.y + b.h / 2 + (k === 'back' ? -3 : 1)); } }   // symbols, not words
     if (call) { var al = Math.min(1, call.life / 0.3, (call.full - call.life) / 0.15 + 0.2), yy = H * (L.tall ? 0.27 : 0.36), ts = Math.min(30, W * 0.07);
       ctx.save(); ctx.globalAlpha = Math.max(0, al); fit(call.t, W * 0.7, ts * 1.12, 'italic 900 ', DISP); var tw = ctx.measureText(call.t).width;
       ctx.fillStyle = 'rgba(7,8,12,.72)'; ctx.fillRect(0, yy - ts * 0.8, Math.max(tw, 120) + 34, ts * (call.sub ? 2.25 : 1.6)); ctx.fillStyle = call.c; ctx.fillRect(0, yy - ts * 0.8, 5, ts * (call.sub ? 2.25 : 1.6));
@@ -7352,7 +7354,10 @@ window.Table = (function (T2) {
     if (mode === 'intro') panel(['PROFESSIONAL 360\u00b0 VIEW', 'Stand on the court, behind your player.', 'Move with the stick.', 'Serve when lines 4 and 7 flash red.', 'Throw with the shot buttons.'], 'TAP TO PLAY');
     else if (mode === 'over') panel([O.teams[game.winner].n.toUpperCase() + (O.teams[game.winner].one ? ' WINS' : ' WIN'), game.score[0] + ' \u2013 ' + game.score[1]], 'PLAY AGAIN', true);
     else if (tip) panel(['PROFESSIONAL 360\u00b0 VIEW', 'You stand behind your player, looking at the front wall.', 'Move: push the stick, bottom right.', 'Serve: tap SERVE when lines 4 and 7 flash red.', 'Throw: tap a shot button once you catch it.', 'The ring on the floor is where their throw will land.', 'Look around: drag the court. Double tap to face front.'], 'GOT IT');
-    else if (paused) panel(['PAUSED'], 'TAP TO PLAY ON');
+    else if (paused) { panel(['PAUSED'], 'TAP TO PLAY ON');
+      TOP.forEach(function (t, j) { if (t.k === 'pause' || !topShown(j)) return; var b = topPos(j), hit = topHit === j && T - topT < 0.18;   // Back, Menu, Mode and Music: symbols, shown only while paused
+        ctx.fillStyle = hit ? 'rgba(212,175,85,.9)' : 'rgba(7,8,12,.85)'; ctx.beginPath(); ctx.arc(b.x + b.w / 2, b.y + b.h / 2, b.w / 2, 0, 6.3); ctx.fill(); ctx.strokeStyle = 'rgba(242,239,230,.75)'; ctx.lineWidth = 1.5; ctx.stroke();
+        ctx.fillStyle = hit ? '#0b0c0f' : '#f2efe6'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = (t.k === 'back' ? '700 34px ' : '700 22px ') + 'system-ui,Arial,sans-serif'; ctx.fillText({ back: '\u2039', menu: '\u2630', mode: '\u21c4', music: '\u266a' }[t.k], b.x + b.w / 2, b.y + b.h / 2 + (t.k === 'back' ? -3 : 1)); }); }
     if (mode !== 'play' || tip || paused) drawHud();
   }
   function open(opts) {
