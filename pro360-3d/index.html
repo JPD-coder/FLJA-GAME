@@ -40,6 +40,18 @@ html,body{margin:0;height:100%;background:#07090b;overflow:hidden;touch-action:n
 #paused b{font-size:30px;font-style:italic;letter-spacing:.04em}
 #paused button{padding:12px 26px;border-radius:10px;border:0;background:#e8c46a;color:#111;font-weight:800;font-size:16px}
 #aimb{top:calc(46px + env(safe-area-inset-top,0px))}}
+@media (orientation:landscape) and (max-height:500px){   /* a phone held sideways: the buttons and the score go down the right side */
+#top{left:auto;right:calc(8px + env(safe-area-inset-right,0px));transform:none;width:150px}
+#tools{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+#tools #snd{font-size:14px}
+#score{flex-direction:column;align-items:stretch;gap:3px;padding:5px 8px;font-size:11px;white-space:nowrap}
+#score>span{display:none}
+#score .t{justify-content:space-between}
+#score .t:last-child{flex-direction:row-reverse}
+#score .n{font-size:16px}
+#score .bar{height:14px}
+#rep{left:calc(50% - 80px)}
+}
 #act.hot{box-shadow:0 0 0 5px rgba(255,59,48,.35),0 0 18px rgba(255,59,48,.8)}
 #load{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#07090b;z-index:9;font-size:15px;color:#e8c46a;letter-spacing:.06em}
 #pad .fz,#pad .sh{display:none}
