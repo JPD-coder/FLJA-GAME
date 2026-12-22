@@ -69,7 +69,7 @@ body.rally #act,body.between #act{display:none}
 <div id="score"><div class="t"><i class="bar" style="background:#9be22d"></i>Square Groupers <span class="n" id="s0">0</span></div><span>&#8211;</span><div class="t"><span class="n" id="s1">0</span> Peloteros<i class="bar" style="background:#ff2e93"></i></div></div></div>
 <div id="paused"><b>Paused</b><button id="resume">Resume</button></div>
 <button class="hud" id="again">Play again</button>
-<div class="hud" id="hint">Drag the court to look around &#183; first to 7</div>
+<div class="hud" id="hint">Points to 7</div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
@@ -647,13 +647,13 @@ function step(dt) {
   const portrait = innerHeight > innerWidth;
   const behind = st.ball.live || st.ball.held ? THREE.MathUtils.clamp(st.ball.p.z - me.pos.z, 0, 12) : 0;   /* pull back further when the ball goes past you */
   st.camBack = THREE.MathUtils.lerp(st.camBack || 0, behind, 1 - Math.exp(-dt * 2));
-  const dist = (portrait ? 9.6 : 7.6) + st.camBack * 0.45, hgt = (portrait ? 4.1 : 3.3) + st.camBack * 0.22;
+  const dist = (portrait ? 15 : 12.5) + st.camBack * 0.3, hgt = (portrait ? 7.2 : 5.6) + st.camBack * 0.15;
   const yw = view.yaw, pt = view.pitch;
   const tp = tmp.set(me.pos.x * 0.85 + Math.sin(yw) * dist, hgt + pt * 4, me.pos.z + Math.cos(yw) * dist);
   camPos.lerp(tp, 1 - Math.exp(-dt * 5));
-  const lk = new THREE.Vector3(me.pos.x * 0.6 - Math.sin(yw) * 22, 1.7 - pt * 6, me.pos.z - Math.cos(yw) * 22);
+  const lk = new THREE.Vector3(me.pos.x * 0.5 - Math.sin(yw) * 20, 0.9 - pt * 6, me.pos.z - Math.cos(yw) * 20);
   camLook.lerp(lk, 1 - Math.exp(-dt * 5));
-  if (camPos.x > HALF + 3.5) camPos.x = HALF + 3.5; if (camPos.x < -HALF + 0.6) camPos.x = -HALF + 0.6; if (camPos.z > L - 0.5) camPos.z = L - 0.5;
+  if (camPos.x > HALF + 3.5) camPos.x = HALF + 3.5; if (camPos.x < -HALF + 0.6) camPos.x = -HALF + 0.6; if (camPos.z > L + 6) camPos.z = L + 6;   /* the camera may sit behind the back wall, which is see-through from that side */
   if (!window.__freeze) { cam.position.copy(camPos); cam.lookAt(camLook); }
 }
 function frame(now) {
