@@ -31,8 +31,8 @@ html,body{margin:0;height:100%;background:#07090b;overflow:hidden;touch-action:n
 #paused{position:fixed;inset:0;z-index:8;display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px;background:rgba(0,0,0,.72)}
 #paused b{font-size:30px;font-style:italic;letter-spacing:.04em}
 #paused button{padding:12px 26px;border-radius:10px;border:0;background:#e8c46a;color:#111;font-weight:800;font-size:16px}
-#top{top:calc(6px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);display:flex;flex-direction:row-reverse;gap:6px;align-items:center}
-#pbx{display:flex;flex-direction:column;gap:6px;flex:none}#back2{display:none;box-sizing:border-box;width:32px;height:32px;border-radius:50%;background:rgba(0,0,0,.62);border:1px solid rgba(255,255,255,.3);color:#fff;font:700 26px/27px -apple-system,Segoe UI,Arial,sans-serif;text-align:center;text-decoration:none}
+#top{top:calc(6px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);display:flex;flex-direction:row;gap:6px;align-items:center}
+#pbx{display:contents}#pause{order:1}#score{order:0}#back2{order:-1}#back2{display:block;box-sizing:border-box;width:32px;height:32px;border-radius:50%;background:rgba(0,0,0,.62);border:1px solid rgba(255,255,255,.3);color:#fff;font:700 26px/27px -apple-system,Segoe UI,Arial,sans-serif;text-align:center;text-decoration:none}
 #pause{flex:none;width:32px;height:32px;border-radius:50%;padding:0;background:rgba(0,0,0,.62);border:1px solid rgba(255,255,255,.3);color:#fff;font:800 10px/1 -apple-system,Segoe UI,Arial,sans-serif;letter-spacing:-1px}
 @media (max-width:520px){#opts{gap:12px;max-width:190px}#paused .opt{width:50px!important;height:50px!important;font-size:22px!important}}
 #opts{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;max-width:92vw}
@@ -49,7 +49,8 @@ html,body{margin:0;height:100%;background:#07090b;overflow:hidden;touch-action:n
 }
 @media (orientation:landscape) and (max-height:500px){   /* a phone held sideways: the buttons and the score go down the right side */
 #top{left:auto;right:calc(8px + env(safe-area-inset-right,0px));transform:none;flex-direction:row;align-items:flex-start}
-#back2{display:block}
+#pbx{display:flex;flex-direction:column;gap:6px;flex:none;order:-1}
+#pbx #pause{order:0}#pbx #back2{order:1}
 #score{flex-direction:column;align-items:stretch;justify-content:space-evenly;gap:0;height:70px;padding:0 12px;font-size:12px;white-space:nowrap}
 #score>span{display:none}
 #score .t{display:grid;grid-template-columns:4px 1fr auto;column-gap:9px;align-items:center}
@@ -270,7 +271,10 @@ async function makeRig(gltf, base) {
   sm.add(bones[0]); sm.bind(new THREE.Skeleton(bones));
   const pocket = new THREE.Vector3(...rig.pocket).sub(new THREE.Vector3(...rig.bones[5][1]));
   B.pelvis.userData.y0 = B.pelvis.position.y;
-  return {sm, B, pocket, minY: -0.858};
+  const spH = new THREE.Vector3(...rig.bones[1][1]), pa = geo.attributes.position; let bz = Infinity;   /* where the number goes: the middle of the upper back */
+  for (let i = 0; i < pa.count; i++) { const x = pa.getX(i), y = pa.getY(i); if (Math.abs(x - spH.x) < 0.07 && y > spH.y + 0.1 && y < spH.y + 0.3) bz = Math.min(bz, pa.getZ(i)); }
+  const back = new THREE.Vector3(spH.x, spH.y + 0.2, (isFinite(bz) ? bz : spH.z - 0.12) - 0.012).sub(spH);
+  return {sm, B, pocket, back, minY: -0.858};
 }
 
 const loader = new GLTFLoader();
@@ -293,6 +297,12 @@ const loadG = u => new Promise((ok, no) => loader.load(u, ok, undefined, no));
 class Player {
   constructor(rig, team, cpu, role = 's') {
     this.r = rig; this.team = team; this.cpu = cpu; this.role = role;
+    { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), n = role === 'b' ? '2' : '1';   /* jersey number: 1 front court, 2 back court, in the team's color */
+      g.font = '900 112px Arial Black, Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+      g.lineWidth = 16; g.strokeStyle = '#111'; g.strokeText(n, 64, 70); g.lineWidth = 6; g.strokeStyle = '#fff'; g.strokeText(n, 64, 70); g.fillStyle = TC[team]; g.fillText(n, 64, 70);
+      const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace;
+      const pl = new THREE.Mesh(new THREE.PlaneGeometry(0.2, 0.2), new THREE.MeshBasicMaterial({map: tx, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2}));
+      pl.rotation.y = Math.PI; pl.position.copy(rig.back); rig.B.spine.add(pl); }
     this.root = new THREE.Group(); this.fig = new THREE.Group(); this.root.add(this.fig);
     const k = 1.5 * 1.86 / 1.716;   /* 50% bigger than life so they read from the back-wall camera */ this.fig.scale.setScalar(k); this.fig.rotation.y = Math.PI; this.fig.position.y = 0.858 * k;
     this.fig.add(rig.sm);
