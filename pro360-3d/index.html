@@ -46,6 +46,9 @@ body.rally #pad .sh{display:block}
 body.rally #pad .fz{display:block}
 body.rally #act,body.between #act{display:none}
 #hint{left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);font-size:11px;color:rgba(255,255,255,.7);background:rgba(0,0,0,.45);padding:4px 10px;border-radius:6px;white-space:nowrap}
+#rep{left:50%;top:calc(92px + env(safe-area-inset-top,0px));transform:translateX(-50%);display:none;pointer-events:none;background:rgba(179,32,44,.92);border-radius:6px;padding:6px 16px;text-align:center;white-space:nowrap}#rep b{display:block;font-style:italic;font-weight:900;font-size:17px;letter-spacing:.03em}#rep span{font-size:11px;font-weight:600}
+#tools .emb{display:none}body.emb #tools .emb{display:block}body.rep #pad,body.rep #joy{display:none}
+#tools [hidden]{display:none!important}#tools #mus.on{background:rgba(232,196,106,.35);border-color:#e8c46a}
 #again{left:50%;top:45%;transform:translateX(-50%);display:none;padding:12px 22px;border-radius:10px;border:0;background:#e8c46a;color:#111;font-weight:800;font-size:16px}
 </style>
 <canvas id="c"></canvas>
@@ -64,6 +67,9 @@ body.rally #act,body.between #act{display:none}
 </div>
 <div class="hud" id="top"><div id="tools">
 <a id="back" href="../index.html">&#8249; Back</a>
+<button id="menu" class="emb">Menu</button>
+<button id="mode" class="emb">Mode</button>
+<button id="mus" class="emb" aria-label="Music" hidden>&#9834;</button>
 <button id="pause">Pause</button>
 <button id="aimb" aria-pressed="true">Aim On</button>
 <button id="snd" aria-label="Sound on" aria-pressed="true">&#128266;</button>
@@ -71,6 +77,7 @@ body.rally #act,body.between #act{display:none}
 <div id="score"><div class="t"><i class="bar" style="background:#9be22d"></i>Square Groupers <span class="n" id="s0">0</span></div><span>&#8211;</span><div class="t"><span class="n" id="s1">0</span> Peloteros<i class="bar" style="background:#ff2e93"></i></div></div></div>
 <div id="paused"><b>Paused</b><button id="resume">Resume</button></div>
 <button class="hud" id="again">Play again</button>
+<div class="hud" id="rep"><b>REPLAY &#183; FROM THE STANDS</b><span>Tap anywhere to skip</span></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
@@ -79,13 +86,20 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 /* ---------- court size (meters) ---------- */
 const W = 12, L = 46, HW = 14, HALF = W / 2;          // width, length, wall height
 const PANEL = L / 14;                                    // one numbered panel
-const G = 9.0, SPEED = 27, REACH = 1.7;
+const PACEK = Math.max(0.8, Math.min(1.15, (+new URLSearchParams(location.search).get('pc') || 0.88) / 0.88));   /* the game's Pace: Relaxed, Standard or Pro */
+const G = 9.0, SPEED = 27 * PACEK, REACH = 1.7;
 /* the main game opens this page with its match: team names, kit colors and points to win */
 const QP = new URLSearchParams(location.search);
 const TN = [QP.get('t0') || 'Square Groupers', QP.get('t1') || 'Peloteros'];
 const TC = [QP.get('c0') || '#9be22d', QP.get('c1') || '#ff2e93'];
 const WIN = Math.max(3, Math.min(21, +QP.get('to') || 7));
 const TEST = location.search.includes('test'), AUTO = location.search.includes('auto');
+const DBL = QP.get('d') === '1', EMB = QP.get('emb') === '1', ME_BACK = QP.get('me') === 'b';
+const LVL = {easy: {miss: 0.2, run: 0.88}, normal: {miss: 0.1, run: 1}, hard: {miss: 0.04, run: 1.1}}[QP.get('lv')] || {miss: 0.1, run: 1};   /* the game's CPU level */
+const RUN = 7.2 * 1.2, CPU_RUN = 7.6 * 1.2 * LVL.run;   /* everyone runs 20% faster than before */
+const NM = (() => { const a = (QP.get('nm') || '').split('|'); return a.length === 6 && a.every(Boolean) ? a : ['Serve', 'Throw', 'Rebound', 'Cut', 'Two-Wall', 'Side Wall']; })();   /* shot names in the game's language */
+const post = m => { if (EMB) try { parent.postMessage(Object.assign({fl3d: 1}, m), '*'); } catch (e) {} };
+post({t: 'alive'});
 
 /* ---------- renderer, scene, camera ---------- */
 const cv = document.getElementById('c');
@@ -255,12 +269,12 @@ async function addFans(M) {
 const loadG = u => new Promise((ok, no) => loader.load(u, ok, undefined, no));
 
 class Player {
-  constructor(rig, team, cpu) {
-    this.r = rig; this.team = team; this.cpu = cpu;
+  constructor(rig, team, cpu, role = 's') {
+    this.r = rig; this.team = team; this.cpu = cpu; this.role = role;
     this.root = new THREE.Group(); this.fig = new THREE.Group(); this.root.add(this.fig);
     const k = 1.25 * 1.86 / 1.716;   /* 25% bigger than life so they read from the back-wall camera */ this.fig.scale.setScalar(k); this.fig.rotation.y = Math.PI; this.fig.position.y = 0.858 * k;
     this.fig.add(rig.sm);
-    const ring = new THREE.Mesh(new THREE.RingGeometry(0.62, 0.72, 48), new THREE.MeshBasicMaterial({color: cpu ? 0xffffff : 0xffd54a, transparent: true, opacity: cpu ? 0.18 : 0.85, depthWrite: false}));
+    const ring = new THREE.Mesh(new THREE.RingGeometry(0.62, 0.72, 48), new THREE.MeshBasicMaterial({color: !cpu ? 0xffd54a : team === 0 ? 0x8fd0ff : 0xffffff, transparent: true, opacity: !cpu ? 0.85 : team === 0 ? 0.45 : 0.18, depthWrite: false}));   /* gold: you; blue: your partner */
     ring.rotation.x = -Math.PI / 2; ring.position.y = 0.012; ring.scale.setScalar(1.25); this.root.add(ring); this.ring = ring;
     S.add(this.root);
     this.pos = this.root.position; this.vel = new THREE.Vector3(); this.ph = 0; this.throwT = -1; this.hold = false; this.face = 0; this.speed = 0;
@@ -349,13 +363,14 @@ const $ = id => document.getElementById(id);
 function say(t, s, dur = 1.6) { $('mt').textContent = t; $('ms').textContent = s || ''; $('msg').style.opacity = 1; st.msgT = dur; }
 
 function placeForServe() {
-  const sv = P[st.server], rc = P[1 - st.server];
-  sv.pos.set(-0.5, 0, PANEL * 9.6); rc.pos.set(2.6, 0, PANEL * 8.2);
+  const svT = st.server, sv = svT === 0 ? P[0] : P.find(q => q.team === 1 && q.role !== 'b'); st.sv = sv; hist.length = 0;
+  P.forEach(p => { if (p === sv) p.pos.set(-0.5, 0, PANEL * 9.6); else if (p.role === 's') p.pos.set(2.6, 0, PANEL * 8.2);
+    else { const own = p.team === svT; p.pos.set(p.role === 'f' ? (own ? 1.8 : 2.6) : (own ? 2.4 : 0.6), 0, PANEL * (p.role === 'f' ? (own ? 7.2 : 8.4) : 11.6)); } });
   P.forEach(p => { p.vel.set(0, 0, 0); p.throwT = -1; p.hold = false; p.target = null; p.sure = false; p.holding = false; }); $('speed').classList.remove('on');
   const b = st.ball; b.live = false; b.free = false; b.held = sv; b.by = st.server; b.wall = false; b.bounces = 0; b.serve = true;
   st.phase = 'serve'; view.yaw = 0; view.pitch = 0; st.serveT = 0; st.serveRange = null;
-  $('act').textContent = st.server === 0 ? 'Serve' : 'Throw';
-  if (st.server === 1 || AUTO) later(() => { if (st.phase === 'serve') startThrow(P[st.server], true); }, 1.3);
+  $('act').textContent = st.server === 0 ? NM[0] : NM[1];
+  if (st.server === 1 || AUTO) later(() => { if (st.phase === 'serve') startThrow(st.sv, true); }, 1.3);
 }
 /* where each shot hits: you get the same spot the guide shows you */
 /* where on the wall a serve lands it at line 2 (low) and line 9 (high): the aim rides between them, lines 4 to 7 in the middle */
@@ -434,9 +449,9 @@ function release(p) {
     ty = best;
   }
   aimAt(ty);
-  b.live = true; b.free = false; b.held = null; b.by = P.indexOf(p); b.wall = false; b.bounces = 0; b.serve = !!p.serveThrow; p.hold = false;
+  b.live = true; b.free = false; b.held = null; b.by = p.team; b.thrower = p; b.wall = false; b.bounces = 0; b.serve = !!p.serveThrow; p.hold = false;
   crack(0.7); st.phase = 'rally';
-  if (p === P[0]) $('act').textContent = 'Throw';
+  if (p === P[0]) $('act').textContent = NM[1];
 }
 const log = [], timers = [];
 function later(fn, t) { timers.push({fn, t}); }
@@ -444,11 +459,29 @@ function point(winner, why) {
   if (st.phase === 'point') return;
   log.push([winner, why, st.ball.by]);
   st.phase = 'point'; st.ball.free = true; st.score[winner]++; $('s0').textContent = st.score[0]; $('s1').textContent = st.score[1];
-  say('Point: ' + TN[winner], why, 2.2); st.cheer = 2.4; st.cheerTeam = winner; roar();
-  if (st.score[winner] >= WIN) { later(() => { say(TN[winner] + (/s$/.test(TN[winner]) ? ' win' : ' wins'), st.score[0] + ' \u2013 ' + st.score[1], 99); $('again').style.display = 'block'; st.over = true; }, 1.8); return; }
-  st.server = winner; later(placeForServe, 2.3);
+  say('Point: ' + TN[winner], why, 2.2); st.cheer = 2.4; st.cheerTeam = winner; roar(); post({t: 'point', w: winner});
+  if (st.score[winner] >= WIN) { later(() => { say(TN[winner] + (/s$/.test(TN[winner]) ? ' win' : ' wins'), st.score[0] + ' \u2013 ' + st.score[1], 99); $('again').style.display = 'block'; st.over = true; post({t: 'win', w: winner, sc: st.score.slice()}); }, 1.8); return; }
+  st.server = winner; if (st.replays && hist.length > 40) later(startReplay, 1.2); else later(placeForServe, 2.3);
 }
 $('again').onclick = () => { st.score = [0, 0]; $('s0').textContent = 0; $('s1').textContent = 0; $('again').style.display = 'none'; $('msg').style.opacity = 0; st.over = false; st.server = 0; placeForServe(); };
+
+/* replay: the last few seconds of the point again, slower, from a seat in the stands (as in Pro 360) */
+const hist = []; let rep = null; st.replays = true;
+function snap(dt) { hist.push({dt, b: [st.ball.p.x, st.ball.p.y, st.ball.p.z], P: P.map(p => [p.pos.x, p.pos.z, p.vel.x, p.vel.z, p.throwT, p.holding ? 1 : 0, p.ph, p.speed])}); if (hist.length > 420) hist.shift(); }
+function startReplay() {
+  let t = 0, i = hist.length - 1; for (; i > 0 && t < 3.4; i--) t += hist[i].dt;
+  rep = {fr: hist.slice(i), k: 0, acc: 0, hold: 0.35, fz: null}; $('rep').style.display = 'block'; document.body.classList.add('rep'); $('msg').style.opacity = 0; land.visible = gPts.visible = aim.visible = shadow.visible = false; marks.forEach(m => m.g.visible = false);
+}
+function endReplay() { if (!rep) return; rep = null; $('rep').style.display = 'none'; document.body.classList.remove('rep'); trailPos.fill(0); if (!st.over) placeForServe(); }
+function runReplay(dt) {
+  if (rep.hold > 0) rep.hold -= dt; else { rep.acc += dt * 0.62; while (rep.k < rep.fr.length - 1 && rep.acc >= rep.fr[rep.k + 1].dt) { rep.acc -= rep.fr[rep.k + 1].dt; rep.k++; } if (rep.k >= rep.fr.length - 1) { endReplay(); return; } }
+  const f = rep.fr[rep.k];
+  P.forEach((p, n) => { const q = f.P[n]; if (!q) return; p.pos.set(q[0], 0, q[1]); p.vel.set(q[2], 0, q[3]); p.throwT = q[4]; p.holding = !!q[5]; p.ph = q[6]; p.speed = q[7]; p.pose(0); });
+  ball.position.set(f.b[0], f.b[1], f.b[2]); for (let i = TRN - 1; i > 0; i--) { trailPos[i * 3] = trailPos[i * 3 - 3]; trailPos[i * 3 + 1] = trailPos[i * 3 - 2]; trailPos[i * 3 + 2] = trailPos[i * 3 - 1]; } trailPos[0] = f.b[0]; trailPos[1] = f.b[1]; trailPos[2] = f.b[2]; trailG.attributes.position.needsUpdate = true;
+  const fz = THREE.MathUtils.clamp(f.b[2], 6, L - 6); rep.fz = rep.fz == null ? fz : rep.fz + (fz - rep.fz) * Math.min(1, dt * 3);
+  cam.position.set(HALF + 9, 6.8, rep.fz + 7); cam.lookAt(-1, 1.6, rep.fz - 2);
+}
+addEventListener('pointerdown', e => { if (rep) { e.stopPropagation(); e.preventDefault(); endReplay(); } }, true);
 
 /* where the ball can be caught: simulate ahead, return the first good spot after the front wall */
 function predict(maxT = 4) {
@@ -483,7 +516,7 @@ function act(shot) {
 }
 document.querySelectorAll('#pad .sh').forEach(b => b.addEventListener('pointerdown', e => { e.preventDefault(); audio(); act(b.dataset.s); }));
 /* Fight: run at the other side and swing; he loses a second. Speed: dash to where the ball will land */
-$('fight').addEventListener('pointerdown', e => { e.preventDefault(); audio(); const me = P[0], ai = P[1]; if (!P.length || st.phase !== 'rally') return;
+$('fight').addEventListener('pointerdown', e => { e.preventDefault(); audio(); if (!P.length || st.phase !== 'rally') return; const me = P[0], ai = P.filter(q => q.team !== me.team).sort((a, c) => a.pos.distanceTo(me.pos) - c.pos.distanceTo(me.pos))[0];
   if (Math.hypot(me.pos.x - ai.pos.x, me.pos.z - ai.pos.z) < 6) { me.dash = {x: ai.pos.x - 0.6, z: ai.pos.z + 0.4, t: 0.5}; me.swing = 0.6; ai.stun = 1.3; crack(0.5); say('Fight!', 'He loses a step', 0.9); $('fight').classList.add('on'); setTimeout(() => $('fight').classList.remove('on'), 400); } });
 $('speed').addEventListener('pointerdown', e => { e.preventDefault(); audio(); const me = P[0]; if (!P.length || st.phase !== 'rally') return;
   me.sure = true; me.target = null; me.retarget = 0; $('speed').classList.add('on'); });
@@ -497,6 +530,19 @@ $('pause').addEventListener('click', () => setPause(!st.paused));
 $('resume').addEventListener('click', () => setPause(false));
 document.addEventListener('visibilitychange', () => { if (document.hidden && P.length && !st.over) setPause(true); });
 $('aimb').addEventListener('click', () => { st.guide = !st.guide; $('aimb').textContent = 'Aim ' + (st.guide ? 'On' : 'Off'); $('aimb').setAttribute('aria-pressed', st.guide); });
+/* inside the game: its settings, and Back / Menu / Mode / Music go to the game */
+if (EMB) document.body.classList.add('emb');
+if (QP.get('aim') === '0') { st.guide = false; $('aimb').textContent = 'Aim Off'; $('aimb').setAttribute('aria-pressed', false); }
+if (QP.get('snd') === '0') { st.muted = true; $('snd').innerHTML = '&#128263;'; $('snd').setAttribute('aria-label', 'Sound off'); $('snd').setAttribute('aria-pressed', false); }
+if (QP.get('rp') === '0') st.replays = false;
+{ const sc = (QP.get('sc') || '').split('-').map(Number); if (sc.length === 2 && sc.every(n => n >= 0 && n < WIN)) { st.score = sc; $('s0').textContent = sc[0]; $('s1').textContent = sc[1]; } }   /* a match carried over from another mode */
+document.querySelectorAll('#pad .sh').forEach(b => { const i = ['throw', 'rebound', 'cut', 'two', 'side'].indexOf(b.dataset.s), n = NM[[1, 2, 3, 4, 5][i]]; const w = n.split(/[ -]/); b.innerHTML = w.length > 1 ? w[0] + (n.includes('-') ? '-' : '') + '<br>' + w.slice(1).join(' ') : n; });
+$('back').addEventListener('click', e => { if (EMB) { e.preventDefault(); post({t: 'back'}); } });
+$('menu').addEventListener('click', () => post({t: 'menu'}));
+$('mode').addEventListener('click', () => post({t: 'mode', sc: st.over ? null : st.score.slice()}));
+if (QP.get('mus') === '1') $('mus').hidden = false;
+$('mus').addEventListener('click', () => post({t: 'music'}));
+addEventListener('message', e => { const m = e.data; if (!m || !m.fl3dHost) return; if (m.t === 'music') $('mus').classList.toggle('on', !!m.on); if (m.t === 'pause') setPause(true); });
 const view = {yaw: 0, pitch: 0, drag: null};
 cv.addEventListener('pointerdown', e => { audio(); view.drag = {x: e.clientX, y: e.clientY, id: e.pointerId, moved: 0}; });
 cv.addEventListener('pointermove', e => { const d = view.drag; if (!d || d.id !== e.pointerId) return; const dx = e.clientX - d.x, dy = e.clientY - d.y; d.moved += Math.abs(dx) + Math.abs(dy); d.x = e.clientX; d.y = e.clientY; view.yaw -= dx * 0.006; view.pitch = THREE.MathUtils.clamp(view.pitch + dy * 0.004, -0.5, 0.6); });
@@ -533,30 +579,36 @@ function guidePath(dt) {
   }
   gGeo.setDrawRange(0, k); gGeo.attributes.position.needsUpdate = true;
 }
-function think(ai, k, dt) {
-  const b = st.ball;
+const runOf = p => p.sure ? 20 : p.cpu ? CPU_RUN : RUN;
+function homeOf(p) { if (p.role === 's') return {x: p.team ? 2.5 : -1.5, z: PANEL * 9.5}; const f = p.role === 'f'; return {x: f ? (p.team ? 1.4 : -1.2) : (p.team ? 2.2 : 0.6), z: PANEL * (f ? 7.6 : 11.4)}; }
+function reachSpot(p, pr) { const v = runOf(p); for (const s of pr.spots) { const d = Math.hypot(s.x - 0.35 - p.pos.x, s.z - p.pos.z); if (d / v <= s.t + 0.05) return s; } return null; }
+function think(ai, dt) {
+  const b = st.ball, k = ai.team;
   if (st.phase === 'rally' && b.live && b.by === 1 - k && b.wall) {
-    if (!ai.target || ai.retarget <= 0) { const pr = predict(); let best = null; for (const s of pr.spots) { const d = Math.hypot(s.x - 0.35 - ai.pos.x, s.z - ai.pos.z); if (d / (ai.sure ? 20 : 7.6) <= s.t + 0.05) { best = s; break; } } ai.target = best || pr.spots[pr.spots.length - 1] || null; ai.retarget = 0.25; ai.miss = ai.sure ? false : Math.random() < (AUTO ? 0.05 : 0.1); }
+    if (!ai.target || ai.retarget <= 0) { const pr = predict(); let best = reachSpot(ai, pr), mine = true;
+      const q = P.find(o => o.team === k && o !== ai);       /* doubles: one partner goes for it, the other covers his half of the court */
+      if (q && !ai.sure) { if (q.sure) mine = false; else if (q === P[0] && !AUTO) mine = !!best && (ai.role === 'b' ? best.z > PANEL * 9.5 : best.z <= PANEL * 9.5); else { const c = reachSpot(q, pr); mine = !!best && (!c || best.t < c.t || (best.t === c.t && P.indexOf(ai) < P.indexOf(q))) || (!best && !c && ai.role === 'b'); } }
+      ai.target = mine ? best || pr.spots[pr.spots.length - 1] || null : homeOf(ai); ai.retarget = 0.25; ai.miss = ai.sure ? false : Math.random() < (AUTO ? 0.05 : LVL.miss); }
     ai.retarget -= dt;
-  } else if (st.phase === 'rally' && b.by === k) { ai.target = {x: k ? 2.5 : -1.5, z: PANEL * 9.5}; }
-  if (ai.target && ai.throwT < 0 && !(ai.stun > 0) && st.phase === 'rally') { tmp.set(ai.target.x - 0.35 - ai.pos.x, 0, ai.target.z - ai.pos.z); const d = tmp.length(); ai.vel.lerp(tmp.normalize().multiplyScalar(d > 0.15 ? Math.min(ai.sure ? 20 : 7.6, d * (ai.sure ? 8 : 4)) : 0), 1 - Math.exp(-dt * (ai.sure ? 14 : 8))); }
+  } else if (st.phase === 'rally' && b.by === k) { ai.target = homeOf(ai); }
+  if (ai.target && ai.throwT < 0 && !(ai.stun > 0) && st.phase === 'rally') { const v = runOf(ai); tmp.set(ai.target.x - 0.35 - ai.pos.x, 0, ai.target.z - ai.pos.z); const d = tmp.length(); ai.vel.lerp(tmp.normalize().multiplyScalar(d > 0.15 ? Math.min(v, d * (ai.sure ? 8 : 4)) : 0), 1 - Math.exp(-dt * (ai.sure ? 14 : 8))); }
   else ai.vel.multiplyScalar(Math.exp(-dt * 8));
 }
 const tmp = new THREE.Vector3(), camPos = new THREE.Vector3(0, 3, 50), camLook = new THREE.Vector3(0, 2, 20);
 let last = performance.now();
 function step(dt) {
   for (let i = timers.length - 1; i >= 0; i--) { if ((timers[i].t -= dt) <= 0) { const f = timers[i].fn; timers.splice(i, 1); f(); } }
-  const b = st.ball, me = P[0], ai = P[1];
+  const b = st.ball, me = P[0];
   /* you: move with the stick or WASD */
   let ix = joy.x + ((keys.d || keys.arrowright) ? 1 : 0) - ((keys.a || keys.arrowleft) ? 1 : 0);
   let iz = joy.y + ((keys.s || keys.arrowdown) ? 1 : 0) - ((keys.w || keys.arrowup) ? 1 : 0);
   if (st.phase === 'serve') ix = iz = 0;
   const yaw = view.yaw, cs = Math.cos(yaw), sn = Math.sin(yaw);
   const mx = ix * cs + iz * sn, mz = -ix * sn + iz * cs;
-  const want = new THREE.Vector3(mx, 0, mz).clampLength(0, 1).multiplyScalar(7.2);
+  const want = new THREE.Vector3(mx, 0, mz).clampLength(0, 1).multiplyScalar(RUN);
   if (!AUTO && !me.sure) me.vel.lerp(want, 1 - Math.exp(-dt * 10));
   /* the computer: run to the best catch spot */
-  think(ai, 1, dt); if (AUTO || me.sure) think(me, 0, dt);
+  for (const p of P) if (p.cpu || AUTO || p.sure) think(p, dt);
   for (const p of P) {
     if (p.stun > 0) { p.stun -= dt; p.vel.multiplyScalar(0.8); }
     if (p.dash) { const dx = p.dash.x - p.pos.x, dz = p.dash.z - p.pos.z, d = Math.hypot(dx, dz); p.dash.t -= dt; if (d < 0.2 || p.dash.t <= 0) p.dash = null; else p.vel.set(dx / d * 13, 0, dz / d * 13); }
@@ -567,7 +619,7 @@ function step(dt) {
     if (p.throwT >= 0) { p.throwT += dt; if (p.hold && p.throwT >= 0.44) release(p);   /* the ball leaves as the cesta comes through toward the wall */ if (p.fake && p.throwT > 0.9) { p.fake = false; } if (p.throwT > 0.95) p.throwT = -1; }
     p.pose(dt);
   }
-  if (Math.hypot(me.pos.x - ai.pos.x, me.pos.z - ai.pos.z) < 1.2) { tmp.set(me.pos.x - ai.pos.x, 0, me.pos.z - ai.pos.z).setLength(0.6 * dt * 10); me.pos.add(tmp); ai.pos.sub(tmp); }
+  for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) { const a = P[i], c = P[j]; if (Math.hypot(a.pos.x - c.pos.x, a.pos.z - c.pos.z) < 1.2) { tmp.set(a.pos.x - c.pos.x, 0, a.pos.z - c.pos.z); if (tmp.lengthSq() < 1e-6) tmp.set(0.1, 0, 0); tmp.setLength(0.6 * dt * 10); a.pos.add(tmp); c.pos.sub(tmp); } }
   /* the ball */
   if (b.held) b.held.pocketWorld(b.p);
   else if (b.live) {
@@ -595,12 +647,11 @@ function step(dt) {
       }
       if (b.free) continue;
       /* catches */
-      if (b.wall) {
-        const rc = P[1 - b.by];
+      if (b.wall) for (const rc of P) { if (rc.team === b.by) continue;
         if (rc.throwT < 0 || rc.fake) { if (rc.stun > 0) continue;
-          rc.pocketWorld(tmp); const d = Math.hypot(b.p.x - (rc.pos.x + 0.35), b.p.z - rc.pos.z), dy = b.p.y;
+          const d = Math.hypot(b.p.x - (rc.pos.x + 0.35), b.p.z - rc.pos.z), dy = b.p.y;
           if (d < (rc.cpu ? 1.05 : rc.sure ? REACH + 1.2 : REACH) && dy < (rc.sure ? 3.6 : 2.6) && dy > 0.1) {
-            if ((rc.cpu || AUTO) ? !rc.miss : true) { rc.sure = false; rc.target = null; crack(0.8);
+            if ((rc.cpu || AUTO) ? !rc.miss : true) { rc.sure = false; rc.target = null; crack(0.8); P.forEach(o => { o.sure = false; }); $('speed').classList.remove('on');
               if (rc.cpu || AUTO) { rc.shot = ['throw', 'throw', 'rebound', 'cut', 'two', 'side'][(Math.random() * 6) | 0]; startThrow(rc, false); return; }
               /* you caught it: it sits in your cesta until you pick a shot (3 seconds, then it goes as a Throw) */
               $('speed').classList.remove('on'); rc.holding = true; b.held = rc; b.live = false; st.holdT = 3; return; }
@@ -609,6 +660,7 @@ function step(dt) {
       }
     }
   }
+  if (st.phase === 'rally' || st.phase === 'point') snap(dt);
   st.buffered = Math.max(0, st.buffered - dt);
   if (me.holding) { st.holdT -= dt; if (st.holdT <= 0) { me.holding = false; me.shot = 'throw'; startThrow(me, false); } }
   ball.position.copy(b.p);
@@ -662,7 +714,7 @@ function step(dt) {
   const portrait = innerHeight > innerWidth;
   const behind = st.ball.live || st.ball.held ? THREE.MathUtils.clamp(st.ball.p.z - me.pos.z, 0, 12) : 0;   /* pull back further when the ball goes past you */
   st.camBack = THREE.MathUtils.lerp(st.camBack || 0, behind, 1 - Math.exp(-dt * 2));
-  const dist = (portrait ? 15 : 12.5) + st.camBack * 0.3, hgt = (portrait ? 7.2 : 5.6) + st.camBack * 0.15;
+  const dist = (portrait ? 15 : 12.5) + (DBL ? 2.5 : 0) + st.camBack * 0.3, hgt = (portrait ? 7.2 : 5.6) + st.camBack * 0.15;
   const yw = view.yaw, pt = view.pitch;
   const tp = tmp.set(me.pos.x * 0.85 + Math.sin(yw) * dist, hgt + pt * 4, me.pos.z + Math.cos(yw) * dist);
   camPos.lerp(tp, 1 - Math.exp(-dt * 5));
@@ -673,7 +725,7 @@ function step(dt) {
 }
 function frame(now) {
   const dt = TEST ? 1 / 60 : Math.min(0.05, (now - last) / 1000); last = now;
-  if (P.length && !st.paused) step(dt);
+  if (P.length && !st.paused) { if (rep) runReplay(dt); else step(dt); }
   R.render(S, cam); requestAnimationFrame(frame);
 }
 function resize() { const w = innerWidth, h = innerHeight; R.setSize(w, h, false); cam.aspect = w / h; cam.fov = w < h ? 72 : 55; cam.updateProjectionMatrix(); }
@@ -684,14 +736,15 @@ addEventListener('resize', resize); resize();
   try {
     let M = {groupers: 'groupers.glb', peloteros: 'peloteros.glb', fans: ['fan-m1.glb', 'fan-m2.glb', 'fan-m3.glb', 'fan-w1.glb', 'fan-w2.glb', 'fan-w3.glb']}; try { const r = await fetch('models.json'); if (r.ok) M = Object.assign(M, await r.json()); } catch (e) {}
     const [g0, g1] = await Promise.all([loadG(M.groupers), loadG(M.peloteros)]);
-    const [r0, r1] = await Promise.all([makeRig(g0, 'groupers'), makeRig(g1, 'peloteros')]);
-    P = [new Player(r0, 0, false), new Player(r1, 1, true)];
+    if (DBL) { const [r0, r0b, r1, r1b] = [await makeRig(g0, 'groupers'), await makeRig(g0, 'groupers'), await makeRig(g1, 'peloteros'), await makeRig(g1, 'peloteros')];
+      P = [new Player(r0, 0, false, ME_BACK ? 'b' : 'f'), new Player(r0b, 0, true, ME_BACK ? 'f' : 'b'), new Player(r1, 1, true, 'f'), new Player(r1b, 1, true, 'b')]; }
+    else { const [r0, r1] = await Promise.all([makeRig(g0, 'groupers'), makeRig(g1, 'peloteros')]); P = [new Player(r0, 0, false), new Player(r1, 1, true)]; }
     addFans(M).catch(() => {});
     $('load').style.display = 'none'; placeForServe();
-    say(TN[0] + ' vs ' + TN[1], 'Tap Serve to start', 2.2);
+    say(TN[0] + ' vs ' + TN[1], 'Tap ' + NM[0] + ' to start', 2.2); post({t: 'ready'});
   } catch (e) { $('load').textContent = 'Could not load the players: ' + e.message; }
   window.__ready = 1;
 })();
 requestAnimationFrame(frame);
-window.__dbg = {ps: () => placeForServe(), simLand, V3: THREE.Vector3, zone: () => st.inZone, sl: (x, y) => serveLand(P[0].pocketWorld(new THREE.Vector3()), x, y), st, P: () => P, cam, view, run: n => { for (let i = 0; i < n; i++) step(1 / 60); }, log};
+window.__dbg = {rep: () => rep, startReplay, hist, ps: () => placeForServe(), simLand, V3: THREE.Vector3, zone: () => st.inZone, sl: (x, y) => serveLand(P[0].pocketWorld(new THREE.Vector3()), x, y), st, P: () => P, cam, view, run: n => { for (let i = 0; i < n; i++) { if (rep) runReplay(1 / 60); else step(1 / 60); } }, log};
 </script>

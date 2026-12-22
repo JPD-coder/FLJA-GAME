@@ -1022,11 +1022,13 @@ body.wiz.pv-setup #bar, body.wiz .app:has(#setup:not([hidden])) #bar { display: 
         <div><dt><i class="sw s3"></i>Dos Paredes &middot; Two-Wall</dt><dd>A kill shot. The ball hits the side wall first, around line 3, then the front wall. It comes off the front wall dead and drops short, first bouncing around lines 4 to 9, and angles away across the court toward the open side. Running it down is close to impossible. Where the Costado carries deep, the Dos Paredes dies short. It is the one side-wall shot in every mode.</dd></div>
         <div><dt><i class="sw s2"></i>Cortada &middot; Cut <small>(Pro, Cocktail)</small></dt><dd>Caught in the front of the court and thrown low and hard into the middle of the front wall. It bounces and tails sharply into the side wall, and the speed and tight angle make it very hard to reach.</dd></div>
         <div><dt><i class="sw s4"></i>Costado &middot; Side Wall <small>(Pro, Cocktail)</small></dt><dd>A stylish, difficult backhand. The ball hits the side wall first, high up the court by line 2, then the front wall. It kicks off the front wall and carries deep and low, first bouncing around lines 8 to 14 and often reaching the back wall, skidding along the floor down the side-wall half of the court. Where the Dos Paredes dies short, the Costado carries deep.</dd></div>
+        <div><dt>&#128165; Fight</dt><dd>Every player has it now, no code needed. Your player runs at the nearest opponent and swings his cesta. A player who is hit loses a step and can barely move or catch for a moment, so landing a hit first can win you the point. E on a keyboard.</dd></div>
+        <div><dt>&#9889; Speed</dt><dd>The sneaker. Every player has it now, no code needed. Tap it while the ball is coming to you and your player runs lightning fast to where it is going and always makes the catch on the first touch. Q on a keyboard.</dd></div>
       </dl>
-      <p class="guide-note">Each shot shows where it will go on the wall and floor; red means a fault. The aim moves slower on Easy pace and faster on Hard.</p>
+      <p class="guide-note">Each shot shows where it will go on the wall and floor; red means a fault. The aim moves slower on Easy pace and faster on Hard. In 3D View, Professional 360&#176; View and Cocktail Table the buttons sit the same way: Serve on its own until the serve is made, then the shots in a circle on the left with Fight and Speed in the middle, and the joystick on the right.</p>
       <h3>3. Run and Catch</h3>
       <p class="guide-p">Push the joystick under your right thumb to run: a nudge walks, a full push runs. You can also hold a finger on the court to run to that spot, or use the arrow keys on a keyboard. Any ball that passes one of your players is caught, from the floor up to a full stretch overhead, on the fly or after one bounce; only a ball well over his head goes by.</p>
-      <p class="guide-p"><b>3D View</b> (first in the mode list) plays the match on a real 3D fronton, one against one: the joystick is on the right and the shot buttons are in a circle on the left. Serve when the shadow on the floor turns green and lines 4 and 7 flash red. A ball you reach is caught and held in your cesta: tap a shot to throw it (three seconds, then it goes as a Throw), and with Aim on each shot&#8217;s ring shows where it will hit. Rebound&#8217;s ring rides up and down the front wall: let it go high and it carries to the back wall. The sneaker runs you to the ball and always makes the catch.</p>
+      <p class="guide-p"><b>3D View</b> (first in the mode list, and where every game starts) plays the match on a real 3D fronton, in singles or doubles: in doubles you play the court you picked and the computer plays your partner, who covers his half of the court. The joystick is on the right and the shot buttons are in a circle on the left. It uses your Play Settings (points, CPU, pace, sound and aim), and Menu, Mode, Music and Pause work as in Professional 360&#176; View. After each point the last few seconds play again in slow motion from a seat in the stands: tap anywhere to skip the replay. Serve when the shadow on the floor turns green and lines 4 and 7 flash red. A ball you reach is caught and held in your cesta: tap a shot to throw it (three seconds, then it goes as a Throw), and with Aim on each shot&#8217;s ring shows where it will hit. Rebound&#8217;s ring rides up and down the front wall: let it go high and it carries to the back wall. The sneaker runs you to the ball and always makes the catch.</p>
       <h3>4. Score</h3>
       <p class="guide-p">A match is played to 9 points unless you choose 15 or 21 in Play Settings. Every throw must hit the front wall above the low red line, and the wall is good all the way up to the gold line at its top. A ball that goes over the top of the front or back wall is out. Miss, or let the ball bounce twice, and the other team scores. Catch a ball off the back wall and it must go straight back in one motion: you have three seconds at Easy pace, two at Normal and one at Hard, or the point goes to the other team.</p>
       <h3>5. Music</h3>
@@ -1727,7 +1729,7 @@ window.FLFeedback = (function () {
     cfg.sv = 2;
     cfg.guide = true; cfg.target = 9; cfg.level = 'normal'; cfg.pace = 'standard'; cfg.singles = true;   // every visit opens on singles     // these always start here; they can be changed in Play Settings for the session
     cfg.comp = 'league'; cfg.pick = [0, 1];                       // every visit opens on Square Groupers vs Peloteros
-    cfg.view = 'aerial'; cfg.table = '4d';                        // every visit opens on Professional 360 View
+    cfg.view = 'aerial'; cfg.table = '3d';                        // every visit opens on 3D View
     cfg.lang = 'en';                                              // every version opens in English; Espa\u00f1ol is one tap away for the visit
     cfg.who = 'men'; cfg.whoT = ['men', 'men'];                    // and with men playing; each team picks Men, Women or Mixed for that visit
     if (cfg.names[0] === 'Green') cfg.names[0] = 'Square Groupers';
@@ -3569,7 +3571,7 @@ window.FLFeedback = (function () {
     var promo = !!PROMO || !!net.role; schClose();
     if (promo) { if (WZ && WZ.step === 1) wzShow(2); return; }
     CH.on = false; WZ.champ = false; cfg.youK = cfg.cpuK = 1; setComp('league'); cfg.pick = [0, 1]; picked = [true, true];
-    cfg.singles = true; cfg.level = 'easy'; cfg.pace = 'relaxed'; cfg.target = 7; cfg.table = '4d'; save(); track('school', 'first-match'); posterGo();
+    cfg.singles = true; cfg.level = 'easy'; cfg.pace = 'relaxed'; cfg.target = 7; cfg.table = '3d'; save(); track('school', 'first-match'); posterGo();
   }
   function schTick(now) {
     if (!SCH) return; SCH.raf = requestAnimationFrame(schTick);
@@ -3971,6 +3973,7 @@ window.FLFeedback = (function () {
   var CHEATS = { fight: ['\ud83d\udca5', 'Fight Unlocked', 'The KAPOW button on your pad (E on a keyboard). Your player runs at the opponent about to field the ball and swings his cesta for 3 seconds: keep tapping to keep fighting. A player being hit can barely move or catch, so landing a hit first can win you the point.'],
     speed: ['\u2744', 'Speed Unlocked', 'The sneaker \u26a1 button under Serve (Q on a keyboard). Your player runs, lightning fast, to where the opponent\u2019s ball is going to land. Keep tapping and he keeps bouncing around the four walls of the fronton at lightning speed.'] };
   function cheatOn(n) {
+    return true;                                                     // Fight and Speed are standard buttons now: every player has them, no code needed
     var w = 'FL_' + n.toUpperCase() + '_ON'; if (window[w]) return true;
     try { if (localStorage.getItem('flja-' + n) === '1') return (window[w] = true); } catch (e) { /* storage blocked */ }
     try { if (sessionStorage.getItem('flja-' + n) === '1') return (window[w] = true); } catch (e) { /* storage blocked */ }
@@ -4025,7 +4028,7 @@ window.FLFeedback = (function () {
     var hit = [].some.call(document.querySelectorAll('.wz-vs b, .pm-vs, .vs'), function (v) {    // by position: on some screens another layer sits over the VS
       var r = v.getBoundingClientRect(); return r.width > 0 && e.clientX >= r.left - 8 && e.clientX <= r.right + 8 && e.clientY >= r.top - 8 && e.clientY <= r.bottom + 8;
     });
-    if (!hit) return;
+    if (!hit || true) return;                                    // no code box any more: Fight and Speed are always on
     var now = Date.now(); if (now - vsTap < 500) { vsTap = 0; codeBox(); } else vsTap = now;
   });
   fightPaint();
@@ -4045,11 +4048,32 @@ window.FLFeedback = (function () {
   };
   /* Cocktail Table: the same match and the same settings, played on the flat top-down table. It covers the page until Menu or Mode */
   /* 3D View: the match opens on its own 3D page (a real 3D fronton, the players in 3D); Back there comes back here */
-  function open3D() {
+  var FL3D = { on: false, ok: false, tm: 0 };
+  function open3D(score) {
     var tm = [0, 1].map(function (t) { var r = ROSTER[cfg.pick[t]] || ROSTER[t], k = r.kit || {}, nk = k.nk || {}; return { n: cfg.names[t] || r.name, c: nk.helm || r.ui || k.jersey || '#f2efe6' }; });
+    if (window.FLFeedback) window.FLFeedback.played('3d');
     track('start', (cfg.singles ? 'singles' : 'doubles') + '.' + cfg.comp + '.3d');
-    location.href = 'pro360-3d/index.html?t0=' + encodeURIComponent(tm[0].n) + '&t1=' + encodeURIComponent(tm[1].n) + '&c0=' + encodeURIComponent(tm[0].c) + '&c1=' + encodeURIComponent(tm[1].c) + '&to=' + (cfg.target || 7);
+    var se = cfg.seats || [1, 0], me = se[0] ? 'f' : se[1] ? 'b' : 'f';   // in doubles you play the court you picked; the CPU plays your partner
+    var q = 't0=' + encodeURIComponent(tm[0].n) + '&t1=' + encodeURIComponent(tm[1].n) + '&c0=' + encodeURIComponent(tm[0].c) + '&c1=' + encodeURIComponent(tm[1].c) + '&to=' + (cfg.target || 7) +
+      '&d=' + (cfg.singles ? 0 : 1) + '&me=' + me + '&lv=' + (cfg.level || 'normal') + '&pc=' + (PACE[cfg.pace] || 0.88) + '&snd=' + (cfg.sound ? 1 : 0) + '&aim=' + (cfg.guide !== false ? 1 : 0) +
+      '&nm=' + encodeURIComponent(shotNames().join('|')) + (score ? '&sc=' + score.join('-') : '');
+    var fr = $('fl3d');
+    if (!fr) { fr = document.createElement('iframe'); fr.id = 'fl3d'; fr.title = '3D View'; fr.setAttribute('allow', 'autoplay; fullscreen'); fr.style.cssText = 'position:fixed;left:0;top:0;width:100vw;height:100vh;height:100dvh;border:0;z-index:2147483000;background:#07090b'; document.body.appendChild(fr); }
+    fr.hidden = false; fr.src = 'pro360-3d/index.html?' + q + '&emb=1' + (window.FL_MUSIC ? '&mus=1' : ''); FL3D.on = true; FL3D.ok = false;
+    clearTimeout(FL3D.tm); FL3D.tm = setTimeout(function () { if (FL3D.on && !FL3D.ok) location.href = 'pro360-3d/index.html?' + q; }, 12000);   // if this page cannot hold it, open it on its own
   }
+  function close3D() { var fr = $('fl3d'); FL3D.on = false; clearTimeout(FL3D.tm); if (fr) { fr.src = 'about:blank'; fr.hidden = true; } }
+  window.addEventListener('message', function (e) {
+    var fr = $('fl3d'), m = e.data; if (!fr || !m || !m.fl3d || e.source !== fr.contentWindow) return;
+    var tell = function (o) { try { fr.contentWindow.postMessage(Object.assign({ fl3dHost: 1 }, o), '*'); } catch (er) { /* closed */ } };
+    if (m.t === 'alive' || m.t === 'ready') FL3D.ok = true;
+    else if (m.t === 'point') pmPoint(m.w);
+    else if (m.t === 'win') { chOver(m.w === 0, m.sc); if (CH.on) setTimeout(close3D, 2300); }   // the bracket shows next
+    else if (m.t === 'menu') { close3D(); PM.on = false; startDemo(); wzHome(); }
+    else if (m.t === 'back') { close3D(); goBack(); }
+    else if (m.t === 'mode') { close3D(); cfg.table = '4d'; save(); openTable(m.sc || undefined); }   // on to Pro 360, same match
+    else if (m.t === 'music' && window.FL_MUSIC) { musToggle(); setTimeout(function () { tell({ t: 'music', on: !!spLive }); }, 600); }
+  });
   function openTable(score) {
     if (window.FLFeedback) window.FLFeedback.played('table');
     var tblTeam = function (t) { var r = ROSTER[cfg.pick[t]] || ROSTER[t], k = r.kit || {}, nk = k.nk || {};
@@ -6475,9 +6499,10 @@ window.Table = (function () {
     else if (vw > vh) { W = Math.min(vw, Math.round(vh * 0.52)); H = vh; ox = Math.round((vw - W) / 2); }
     else { W = vw; H = vh; }
     cv.width = Math.round(vw * dpr); cv.height = Math.round(vh * dpr); cv.style.width = vw + 'px'; cv.style.height = vh + 'px';
-    var wallH = Math.max(46, H * 0.07), barH = Math.max(140, Math.min(190, H * 0.19)), backH = Math.max(10, H * 0.018), side = 5;
+    var wallH = Math.max(46, H * 0.07), barH = Math.max(150, Math.min(250, H * 0.27)), backH = Math.max(10, H * 0.018), side = 5;
     L = { wallH: wallH, barH: barH, backH: backH, side: side, cx: side, cw: W - side * 2, cy: wallH, ch: H - wallH - barH - backH };
-    L.u = L.ch / (C.FRONT - C.BACK); L.barY = H - barH; L.jr = Math.min(barH * 0.36, W * 0.135); L.jx = W / 2; L.jy = L.barY + barH / 2 + 2;
+    L.u = L.ch / (C.FRONT - C.BACK); L.barY = H - barH; L.jr = Math.min(barH * 0.3, W * 0.15); L.jx = W - L.jr - 18; L.jy = H - L.jr - 16;   /* the 3D View's pad: the shots in a circle, Fight and Speed in the middle, Serve on its own; the joystick on the right */
+    L.pk = Math.min((W - 2 * L.jr - 36) / 320, (barH - 6) / 300); L.pox = 6; L.poy = H - 4;
     var sw = W / 2 - L.jr - 10; L.br = Math.min(barH * 0.215, sw * 0.24);
     L.tw = Math.max(30, Math.min(52, W * 0.086)); L.th = wallH * 0.6;
     bg = null; tune();
@@ -6486,14 +6511,9 @@ window.Table = (function () {
   function Xz(z) { return L.cx + z * L.cw; }                           // the side wall is on the left
   function toLogical(e) { return turn === 1 ? { x: vh - e.clientY, y: e.clientX } : turn === 2 ? { x: e.clientY, y: vw - e.clientX } : { x: e.clientX - ox, y: e.clientY }; }
   function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.lineTo(x + w - r, y); c.quadraticCurveTo(x + w, y, x + w, y + r); c.lineTo(x + w, y + h - r); c.quadraticCurveTo(x + w, y + h, x + w - r, y + h); c.lineTo(x + r, y + h); c.quadraticCurveTo(x, y + h, x, y + h - r); c.lineTo(x, y + r); c.quadraticCurveTo(x, y, x + r, y); c.closePath(); }
-  function btnPos(i) {
-    if (BTNS[i].s === 'F' || BTNS[i].s === 'Z') {                  // Fight (left) and Speed (right): in the gap on the bottom row between the joystick and Rebound (left) or Side Wall (right)
-      var sd = BTNS[i].side, sw0 = W / 2 - L.jr - 10, cx0 = sd < 0 ? sw0 / 2 + 2 : W - sw0 / 2 - 2, jEdge = W / 2 + sd * L.jr;
-      var a0 = cx0 - sd * L.br, gap = Math.abs(jEdge - a0), fr = Math.min(L.br * 0.56, gap / 2 - 3);
-      return { x: (a0 + jEdge) / 2, y: L.barY + L.barH * 0.74, r: fr };
-    }
-    var left = i < 3, k = i % 3, sw = W / 2 - L.jr - 10, r = L.br, cxs = left ? sw / 2 + 2 : W - sw / 2 - 2, y1 = L.barY + L.barH * 0.3, y2 = L.barY + L.barH * 0.74;
-    return k === 0 ? { x: cxs - r * 1.12, y: y1, r: r } : k === 1 ? { x: cxs + r * 1.12, y: y1, r: r } : { x: cxs, y: y2, r: r }; }
+  var PADXY = { 0: [160, 128], 1: [252, 205], 2: [160, 248], 3: [47, 87], 4: [68, 205], 5: [273, 87], 6: [122, 128], 7: [198, 128] };   // Serve, Throw, Rebound, Two-Wall, Cut, Side Wall, Fight, Speed
+  function btnPos(i) { var c = PADXY[i], r = i === 0 ? 48 : i >= 6 ? 31 : 39; return { x: L.pox + c[0] * L.pk, y: L.poy - c[1] * L.pk, r: r * L.pk }; }
+  function cShown(i) { var sv = !game || game.phase !== 'rally'; return BTNS[i].s === -1 ? sv : !sv; }   // Serve on its own; in the rally the shots, Fight and Speed
   function topPos(i) { var g = 4, x = i < 3 ? 4 + i * (L.tw + g) : W - 4 - (5 - i) * L.tw - (4 - i) * g; return { x: x, y: (L.wallH - L.th) / 2 - 1, w: L.tw, h: L.th }; }   // Menu and Mode far left, Music and Pause far right
 
   /* ---- the table itself, painted once per layout ---- */
@@ -6590,12 +6610,12 @@ window.Table = (function () {
 
   /* ---- input ---- */
   var ptrs = {};
-  function fightOK() { if (window.FL_FIGHT_ON) return true; try { return localStorage.getItem('flja-fight') === '1' || sessionStorage.getItem('flja-fight') === '1'; } catch (e) { return false; } }   // Fight is a secret: it exists only after the code has been entered
-  function cheatOK(n) { if (window['FL_' + n.toUpperCase() + '_ON']) return true; try { return localStorage.getItem('flja-' + n) === '1' || sessionStorage.getItem('flja-' + n) === '1'; } catch (e) { return false; } }
-  function btnAt(p) { for (var i = 0; i < BTNS.length; i++) { if ((BTNS[i].s === 'F' && !fightOK()) || (BTNS[i].s === 'Z' && !cheatOK('speed'))) continue; var b = btnPos(i); if (Math.hypot(p.x - b.x, p.y - b.y) < b.r + 5) return i; } return -1; }
+  function fightOK() { return true; if (window.FL_FIGHT_ON) return true; try { return localStorage.getItem('flja-fight') === '1' || sessionStorage.getItem('flja-fight') === '1'; } catch (e) { return false; } }   // Fight is a secret: it exists only after the code has been entered
+  function cheatOK(n) { return true; if (window['FL_' + n.toUpperCase() + '_ON']) return true; try { return localStorage.getItem('flja-' + n) === '1' || sessionStorage.getItem('flja-' + n) === '1'; } catch (e) { return false; } }
+  function btnAt(p) { for (var i = 0; i < BTNS.length; i++) { if (!cShown(i)) continue; var b = btnPos(i); if (Math.hypot(p.x - b.x, p.y - b.y) < b.r + 5) return i; } return -1; }
   function topAt(p) { if (p.y > L.wallH + 6) return -1; for (var i = 0; i < TOP.length; i++) { var b = topPos(i); if (p.x >= b.x - 3 && p.x <= b.x + b.w + 3) return i; } return -1; }
   function courtPt(p) { return { x: Math.max(C.PMIN, Math.min(C.PMAX, C.FRONT - (p.y - L.cy) / L.u)), z: Math.max(0.08, Math.min(0.92, (p.x - L.cx) / L.cw)) }; }
-  function setJoy(p) { var dx = (p.x - joy.ox) / L.jr, dy = (p.y - joy.oy) / L.jr, m = Math.hypot(dx, dy); if (m > 1) { joy.ox += (dx - dx / m) * L.jr; joy.oy += (dy - dy / m) * L.jr; dx /= m; dy /= m; } joy.x = dx; joy.y = dy; }   // the stick's centre is wherever the thumb came down, and it follows a thumb that drags past the rim, so the thumb never loses it
+  function setJoy(p) { var dx = (p.x - joy.ox) / L.jr, dy = (p.y - joy.oy) / L.jr, m = Math.hypot(dx, dy); if (m > 1) { dx /= m; dy /= m; } joy.x = dx; joy.y = dy; }   // the stick's centre is wherever the thumb came down, and it follows a thumb that drags past the rim, so the thumb never loses it
   function fire(i) { pressed = i; pressT = T; if (BTNS[i].s === 'Z') { if (!paused && !tip && mode === 'play') speedReq = true; return; } if (BTNS[i].s === 'F') { if (!paused && !tip && mode === 'play') fightReq = true; return; } if (!holding() || paused) { tone(120, 0.05, 'sine', 0.05); return; } var s = BTNS[i].s, serve = game.flags.serve; if (serve ? s === -1 : s >= 0) throwReq = serve ? 0 : s; else tone(120, 0.05, 'sine', 0.05); }
   function topDo(i) { topHit = i; topT = T; var k = TOP[i].k, h = O.hooks || {};
     if (k === 'pause') { if (mode === 'play') paused = !paused; }
@@ -6612,7 +6632,7 @@ window.Table = (function () {
     if (tip) { tip = false; return; }
     if (adv.on) { if (adv.t > 0.3) adv.t = 0.3; return; }                    // a tap sends the sponsor card back to the floor
     if (paused) { paused = false; return; }
-    if (p.y >= L.barY) { var b = btnAt(p); if (b >= 0) { fire(b); return; } if (Math.abs(p.x - L.jx) < W / 2 - L.br * 4.4 || Math.hypot(p.x - L.jx, p.y - L.jy) < L.jr * 1.5) { joy.id = e.pointerId; joy.ox = p.x; joy.oy = p.y; joy.x = joy.y = 0; target = null; } return; }
+    if (p.y >= L.barY) { var b = btnAt(p); if (b >= 0) { fire(b); return; } if (p.x > W * 0.5) { joy.id = e.pointerId; joy.ox = L.jx; joy.oy = L.jy; setJoy(p); target = null; } return; }
     if (p.y > L.cy) { ptrs[e.pointerId] = 1; tapT = T; var c = courtPt(p); target = c; lastZ = c.z; }
   }
   function move(e) { if (!running) return; if (e.pointerId === joy.id) { e.preventDefault(); setJoy(toLogical(e)); return; } if (!ptrs[e.pointerId]) return; e.preventDefault(); var c = courtPt(toLogical(e)); target = c; lastZ = c.z; }
@@ -6680,19 +6700,18 @@ window.Table = (function () {
   }
   function drawControls() {
     var me = holding() && !paused, serve = game && game.flags.serve, i, fIdx = [];
-    for (i = 0; i < BTNS.length; i++) {
-      if (BTNS[i].s === 'F' || BTNS[i].s === 'Z') { if (BTNS[i].s === 'F' ? fightOK() : cheatOK('speed')) fIdx.push(i); continue; }           // the Fight buttons are drawn after the joystick
-      var b = btnPos(i), s = BTNS[i].s, col = s < 0 ? '#ffffff' : SHOTCOL[s], on = me && (serve ? s < 0 : s >= 0), hit = pressed === i && T - pressT < 0.18;
-      ctx.globalAlpha = on ? 1 : 0.3; ctx.save(); if (on) { ctx.shadowColor = s < 0 && serveOK ? '#ff2a1a' : col; ctx.shadowBlur = 10 + 6 * Math.sin(T * 7); } ctx.fillStyle = col; ctx.beginPath(); ctx.arc(b.x, b.y, b.r * (hit ? 0.9 : 1), 0, 6.3); ctx.fill(); ctx.restore();
-      if (s < 0) { ctx.strokeStyle = '#e0392c'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(b.x, b.y, b.r - 2.5, 0, 6.3); ctx.stroke(); }
-      var nm = String(O.names[s + 1]).toUpperCase().split(/[\s-]+/).slice(0, 2), ml = Math.max(nm[0].length, (nm[1] || '').length), fs = Math.max(7, Math.min(b.r * 0.4, b.r * 1.75 / (ml * 0.64))); ctx.fillStyle = s === 4 ? '#fff' : '#0b0c0f'; ctx.font = '900 ' + fs + 'px system-ui,Arial,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    for (i = 0; i < BTNS.length; i++) { if (!cShown(i)) continue;
+      if (BTNS[i].s === 'F' || BTNS[i].s === 'Z') { fIdx.push(i); continue; }           // the Fight buttons are drawn after the joystick
+      var b = btnPos(i), s = BTNS[i].s, col = s < 0 ? '#ff3b30' : SHOTCOL[s], on = me && (serve ? s < 0 : s >= 0), hit = pressed === i && T - pressT < 0.18;   // the same look as 3D View
+      ctx.globalAlpha = on ? 1 : 0.75; ctx.save(); if (on) { ctx.shadowColor = col; ctx.shadowBlur = 10 + 6 * Math.sin(T * 7); } ctx.fillStyle = hit ? col : s < 0 ? 'rgba(224,57,44,.38)' : on ? 'rgba(0,0,0,.35)' : 'rgba(10,11,15,.55)'; ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, 6.3); ctx.fill(); ctx.restore();
+      ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(b.x, b.y, b.r - 1.5, 0, 6.3); ctx.stroke();
+      var nm = String(O.names[s + 1]).split(/[\s-]+/).slice(0, 2), ml = Math.max(nm[0].length, (nm[1] || '').length), fs = Math.max(7, Math.min(b.r * (s < 0 ? 0.36 : 0.32), b.r * 1.7 / (ml * 0.6))); ctx.fillStyle = hit ? '#0b0c0f' : s < 0 ? '#fff' : col; ctx.font = '800 ' + fs + 'px system-ui,Arial,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       nm.forEach(function (ln, k) { ctx.fillText(ln, b.x, b.y + (k - (nm.length - 1) / 2) * fs * 1.05); }); ctx.globalAlpha = 1; }
-    ctx.fillStyle = 'rgba(10,11,15,.7)'; ctx.strokeStyle = 'rgba(242,239,230,.5)'; ctx.lineWidth = 2; ctx.beginPath(); var JX = joy.id != null ? joy.ox : L.jx, JY = joy.id != null ? joy.oy : L.jy; ctx.arc(JX, JY, L.jr, 0, 6.3); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = 'rgba(242,239,230,.35)'; var q = L.jr * 0.82; [[0, -q, 0], [q, 0, 1.57], [0, q, 3.14], [-q, 0, 4.71]].forEach(function (a) { ctx.save(); ctx.translate(JX + a[0], JY + a[1]); ctx.rotate(a[2]); ctx.beginPath(); ctx.moveTo(0, -5); ctx.lineTo(5, 3); ctx.lineTo(-5, 3); ctx.closePath(); ctx.fill(); ctx.restore(); });
-    ctx.save(); ctx.shadowColor = '#ff3a2a'; ctx.shadowBlur = joy.id != null ? 14 : 4; ctx.fillStyle = '#e0261c'; ctx.beginPath(); ctx.arc(JX + joy.x * L.jr * 0.6, JY + joy.y * L.jr * 0.6, L.jr * 0.42, 0, 6.3); ctx.fill(); ctx.restore();
+    ctx.fillStyle = 'rgba(10,11,15,.55)'; ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 2; ctx.beginPath(); var JX = L.jx, JY = L.jy; ctx.arc(JX, JY, L.jr, 0, 6.3); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.beginPath(); ctx.arc(JX + joy.x * L.jr * 0.613, JY + joy.y * L.jr * 0.613, L.jr * 0.403, 0, 6.3); ctx.fill();
     fIdx.forEach(function (i) {                                       // Fight: red, and pulsing while the fight is on (tap again to keep it going)
         var fb = btnPos(i), zB = BTNS[i].s === 'Z', fon = game && game.players.some(function (q) { return q.human && (zB ? q.speedT : q.fightT) > game.t; }), fp = fon ? 0.5 + 0.5 * Math.sin(T * 12.5) : 0, fh = pressed === i && T - pressT < 0.18;
-        var fz = Math.min(L.jr * 0.84, fb.r * 1.75) * (fh ? 0.88 : 1 + 0.12 * fp);   // sized to the gap it sits in, so it never touches the joystick or the button beside it;                // the \ud83d\udca5 symbol, as big as the joystick ball
+        var fz = fb.r * 1.16 * (fh ? 0.88 : 1 + 0.12 * fp); ctx.fillStyle = 'rgba(10,11,15,.55)'; ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(fb.x, fb.y, fb.r, 0, 6.3); ctx.fill(); ctx.stroke();   // sized to the gap it sits in, so it never touches the joystick or the button beside it;                // the \ud83d\udca5 symbol, as big as the joystick ball
         ctx.save(); ctx.globalAlpha = mode === 'play' && !paused ? 1 : 0.4; ctx.shadowColor = zB ? '#7fd8ff' : '#ff3a2a'; ctx.shadowBlur = 5 + 14 * fp; ctx.font = fz + 'px system-ui,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; if (zB) { if (SNK.complete && SNK.naturalWidth) ctx.drawImage(SNK, fb.x - fz * 0.6, fb.y - fz * 0.6, fz * 1.2, fz * 1.2); } else if (KPW.complete && KPW.naturalWidth) ctx.drawImage(KPW, fb.x - fz * 0.6, fb.y - fz * 0.6, fz * 1.2, fz * 1.2); ctx.restore();
     });
   }
@@ -6845,20 +6864,14 @@ window.Table = (function (T2) {
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.width = W + 'px'; cv.style.height = H + 'px';
     var tall = H >= W, m = Math.min(W, H);
     L = { tall: tall, top: sat + 6, jr: Math.max(46, Math.min(66, m * 0.155)), br: Math.max(34, Math.min(42, m * 0.1)), sr: Math.max(22, Math.min(27, m * 0.064)) };
-    L.jx = sal + L.jr + Math.max(18, W * 0.05); L.jy = H - sab - L.jr - Math.max(40, H * 0.07);
-    L.bx = W - sar - L.br - Math.max(22, W * 0.06); L.by = H - sab - L.br - Math.max(64, H * 0.09);
+    L.jr = 62; L.jx = W - sar - 22 - L.jr; L.jy = H - sab - 22 - L.jr;   /* the 3D View's pad: the shots in a circle, Fight and Speed in the middle, Serve on its own; the joystick on the right */
+    L.pk = H <= 360 ? 0.85 : W <= 520 ? 0.75 : 1; L.pox = sal + 6; L.poy = H - sab - 6;
     L.f = Math.max(H * 0.8, W * 0.62); L.hz = tall ? H * 0.34 : H * 0.36;
     tune();
   }
   function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.lineTo(x + w - r, y); c.quadraticCurveTo(x + w, y, x + w, y + r); c.lineTo(x + w, y + h - r); c.quadraticCurveTo(x + w, y + h, x + w - r, y + h); c.lineTo(x + r, y + h); c.quadraticCurveTo(x, y + h, x, y + h - r); c.lineTo(x, y + r); c.quadraticCurveTo(x, y, x + r, y); c.closePath(); }
-  function btnPos(i) {                                               /* serve stands alone; after it the shots fan out, and fight and speed take the serve's place */
-    var s = BTNS[i].s, ch = cheats(), both = fightOK() && cheatOK('speed');
-    if (s === 'F') return both ? { x: L.bx - L.br * 0.6, y: L.by, r: L.br * 0.56 } : { x: L.bx, y: L.by, r: L.br * 0.72 };
-    if (s === 'Z') return both ? { x: L.bx + L.br * 0.6, y: L.by, r: L.br * 0.56 } : { x: L.bx, y: L.by, r: L.br * 0.72 };
-    if (i === 0) return { x: L.bx, y: L.by, r: L.br };
-    var slot = ch ? [7, 1, 2, 3, 4].indexOf(i) : [1, 2, 3, 4].indexOf(i), a = (ch ? [72, 110, 148, 186, 224] : [95, 138, 181, 224])[slot] * Math.PI / 180, R = L.br + L.sr + (ch ? 24 : 12);
-    return { x: L.bx + Math.cos(a) * R, y: L.by - Math.sin(a) * R, r: L.sr };
-  }
+  var PADXY = { 0: [160, 128], 1: [160, 248], 2: [47, 87], 3: [68, 205], 4: [273, 87], 5: [122, 128], 6: [198, 128], 7: [252, 205] };   // Serve, Rebound, Two-Wall, Cut, Side Wall, Fight, Speed, Throw
+  function btnPos(i) { var c = PADXY[i], r = i === 0 ? 48 : i === 5 || i === 6 ? 31 : 39; return { x: L.pox + c[0] * L.pk, y: L.poy - c[1] * L.pk, r: r * L.pk }; }
   function topPos(i) {
     var k = TOP[i].k, y = L.top;
     if (k === 'pause') return { x: W - 8 - 36, y: y, w: 36, h: 36, round: 1 };
@@ -6944,13 +6957,13 @@ window.Table = (function (T2) {
   }
 
   /* ---- input ---- */
-  function fightOK() { if (window.FL_FIGHT_ON) return true; try { return localStorage.getItem('flja-fight') === '1' || sessionStorage.getItem('flja-fight') === '1'; } catch (e) { return false; } }
-  function cheatOK(n) { if (window['FL_' + n.toUpperCase() + '_ON']) return true; try { return localStorage.getItem('flja-' + n) === '1' || sessionStorage.getItem('flja-' + n) === '1'; } catch (e) { return false; } }
+  function fightOK() { return true; if (window.FL_FIGHT_ON) return true; try { return localStorage.getItem('flja-fight') === '1' || sessionStorage.getItem('flja-fight') === '1'; } catch (e) { return false; } }
+  function cheatOK(n) { return true; if (window['FL_' + n.toUpperCase() + '_ON']) return true; try { return localStorage.getItem('flja-' + n) === '1' || sessionStorage.getItem('flja-' + n) === '1'; } catch (e) { return false; } }
   function cheats() { return fightOK() || cheatOK('speed'); }
   function shown(i) { var s = BTNS[i].s, sv = !game || game.phase !== 'rally'; if (s === 'F') return !sv && fightOK(); if (s === 'Z') return !sv && cheatOK('speed'); if (i === 0) return sv || !cheats(); if (i === 7) return !sv && cheats(); return !sv; }
   function btnAt(p) { for (var i = 0; i < BTNS.length; i++) { if (!shown(i)) continue; var b = btnPos(i); if (Math.hypot(p.x - b.x, p.y - b.y) < b.r + 6) return i; } return -1; }
   function topAt(p) { for (var i = 0; i < TOP.length; i++) { var b = topPos(i); if (p.x >= b.x - 4 && p.x <= b.x + b.w + 4 && p.y >= b.y - 4 && p.y <= b.y + b.h + 4) return i; } return -1; }
-  function setJoy(p) { var dx = (p.x - joy.ox) / L.jr, dy = (p.y - joy.oy) / L.jr, m = Math.hypot(dx, dy); if (m > 1) { joy.ox += (dx - dx / m) * L.jr; joy.oy += (dy - dy / m) * L.jr; dx /= m; dy /= m; } joy.x = dx; joy.y = dy; }
+  function setJoy(p) { var dx = (p.x - joy.ox) / L.jr, dy = (p.y - joy.oy) / L.jr, m = Math.hypot(dx, dy); if (m > 1) { dx /= m; dy /= m; } joy.x = dx; joy.y = dy; }
   function fire(i) {
     pressed = i; pressT = T; var s = BTNS[i].s;
     if (s === 'Z') { if (!paused && !tip && mode === 'play') speedReq = true; return; }
@@ -6976,7 +6989,7 @@ window.Table = (function (T2) {
     if (paused) { paused = false; return; }
     if (rep) { rep = null; return; }
     var b = btnAt(p); if (b >= 0) { fire(b); return; }
-    if (p.x < W * 0.6 && p.y > H * 0.58) { joy.id = e.pointerId; joy.ox = p.x; joy.oy = p.y; joy.x = joy.y = 0; }
+    if (p.x > W * 0.5 && p.y > H * 0.45) { joy.id = e.pointerId; joy.ox = L.jx; joy.oy = L.jy; setJoy(p); }   // the joystick is on the right, as in 3D View
     else { if (T - rot.t < 0.32) orbT = Math.round(orb / 6.2832) * 6.2832; rot.id = e.pointerId; rot.x = p.x; rot.t = T; }
   }
   function move(e) { if (!running) return; if (e.pointerId === joy.id) { e.preventDefault(); setJoy({ x: e.clientX, y: e.clientY }); } else if (e.pointerId === rot.id) { e.preventDefault(); orbT -= (e.clientX - rot.x) * 6.2832 / Math.max(320, W * 1.15); rot.x = e.clientX; } }
@@ -7245,17 +7258,18 @@ window.Table = (function (T2) {
   }
   function drawControls() {
     var serve = !game || game.phase !== 'rally', hold = holding() && !paused && !rep, i;
-    ctx.fillStyle = 'rgba(255,255,255,.10)'; ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 1.5; var jx = joy.id != null ? joy.ox : L.jx, jy = joy.id != null ? joy.oy : L.jy;
+    ctx.fillStyle = 'rgba(255,255,255,.06)'; ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 2; var jx = L.jx, jy = L.jy;
     ctx.beginPath(); ctx.arc(jx, jy, L.jr, 0, 6.3); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = 'rgba(255,255,255,.92)'; ctx.beginPath(); ctx.arc(jx + joy.x * L.jr * 0.72, jy + joy.y * L.jr * 0.72, L.jr * 0.42, 0, 6.3); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.beginPath(); ctx.arc(jx + joy.x * L.jr * 0.613, jy + joy.y * L.jr * 0.613, L.jr * 0.403, 0, 6.3); ctx.fill();
     for (i = 0; i < BTNS.length; i++) { if (!shown(i)) continue; var b = btnPos(i), s = BTNS[i].s, hit = pressed === i && T - pressT < 0.16, live, col, lab;
-      if (s === 'F' || s === 'Z') { var im = T2 && (s === 'F' ? T2.KPW : T2.SNK); ctx.fillStyle = 'rgba(7,8,12,.6)'; ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, 6.3); ctx.fill(); if (ok(im)) ctx.drawImage(im, b.x - b.r * 0.9, b.y - b.r * 0.9, b.r * 1.8, b.r * 1.8); else { ctx.fillStyle = '#fff'; ctx.font = '900 10px ' + BODY; ctx.textAlign = 'center'; ctx.fillText(s === 'F' ? 'POW' : 'RUN', b.x, b.y); } continue; }
+      if (s === 'F' || s === 'Z') { var im = T2 && (s === 'F' ? T2.KPW : T2.SNK); ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, 6.3); ctx.fill(); ctx.stroke(); if (ok(im)) ctx.drawImage(im, b.x - b.r * 0.69, b.y - b.r * 0.69, b.r * 1.39, b.r * 1.39); else { ctx.fillStyle = '#fff'; ctx.font = '900 10px ' + BODY; ctx.textAlign = 'center'; ctx.fillText(s === 'F' ? 'POW' : 'RUN', b.x, b.y); } continue; }
       if (i === 0) { live = hold; col = serve ? (serveOK ? '#ff2a1a' : '#f2efe6') : SHOTCOL[0]; lab = serve || !game ? O.names[0] : O.names[1]; }
       else { live = hold && !serve; col = SHOTCOL[s]; lab = O.names[s + 1]; }
       if (i === 0 && serve && !holding()) live = false;
-      ctx.globalAlpha = live ? 1 : 0.6; ctx.fillStyle = hit ? col : live ? 'rgba(7,8,12,.5)' : 'rgba(7,8,12,.3)'; ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, 6.3); ctx.fill();
-      ctx.strokeStyle = col; ctx.lineWidth = i === 0 ? 3.5 : 2.5; ctx.stroke();
-      ctx.fillStyle = hit ? '#0b0c0f' : '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; var parts = String(lab).split(/[ -]/), fs = i === 0 ? 18 : 12;
+      var sv0 = i === 0 && (serve || !game); if (sv0) col = '#ff3b30';   // the same look as 3D View: a colored ring and colored name, Serve in red
+      ctx.globalAlpha = live ? 1 : 0.75; ctx.save(); if (live) { ctx.shadowColor = col; ctx.shadowBlur = 14; } ctx.fillStyle = hit ? col : sv0 ? 'rgba(224,57,44,.38)' : live ? 'rgba(0,0,0,.35)' : 'rgba(255,255,255,.07)'; ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, 6.3); ctx.fill(); ctx.restore();
+      ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(b.x, b.y, b.r - 1.5, 0, 6.3); ctx.stroke();
+      ctx.fillStyle = hit ? '#0b0c0f' : sv0 ? '#fff' : col; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; var parts = String(lab).split(/[ -]/), fs = (i === 0 ? 17 : 12.5) * L.pk;
       if (parts.length > 1 && i > 0) { fit(parts[0], b.r * 1.6, fs, '800 ', DISP); ctx.fillText(parts[0], b.x, b.y - fs * 0.52); fit(parts[1], b.r * 1.6, fs, '800 ', DISP); ctx.fillText(parts[1], b.x, b.y + fs * 0.6); }
       else { fit(lab, b.r * 1.65, fs, '800 ', DISP); ctx.fillText(lab, b.x, b.y + 1); }
       ctx.globalAlpha = 1; }
@@ -7336,7 +7350,7 @@ window.Table = (function (T2) {
     drawBits(dt); drawHud();
     if (mode === 'intro') panel(['PROFESSIONAL 360\u00b0 VIEW', 'Stand on the court, behind your player.', 'Move with the stick.', 'Serve when lines 4 and 7 flash red.', 'Throw with the shot buttons.'], 'TAP TO PLAY');
     else if (mode === 'over') panel([O.teams[game.winner].n.toUpperCase() + (O.teams[game.winner].one ? ' WINS' : ' WIN'), game.score[0] + ' \u2013 ' + game.score[1]], 'PLAY AGAIN', true);
-    else if (tip) panel(['PROFESSIONAL 360\u00b0 VIEW', 'You stand behind your player, looking at the front wall.', 'Move: push the stick, bottom left.', 'Serve: tap SERVE when lines 4 and 7 flash red.', 'Throw: tap a shot button once you catch it.', 'The ring on the floor is where their throw will land.', 'Look around: drag the court. Double tap to face front.'], 'GOT IT');
+    else if (tip) panel(['PROFESSIONAL 360\u00b0 VIEW', 'You stand behind your player, looking at the front wall.', 'Move: push the stick, bottom right.', 'Serve: tap SERVE when lines 4 and 7 flash red.', 'Throw: tap a shot button once you catch it.', 'The ring on the floor is where their throw will land.', 'Look around: drag the court. Double tap to face front.'], 'GOT IT');
     else if (paused) panel(['PAUSED'], 'TAP TO PLAY ON');
     if (mode !== 'play' || tip || paused) drawHud();
   }
