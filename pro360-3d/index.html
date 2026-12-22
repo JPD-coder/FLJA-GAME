@@ -4,12 +4,11 @@
 html,body{margin:0;height:100%;background:#07090b;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:#fff}
 #c{position:fixed;inset:0;width:100%;height:100%;display:block}
 .hud{position:fixed;z-index:5}
-#score{top:calc(10px + env(safe-area-inset-top,0px));left:calc(84px + env(safe-area-inset-left,0px));display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.62);border:1px solid rgba(255,255,255,.15);border-radius:8px;padding:6px 12px;font-weight:700;font-size:13px}
+#score{top:calc(10px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.62);border:1px solid rgba(255,255,255,.15);border-radius:8px;padding:6px 12px;font-weight:700;font-size:13px}
+@media (max-width:520px){#score{font-size:11px;gap:6px;padding:5px 8px;white-space:nowrap;transform:translateX(calc(-50% - 30px))}#score .n{font-size:16px}}
 #score .t{display:flex;align-items:center;gap:6px}
 #score .bar{width:4px;height:18px;border-radius:2px}
 #score .n{font-size:20px;min-width:16px;text-align:center}
-@media (orientation:portrait){#tag{display:none}}
-#tag{top:calc(10px + env(safe-area-inset-top,0px));right:calc(10px + env(safe-area-inset-right,0px));background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.15);border-radius:8px;padding:6px 10px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#e8c46a}
 #msg{left:50%;top:22%;transform:translateX(-50%);text-align:center;pointer-events:none;opacity:0;transition:opacity .25s}
 #msg b{display:block;font-size:clamp(22px,4.2vw,40px);font-style:italic;text-shadow:0 2px 10px #000}
 #msg span{font-size:14px;color:#ddd;text-shadow:0 1px 6px #000}
@@ -24,16 +23,14 @@ html,body{margin:0;height:100%;background:#07090b;overflow:hidden;touch-action:n
 #pad .fz{width:50px;height:50px;padding:0;background:rgba(0,0,0,.25)}
 #pad .fz img{width:34px;height:34px;display:block;margin:auto}
 #pad .fz.on{border-color:#e0392c;background:rgba(224,57,44,.35)}
-#back{top:calc(10px + env(safe-area-inset-top,0px));left:calc(10px + env(safe-area-inset-left,0px));background:rgba(0,0,0,.62);border:1px solid rgba(255,255,255,.25);border-radius:8px;padding:7px 12px;color:#fff;font-weight:700;font-size:13px;text-decoration:none}
-#pause{top:calc(46px + env(safe-area-inset-top,0px));right:calc(86px + env(safe-area-inset-right,0px));background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.25);border-radius:8px;padding:6px 12px;color:#fff;font-weight:700;font-size:12px}
 #paused{position:fixed;inset:0;z-index:8;display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px;background:rgba(0,0,0,.55)}
 #paused b{font-size:30px;font-style:italic;letter-spacing:.04em}
 #paused button{padding:12px 26px;border-radius:10px;border:0;background:#e8c46a;color:#111;font-weight:800;font-size:16px}
-#aimb{top:calc(46px + env(safe-area-inset-top,0px));right:calc(10px + env(safe-area-inset-right,0px));background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.25);border-radius:8px;padding:6px 12px;color:#fff;font-weight:700;font-size:12px}
+#tools{top:calc(10px + env(safe-area-inset-top,0px));right:calc(10px + env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:6px;align-items:stretch}
+#tools a,#tools button{display:block;min-width:64px;text-align:center;background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.25);border-radius:7px;padding:5px 8px;color:#fff;font:700 11px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;text-decoration:none}
+#tools #snd{font-size:15px;padding:3px 8px}
 #aimb[aria-pressed=false]{color:#aaa}
-@media (orientation:portrait){#back{top:calc(10px + env(safe-area-inset-top,0px));left:calc(10px + env(safe-area-inset-left,0px));background:rgba(0,0,0,.62);border:1px solid rgba(255,255,255,.25);border-radius:8px;padding:7px 12px;color:#fff;font-weight:700;font-size:13px;text-decoration:none}
-#pause{top:calc(46px + env(safe-area-inset-top,0px));right:calc(86px + env(safe-area-inset-right,0px));background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.25);border-radius:8px;padding:6px 12px;color:#fff;font-weight:700;font-size:12px}
-#paused{position:fixed;inset:0;z-index:8;display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px;background:rgba(0,0,0,.55)}
+@media (orientation:portrait){#paused{position:fixed;inset:0;z-index:8;display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px;background:rgba(0,0,0,.55)}
 #paused b{font-size:30px;font-style:italic;letter-spacing:.04em}
 #paused button{padding:12px 26px;border-radius:10px;border:0;background:#e8c46a;color:#111;font-weight:800;font-size:16px}
 #aimb{top:calc(46px + env(safe-area-inset-top,0px))}}
@@ -49,7 +46,6 @@ body.rally #act,body.between #act{display:none}
 <canvas id="c"></canvas>
 <div id="load">Loading the fronton&#8230;</div>
 <div class="hud" id="score"><div class="t"><i class="bar" style="background:#9be22d"></i>Square Groupers <span class="n" id="s0">0</span></div><span>&#8211;</span><div class="t"><span class="n" id="s1">0</span> Peloteros<i class="bar" style="background:#ff2e93"></i></div></div>
-<div class="hud" id="tag">Pro 360&#176; View &#183; 3D test</div>
 <div class="hud" id="msg"><b id="mt"></b><span id="ms"></span></div>
 <div class="hud" id="joy"><div id="knob"></div></div>
 <div class="hud" id="pad">
@@ -62,9 +58,12 @@ body.rally #act,body.between #act{display:none}
 <button class="fz" id="fight" style="right:104px;bottom:104px" aria-label="Fight"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PGRlZnM+PHJhZGlhbEdyYWRpZW50IGlkPSJ5IiBjeD0iLjQ1IiBjeT0iLjQiIHI9Ii43Ij48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZmY1OWEiLz48c3RvcCBvZmZzZXQ9Ii42IiBzdG9wLWNvbG9yPSIjZmZkOTFhIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZmZiMzAwIi8+PC9yYWRpYWxHcmFkaWVudD48L2RlZnM+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMzIgMzIpIHNjYWxlKC45NCkgdHJhbnNsYXRlKC0zMiAtMzIpIj48cG9seWdvbiBwb2ludHM9IjM2LjAsNC42IDQwLjAsMTQuNiA1MC42LDEwLjEgNDguNiwyMC41IDYwLjMsMjEuNCA1Mi43LDI5LjUgNjIuMywzNS42IDUxLjMsMzkuMiA1Ni4zLDQ4LjggNDQuNyw0Ny4wIDQzLjcsNTcuNSAzNC43LDUwLjcgMjguMCw1OS40IDI0LjAsNDkuNCAxMy40LDUzLjkgMTUuNCw0My41IDMuNyw0Mi42IDExLjMsMzQuNSAxLjcsMjguNCAxMi43LDI0LjggNy43LDE1LjIgMTkuMywxNy4wIDIwLjMsNi41IDI5LjMsMTMuMyIgZmlsbD0iIzFmNWZlMCIgc3Ryb2tlPSIjMWY1ZmUwIiBzdHJva2Utd2lkdGg9IjUuMiIgc3Ryb2tlLWxpbmVqb2luPSJtaXRlciIvPjxwb2x5Z29uIHBvaW50cz0iMzYuMCw0LjYgNDAuMCwxNC42IDUwLjYsMTAuMSA0OC42LDIwLjUgNjAuMywyMS40IDUyLjcsMjkuNSA2Mi4zLDM1LjYgNTEuMywzOS4yIDU2LjMsNDguOCA0NC43LDQ3LjAgNDMuNyw1Ny41IDM0LjcsNTAuNyAyOC4wLDU5LjQgMjQuMCw0OS40IDEzLjQsNTMuOSAxNS40LDQzLjUgMy43LDQyLjYgMTEuMywzNC41IDEuNywyOC40IDEyLjcsMjQuOCA3LjcsMTUuMiAxOS4zLDE3LjAgMjAuMyw2LjUgMjkuMywxMy4zIiBmaWxsPSIjZTMyNjFjIiBzdHJva2U9IiNlMzI2MWMiIHN0cm9rZS13aWR0aD0iMi42IiBzdHJva2UtbGluZWpvaW49Im1pdGVyIi8+PHBvbHlnb24gcG9pbnRzPSIzNi4wLDQuNiA0MC4wLDE0LjYgNTAuNiwxMC4xIDQ4LjYsMjAuNSA2MC4zLDIxLjQgNTIuNywyOS41IDYyLjMsMzUuNiA1MS4zLDM5LjIgNTYuMyw0OC44IDQ0LjcsNDcuMCA0My43LDU3LjUgMzQuNyw1MC43IDI4LjAsNTkuNCAyNC4wLDQ5LjQgMTMuNCw1My45IDE1LjQsNDMuNSAzLjcsNDIuNiAxMS4zLDM0LjUgMS43LDI4LjQgMTIuNywyNC44IDcuNywxNS4yIDE5LjMsMTcuMCAyMC4zLDYuNSAyOS4zLDEzLjMiIGZpbGw9InVybCgjeSkiLz48ZyB0cmFuc2Zvcm09InJvdGF0ZSgtOSAzMiAzMykiPjx0ZXh0IHg9IjMyIiB5PSIzNy42IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iSW1wYWN0LCdBcmlhbCBCbGFjaycsQXJpYWwsc2Fucy1zZXJpZiIgZm9udC13ZWlnaHQ9IjkwMCIgZm9udC1zaXplPSIxMy41IiBsZXR0ZXItc3BhY2luZz0iLjIiIGZpbGw9IiNlMzI2MWMiIHN0cm9rZT0iIzFhMmE2YyIgc3Ryb2tlLXdpZHRoPSIyLjQiIHBhaW50LW9yZGVyPSJzdHJva2UiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPktBUE9XPC90ZXh0PjwvZz48L2c+PC9zdmc+" alt=""></button>
 <button class="fz" id="speed" style="right:104px;bottom:40px" aria-label="Speed"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJ1cCIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzVmZTBmZiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzEzNmZkMCIvPjwvbGluZWFyR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IGlkPSJib2x0IiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZmZmN2IwIi8+PHN0b3Agb2Zmc2V0PSIuNSIgc3RvcC1jb2xvcj0iI2ZmZDIxZiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2ZmOTUwMCIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxnIHN0cm9rZT0iIzlmZThmZiIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWNhcD0icm91bmQiPjxwYXRoIGQ9Ik0xIDI2IEw5IDI2Ii8+PHBhdGggZD0iTTAgMzQgTDcgMzQiLz48cGF0aCBkPSJNMiA0MiBMOCA0MiIvPjwvZz48cGF0aCBkPSJNMTAgNTAgTDEwIDI0IEMxMCAxOCAxMyAxNCAxOSAxNCBMMjcgMTQgQzMwIDE0IDMxIDE2IDMxIDE5IEwzMSAyNSBDMzUgMjkgNDIgMzEgNDkgMzMgQzU2IDM1IDYxIDM5IDYxIDQ1IEw2MSA1MCBaIiBmaWxsPSJ1cmwoI3VwKSIgc3Ryb2tlPSIjMGEyYTRhIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik04IDQ5IEw2MiA0OSBDNjMgNTMgNjEgNTcgNTcgNTcgTDEyIDU3IEM5IDU3IDcgNTQgOCA0OSBaIiBmaWxsPSIjZjRmMmVjIiBzdHJva2U9IiMwYTJhNGEiIHN0cm9rZS13aWR0aD0iMi40IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTTEwIDUzLjUgTDYwIDUzLjUiIHN0cm9rZT0iI2I5YzJjYyIgc3Ryb2tlLXdpZHRoPSIxLjYiLz48ZyBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iMi40IiBzdHJva2UtbGluZWNhcD0icm91bmQiPjxwYXRoIGQ9Ik0zMSAyNyBMMzYgMjUiLz48cGF0aCBkPSJNMzUgMzAgTDQwIDI4Ii8+PC9nPjxjaXJjbGUgY3g9IjE1IiBjeT0iMjAiIHI9IjIuNCIgZmlsbD0iIzBhMmE0YSIgb3BhY2l0eT0iLjUiLz48cGF0aCBkPSJNMjcgMTggTDEzIDM4IEwyMSAzOCBMMTYgNTIgTDM0IDMwIEwyNSAzMCBMMzEgMTggWiIgZmlsbD0idXJsKCNib2x0KSIgc3Ryb2tlPSIjN2EzYTAwIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48L3N2Zz4=" alt=""></button>
 </div>
-<button class="hud" id="aimb" aria-pressed="true">Aim On</button>
-<a class="hud" id="back" href="https://jpd-coder.github.io/FLJA-GAME/">&#8249; Back</a>
-<button class="hud" id="pause">Pause</button>
+<div class="hud" id="tools">
+<a id="back" href="https://jpd-coder.github.io/FLJA-GAME/">&#8249; Back</a>
+<button id="pause">Pause</button>
+<button id="aimb" aria-pressed="true">Aim On</button>
+<button id="snd" aria-label="Sound on" aria-pressed="true">&#128266;</button>
+</div>
 <div id="paused"><b>Paused</b><button id="resume">Resume</button></div>
 <button class="hud" id="again">Play again</button>
 <div class="hud" id="hint">Drag the court to look around &#183; first to 7</div>
@@ -314,8 +313,9 @@ const marks = SHOTS.map(([k, n, col]) => {
 });
 function showMarks(on) {
   const me = P[0];
-  marks.forEach(m => { m.g.visible = on; if (!on) return; const t = shotTarget(m.k, st.aimX, me.pos.z);
-    if (m.k === 'two') { m.g.position.set(-HALF + 0.04, t.y, t.z); m.g.rotation.y = Math.PI / 2; } else { m.g.position.set(t.x, t.y, 0.04); m.g.rotation.y = 0; } });
+  const from = on ? me.pocketWorld(new THREE.Vector3()) : null;
+  marks.forEach(m => { m.g.visible = on; if (!on) return; const t = m.k === 'two' ? (st.twoT = (st.twoT && st.twoTick-- > 0) ? st.twoT : (st.twoTick = 10, shotTarget('two', 0, me.pos.z, from))) : shotTarget(m.k, st.aimX, me.pos.z);
+    if (m.k === 'two') { m.g.position.set(-HALF + 0.05, t.y, t.z); m.g.rotation.y = Math.PI / 2; m.g.scale.setScalar(2.2); } else { m.g.position.set(t.x, t.y, 0.04); m.g.rotation.y = 0; m.g.scale.setScalar(1); } });
 }
 /* the serve's shadow on the floor, and lines 4 and 7 that flash when the serve will land between them */
 const shadow = new THREE.Mesh(new THREE.CircleGeometry(0.42, 32), new THREE.MeshBasicMaterial({color: 0x000000, transparent: true, opacity: 0.55, depthWrite: false}));
@@ -328,8 +328,8 @@ aim.position.set(0, 4, 0.03); S.add(aim);
 /* ---------- sound: ball cracks, one roar on each point ---------- */
 let AC = null, roarBuf = null;
 function audio() { if (AC) return; try { AC = new (window.AudioContext || window.webkitAudioContext)(); const n = AC.sampleRate * 3; roarBuf = AC.createBuffer(1, n, AC.sampleRate); const d = roarBuf.getChannelData(0); let l = 0; for (let i = 0; i < n; i++) { l = l * 0.97 + (Math.random() * 2 - 1) * 0.03; d[i] = l * 6 + (Math.random() * 2 - 1) * 0.15; } } catch (e) { AC = null; } }
-function crack(v = 1) { if (!AC) return; const t = AC.currentTime, n = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(); const b = AC.createBuffer(1, AC.sampleRate * 0.06, AC.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 4); n.buffer = b; f.type = 'bandpass'; f.frequency.value = 1700; f.Q.value = 1.2; g.gain.value = 0.9 * v; n.connect(f).connect(g).connect(AC.destination); n.start(t); }
-function roar() { if (!AC) return; const t = AC.currentTime, n = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(); n.buffer = roarBuf; f.type = 'lowpass'; f.frequency.value = 1300; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.55, t + 0.35); g.gain.exponentialRampToValueAtTime(0.001, t + 2.8); n.connect(f).connect(g).connect(AC.destination); n.start(t); }
+function crack(v = 1) { if (!AC || st.muted) return; const t = AC.currentTime, n = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(); const b = AC.createBuffer(1, AC.sampleRate * 0.06, AC.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 4); n.buffer = b; f.type = 'bandpass'; f.frequency.value = 1700; f.Q.value = 1.2; g.gain.value = 0.9 * v; n.connect(f).connect(g).connect(AC.destination); n.start(t); }
+function roar() { if (!AC || st.muted) return; const t = AC.currentTime, n = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(); n.buffer = roarBuf; f.type = 'lowpass'; f.frequency.value = 1300; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.55, t + 0.35); g.gain.exponentialRampToValueAtTime(0.001, t + 2.8); n.connect(f).connect(g).connect(AC.destination); n.start(t); }
 
 /* ---------- game state ---------- */
 const st = {guide: true, shot: 'throw', score: [0, 0], server: 0, phase: 'load', ball: {p: new THREE.Vector3(), v: new THREE.Vector3(), live: false, by: -1, wall: false, bounces: 0, held: null}, cheer: 0, cheerTeam: 0, msgT: 0, aimX: 0, aimDir: 1, buffered: 0, over: false};
@@ -362,11 +362,31 @@ function serveRange(me) {
   for (let y = 1; y < 13; y += 0.1) { const l = serveLand(from, -1, y); if (!l) continue; if (l.z < PANEL * 2.3) lo = y; if (l.z < PANEL * 9) hi = y; }
   return [lo, Math.max(hi, lo + 1)];
 }
-function shotTarget(shot, ax, fz) {
+/* where a throw first comes down after the front wall (null if it never gets there, out if it leaves on the open side) */
+function simLand(from, tgt, sp) {
+  const T = from.distanceTo(tgt) / sp, p = from.clone(), v = tgt.clone().sub(from).divideScalar(T); v.y += 0.5 * G * T; let wall = false;
+  for (let t = 0; t < 4; t += 1 / 90) { v.y -= G / 90; p.addScaledVector(v, 1 / 90);
+    if (p.z < 0.075 && v.z < 0) { p.z = 0.075; v.z *= -0.82; v.x *= 0.95; wall = true; }
+    if (p.x < -HALF + 0.075 && v.x < 0) { p.x = -HALF + 0.075; v.x *= -0.8; }
+    if (p.x > HALF + 0.3) return {out: true};
+    if (p.y < 0.075 && v.y < 0) return wall ? {x: p.x, z: p.z} : null; }
+  return null;
+}
+/* Two-Wall: find the spot on the side wall that brings it off the front wall and down inside the court, across from you */
+function twoWallSpot(from) {
+  let best = null, bs = -1e9;
+  for (let z = 3; z < Math.max(5, from.z * 0.85); z += 1.2) for (const y of [2.2, 3.2, 4.4]) {
+    const l = simLand(from, new THREE.Vector3(-HALF + 0.08, y, z), SPEED); if (!l || l.out) continue;
+    const sc = -Math.abs(l.x - (HALF - 2)) - Math.max(0, PANEL * 4 - l.z) - Math.max(0, l.z - L + 4);
+    if (sc > bs) { bs = sc; best = {y, z}; }
+  }
+  return best || {y: 3, z: Math.max(4, from.z * 0.6)};
+}
+function shotTarget(shot, ax, fz, from) {
   if (shot === 'rebound') return {x: ax * 0.5, y: 8.2, z: 0, sp: 0.86, dead: false};
   if (shot === 'cut') return {x: Math.min(ax, -1.5), y: 1.05, z: 0, sp: 1.12, dead: true};
   if (shot === 'side') return {x: -HALF + 0.7, y: 3.4, z: 0, sp: 1, dead: false};
-  if (shot === 'two') return {x: -HALF + 0.08, y: 2.6, z: Math.max(3, fz * 0.4), sp: 1, dead: false};
+  if (shot === 'two') { const w = from ? twoWallSpot(from) : {y: 3, z: Math.max(4, fz * 0.6)}; return {x: -HALF + 0.08, y: w.y, z: w.z, sp: 1, dead: false}; }
   return {x: ax, y: 3.8, z: 0, sp: 1, dead: false};
 }
 function startThrow(p, serve) {
@@ -379,7 +399,7 @@ function release(p) {
   /* where on the front wall: you throw at the aim mark; the computer picks a spot, sometimes a carom off the side wall */
   let tx, ty, tz = 0, spMul = 1; const shot = p.serveThrow ? 'serve' : (p.shot || 'throw');
   const me = p === P[0] && !AUTO, ax = me ? (st.guide ? st.throwAim : 0.5) : -2.5 + Math.random() * 6.5;
-  const T0 = shotTarget(shot === 'serve' ? 'throw' : shot, ax, from.z);
+  const T0 = shotTarget(shot === 'serve' ? 'throw' : shot, ax, from.z, from);
   tx = T0.x; ty = T0.y + (me ? 0 : Math.random() - 0.3); tz = T0.z; spMul = T0.sp; b.dead = T0.dead;
   const sp = (p.serveThrow ? SPEED * 0.82 : SPEED) * spMul;
   const aimAt = (ty2, tx2 = tx) => { const tgt = new THREE.Vector3(tx2, ty2, tz), T = from.distanceTo(tgt) / sp; b.p.copy(from); b.v.copy(tgt).sub(from).divideScalar(T); b.v.y += 0.5 * G * T; };
@@ -450,6 +470,7 @@ $('fight').addEventListener('pointerdown', e => { e.preventDefault(); audio(); c
 $('speed').addEventListener('pointerdown', e => { e.preventDefault(); audio(); const me = P[0]; if (!P.length || st.phase !== 'rally') return;
   me.sure = true; me.target = null; me.retarget = 0; $('speed').classList.add('on'); });
 if (!/github\.io$/.test(location.hostname)) $('back').href = 'https://claude.ai/artifact/R9qdfZutx585RNqNHore6o';
+$('snd').addEventListener('click', () => { st.muted = !st.muted; $('snd').innerHTML = st.muted ? '&#128263;' : '&#128266;'; $('snd').setAttribute('aria-label', st.muted ? 'Sound off' : 'Sound on'); $('snd').setAttribute('aria-pressed', !st.muted); });
 function setPause(on) { st.paused = on; $('paused').style.display = on ? 'flex' : 'none'; $('pause').textContent = on ? 'Resume' : 'Pause'; }
 $('pause').addEventListener('click', () => setPause(!st.paused));
 $('resume').addEventListener('click', () => setPause(false));
@@ -536,7 +557,7 @@ function step(dt) {
       if (b.p.x < -HALF + 0.075 && b.v.x < 0) { b.p.x = -HALF + 0.075; b.v.x *= -0.8; crack(0.6); }
       if (b.p.z > L - 0.075 && b.v.z > 0) { b.p.z = L - 0.075; b.v.z *= -0.6; crack(0.5); }
       if (b.p.y > HW - 0.1 && b.v.y > 0) return point(1 - b.by, 'Over the wall');
-      if (b.p.x > HALF + 0.3) return point(1 - b.by, 'Out on the open side');
+      if (b.p.x > HALF + 0.3) return b.bounces > 0 && b.wall ? point(b.by, 'Into the screen after the bounce') : point(1 - b.by, 'Out on the open side');
       if (b.p.y < 0.075 && b.v.y < 0) {
         if (!b.wall) return point(1 - b.by, 'Never reached the wall');
         if (b.serve && b.bounces === 0 && (b.p.z < PANEL * 4 || b.p.z > PANEL * 7)) return point(1 - b.by, b.p.z < PANEL * 4 ? 'Serve short' : 'Serve long');
@@ -570,14 +591,13 @@ function step(dt) {
   /* landing mark for your catches, aim mark sweeping on the front wall */
   if (st.phase === 'rally' && b.live && b.by === 1 && b.wall) { const pr = predict(2.5); if (pr.land && b.bounces === 0) { land.visible = true; land.position.x = pr.land.x; land.position.z = pr.land.z; } else land.visible = false; }
   else land.visible = false;
-  st.aimX += st.aimDir * dt * 5.5; if (st.aimX > 1.8) { st.aimX = 1.8; st.aimDir = -1; } if (st.aimX < -4.8) { st.aimX = -4.8; st.aimDir = 1; }
+  { const sv = st.phase === 'serve' && st.server === 0, hiX = sv ? 0.8 : 1.8, loX = sv ? -3.2 : -4.8; st.aimX += st.aimDir * dt * (sv ? 2.6 : 5.5); if (st.aimX > hiX) { st.aimX = hiX; st.aimDir = -1; } if (st.aimX < loX) { st.aimX = loX; st.aimDir = 1; } }
   /* the serve: the aim rides up and down the front wall, its shadow shows where it will land; lines 4 and 7 flash when it's in */
   const serving = st.phase === 'serve' && st.server === 0 && me.throwT < 0;
-  if (serving && !st.serveRange) st.serveRange = serveRange(me);
+  if (serving && (!st.serveRange || (st.serveT || 0) < 0.3)) st.serveRange = serveRange(me);   /* worked out once you're set at the serve line */
   if (serving) { const [lo, hi] = st.serveRange; st.serveT = (st.serveT || 0) + dt; st.serveY = lo + (hi - lo) * (0.5 - 0.5 * Math.cos(st.serveT * 2 * Math.PI / 3.4)); }
   else st.serveRange = null;
-  if (serving) st.aimX = THREE.MathUtils.clamp(st.aimX, -3.2, 0.8);
-  aim.position.x = st.aimX; aim.position.y = serving ? st.serveY : 3.6 + Math.sin(performance.now() / 600) * 0.4; aim.scale.setScalar(serving ? 1.7 : 1);
+    aim.position.x = st.aimX; aim.position.y = serving ? st.serveY : 3.6 + Math.sin(performance.now() / 600) * 0.4; aim.scale.setScalar(serving ? 1.7 : 1);
   let inZone = false;
   if (serving) {
     const at = serveLand(me.pocketWorld(new THREE.Vector3()), st.aimX, st.serveY);
@@ -643,5 +663,5 @@ addEventListener('resize', resize); resize();
   window.__ready = 1;
 })();
 requestAnimationFrame(frame);
-window.__dbg = {zone: () => st.inZone, st, P: () => P, cam, view, run: n => { for (let i = 0; i < n; i++) step(1 / 60); }, log};
+window.__dbg = {zone: () => st.inZone, sl: (x, y) => serveLand(P[0].pocketWorld(new THREE.Vector3()), x, y), st, P: () => P, cam, view, run: n => { for (let i = 0; i < n; i++) step(1 / 60); }, log};
 </script>
