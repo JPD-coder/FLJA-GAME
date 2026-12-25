@@ -57,7 +57,7 @@ button[aria-pressed=true]{background:var(--gold);color:#0b0c0f;border-color:var(
 #tourTitle.end{left:0;right:0;text-align:center;bottom:14vh}
 body.touring .top,body.touring #hint,body.touring #stick,body.touring #spotPic{display:none!important}
 #welcome button{background:var(--gold);color:#0b0c0f;border:0;font-size:16px;letter-spacing:.14em;text-transform:uppercase;padding:14px 26px}
-</style></head><body>
+#ldPill{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:10px;padding:9px 14px;border-radius:999px;background:rgba(7,8,10,.82);border:1px solid #c9a55c;color:#f2efe6;font:600 13px/1 system-ui,sans-serif;pointer-events:none;transition:opacity .6s}#ldPill b{font-weight:700;color:#c9a55c;letter-spacing:.04em}#ldPill i{display:block;width:90px;height:5px;border-radius:3px;background:#2a2b30;overflow:hidden}#ldPill s{display:block;height:100%;width:0;background:#c9a55c;transition:width .3s}#ldPill.gone{opacity:0}</style></head><body>
 <div id="view"></div>
 <div class="top"><div class="brand">MLJ Arena</div><button id="musBtn" aria-label="Turn music off" title="Music on/off">🔊</button>
 <div class="acts">
@@ -107,7 +107,7 @@ function sign(text,w,h,x,y,z,ry,o){ o=o||{}; var lines=String(text).split('\n');
 var loader=new T.TextureLoader();
 function TX(n,rx,ry){ var t=loader.load('tex/'+n+(n.indexOf('fish')===0?'.png':'.jpg')); t.wrapS=t.wrapT=T.RepeatWrapping; t.repeat.set(rx||1,ry||1); t.anisotropy=8; return t; }
 function TM(n,rx,ry,o){ o=o||{}; o.map=TX(n,rx,ry); if(o.roughness===undefined) o.roughness=0.6; return new T.MeshStandardMaterial(o); }
-var MURL={}; var GLL=new T.GLTFLoader(), GLC={};
+var MURL={}; var GLL=new T.GLTFLoader(), GLC={}; (function(){ var el=document.createElement('div'); el.id='ldPill'; el.setAttribute('role','status'); el.innerHTML='<b>Loading the arena</b><i><s></s></i><span>0%</span>'; document.body.appendChild(el); var M=T.DefaultLoadingManager, hid=false; function done(){ if(hid) return; hid=true; el.classList.add('gone'); setTimeout(function(){ el.remove(); },700); } var hT=0; M.onStart=function(){ clearTimeout(hT); }; M.onProgress=function(u,l,t){ clearTimeout(hT); var p=Math.round(100*l/Math.max(1,t)); el.querySelector('s').style.width=p+'%'; el.querySelector('span').textContent=p+'%'; }; M.onLoad=function(){ clearTimeout(hT); hT=setTimeout(done,1800); }; M.onError=function(){}; setTimeout(done,90000); })();
 function instGLB(n,list,fit,rot0,tweak){ (GLC[n]||(GLC[n]=new Promise(function(res){ GLL.load(MURL[n]||('models/'+n+'.glb'),function(g){ res(g.scene); }); }))).then(function(src){
   var mesh=null; src.updateMatrixWorld(true); src.traverse(function(q){ if(q.isMesh&&!mesh) mesh=q; }); if(!mesh) return;
   var geo=mesh.geometry.clone(); geo.applyMatrix4(mesh.matrixWorld); if(rot0) geo.rotateY(rot0); geo.computeBoundingBox(); var b=geo.boundingBox, sz=b.getSize(new T.Vector3());
