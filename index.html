@@ -35,6 +35,10 @@ window.FL_GAMES = {
   skins: "on",      // Limited Edition Skins
   expansion: "off"  // Buy an Expansion Team (Fantasy League Championship)
 };
+/* The Casino at Dania Beach appears only in the Dania Beach Invitational; every other game uses the casino-free pictures. */
+window.FL_DANIA = false;
+window.FL_PIC = function (f) { return window.FL_DANIA ? f : ({ "court-view.jpg": "court-view-x.jpg", "aerial-view.jpg": "aerial-view-x.jpg", "fronton5.jpg": "fronton5-x.jpg" })[f] || f; };
+window.FL_NOCASINO = function (name) { return !window.FL_DANIA && /casino|dania beach/i.test(String(name)); };
 window.FL_ON = function (k) { var v = (window.FL_GAMES || {})[k]; return !v || v === "on"; };
 </script>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -719,6 +723,7 @@ body.wiz #setup { padding-top: 0; }
 #wiz .wz-tiles { display: flex; flex-direction: column; gap: 11px; }
 #wiz .wz-tile { display: flex; align-items: center; gap: 14px; width: 100%; box-sizing: border-box; border: 1.5px solid #3a3326; border-radius: 14px; padding: 12px 14px; background: #121318; color: #f2efe6; text-align: left; text-decoration: none; cursor: pointer; font: inherit; }
 #wiz .wz-tile:hover, #wiz .wz-tile:focus-visible { border-color: #1fe0d6; }
+body.look2.view3.nodania #spot2, body.look2.view3.aer.nodania #spot2 { display: none !important; }
 #wiz .wz-tile.wz-soon { opacity: .55; filter: grayscale(.6); cursor: default; }
 #wiz .wz-tile.wz-soon:hover, #wiz .wz-tile.wz-soon:focus-visible { border-color: #3a3326; }
 #wiz .wz-soonb { display: inline-block; margin-top: 4px; padding: 2px 8px; border-radius: 999px; background: #d4af55; color: #0b0c0f; font: 700 10.5px/1.4 var(--body); font-style: normal; letter-spacing: .1em; text-transform: uppercase; }
@@ -1087,6 +1092,7 @@ var __pm = ''; try { __pm = sessionStorage.getItem('flja-nav') || ''; sessionSto
 if (__pm === 'celeb') { window.FL_INGAME = 1; window.FL_LOOK2 = 1; window.FL_PROMO = { tag: "Limited Edition \u00b7 Celebrity Match Up", target: 15, adEvery: 5, modes: ["4d", "aerial", "side", "table"], teams: [14, 0, 1, 2, 3, 4, 5, 6], extra: [{ name: "Fantasy League", logo: "brand.png", ui: "#c4c5cb", kit: { jersey: "#141418", sash: "#2a2a30", helm: "#9a9ba2", num: "#ffffff", nk: { helm: "#9a9ba2", belt: "#3a3a42" } } }], kits: { 6: { jersey: "#1e2c58", sash: "#d8232f", belt: "#d8232f", helm: "#1e2c58", num: "#ffffff" } }, choose: true, slotTeams: [14, 14], blank: { L: { 0: "kh-blank-l-14.jpg", 1: "kh-blank-l-14.jpg", 2: "kh-blank-l-14.jpg", 3: "kh-blank-l-14.jpg", 4: "kh-blank-l-14.jpg", 5: "kh-blank-l-14.jpg", 6: "kh-blank-l-14.jpg", 14: "kh-blank-l-14.jpg" }, R: { 0: "kh-blank-r-14.jpg", 1: "kh-blank-r-14.jpg", 2: "kh-blank-r-14.jpg", 3: "kh-blank-r-14.jpg", 4: "kh-blank-r-14.jpg", 5: "kh-blank-r-14.jpg", 6: "kh-blank-r-14.jpg", 14: "kh-blank-r-14.jpg" } }, people: [{ name: "Suga Rashad Evans", team: 6, look: 1, skin: "#5b3a27", face: "hd-e.jpg", art: { L: { 0: "km-e-l-0.jpg", 1: "km-e-l-1.jpg", 2: "km-e-l-2.jpg", 3: "km-e-l-3.jpg", 4: "km-e-l-4.jpg", 5: "km-e-l-5.jpg", 6: "km-e-l-6.jpg", 14: "km-e-l-14.jpg" }, R: { 0: "km-e-r-0.jpg", 1: "km-e-r-1.jpg", 2: "km-e-r-2.jpg", 3: "km-e-r-3.jpg", 4: "km-e-r-4.jpg", 5: "km-e-r-5.jpg", 6: "km-e-r-6.jpg", 14: "km-e-r-14.jpg" } } }, { name: "Ken Shamrock", team: 6, look: -1, face: "hd-k.jpg", art: { L: { 0: "km-k-l-0.jpg", 1: "km-k-l-1.jpg", 2: "km-k-l-2.jpg", 3: "km-k-l-3.jpg", 4: "km-k-l-4.jpg", 5: "km-k-l-5.jpg", 6: "km-k-l-6.jpg", 14: "km-k-l-14.jpg" }, R: { 0: "km-k-r-0.jpg", 1: "km-k-r-1.jpg", 2: "km-k-r-2.jpg", 3: "km-k-r-3.jpg", 4: "km-k-r-4.jpg", 5: "km-k-r-5.jpg", 6: "km-k-r-6.jpg", 14: "km-k-r-14.jpg" } } }, { name: "Britain Hart", mirror: 1, team: 6, look: 1, skin: "#c98c62", face: "hd-bt.jpg", art: { L: { 0: "bw-b-l-0.jpg", 1: "bw-b-l-1.jpg", 2: "bw-b-l-2.jpg", 3: "bw-b-l-3.jpg", 4: "bw-b-l-4.jpg", 5: "bw-b-l-5.jpg", 6: "bw-b-l-6.jpg", 14: "bw-b-l-14.jpg" }, R: { 0: "bw-b-r-0.jpg", 1: "bw-b-r-1.jpg", 2: "bw-b-r-2.jpg", 3: "bw-b-r-3.jpg", 4: "bw-b-r-4.jpg", 5: "bw-b-r-5.jpg", 6: "bw-b-r-6.jpg", 14: "bw-b-r-14.jpg" } }}, { name: "KO King Bailey", team: 6, look: 1, skin: "#7a5236", face: "hd-b.jpg", art: { L: { 0: "km-b-l-0.jpg", 1: "km-b-l-1.jpg", 2: "km-b-l-2.jpg", 3: "km-b-l-3.jpg", 4: "km-b-l-4.jpg", 5: "km-b-l-5.jpg", 6: "km-b-l-6.jpg", 14: "km-b-l-14.jpg" }, R: { 0: "km-b-r-0.jpg", 1: "km-b-r-1.jpg", 2: "km-b-r-2.jpg", 3: "km-b-r-3.jpg", 4: "km-b-r-4.jpg", 5: "km-b-r-5.jpg", 6: "km-b-r-6.jpg", 14: "km-b-r-14.jpg" } } }, { name: "Usher", team: 6, look: 1, skin: "#62331f", face: "hd-u.jpg", art: { L: { 0: "kn-u-l-0.jpg", 1: "kn-u-l-1.jpg", 2: "kn-u-l-2.jpg", 3: "kn-u-l-3.jpg", 4: "kn-u-l-4.jpg", 5: "kn-u-l-5.jpg", 6: "kn-u-l-6.jpg", 14: "kn-u-l-14.jpg" }, R: { 0: "kn-u-r-0.jpg", 1: "kn-u-r-1.jpg", 2: "kn-u-r-2.jpg", 3: "kn-u-r-3.jpg", 4: "kn-u-r-4.jpg", 5: "kn-u-r-5.jpg", 6: "kn-u-r-6.jpg", 14: "kn-u-r-14.jpg" } } }, { name: "Chris Brown", team: 6, look: -1, skin: "#783f26", face: "hd-c.jpg", art: { L: { 0: "kn-c-l-0.jpg", 1: "kn-c-l-1.jpg", 2: "kn-c-l-2.jpg", 3: "kn-c-l-3.jpg", 4: "kn-c-l-4.jpg", 5: "kn-c-l-5.jpg", 6: "kn-c-l-6.jpg", 14: "kn-c-l-14.jpg" }, R: { 0: "kn-c-r-0.jpg", 1: "kn-c-r-1.jpg", 2: "kn-c-r-2.jpg", 3: "kn-c-r-3.jpg", 4: "kn-c-r-4.jpg", 5: "kn-c-r-5.jpg", 6: "kn-c-r-6.jpg", 14: "kn-c-r-14.jpg" } } }, { name: "1928 Mickey", mirror: 1, team: 6, look: 1, skin: "#1e1e20", face: "hd-m.jpg", art: { L: { 0: "kv-m-l-0.jpg", 1: "kv-m-l-1.jpg", 2: "kv-m-l-2.jpg", 3: "kv-m-l-3.jpg", 4: "kv-m-l-4.jpg", 5: "kv-m-l-5.jpg", 6: "kv-m-l-6.jpg", 14: "kv-m-l-14.jpg" }, R: { 0: "kv-m-r-0.jpg", 1: "kv-m-r-1.jpg", 2: "kv-m-r-2.jpg", 3: "kv-m-r-3.jpg", 4: "kv-m-r-4.jpg", 5: "kv-m-r-5.jpg", 6: "kv-m-r-6.jpg", 14: "kv-m-r-14.jpg" } }  }, { name: "1926 Pooh", mirror: 1, team: 6, look: 1, skin: "#d9a23a", face: "hd-h.jpg", art: { L: { 0: "bh-b-l-0.jpg", 1: "bh-b-l-1.jpg", 2: "bh-b-l-2.jpg", 3: "bh-b-l-3.jpg", 4: "bh-b-l-4.jpg", 5: "bh-b-l-5.jpg", 6: "bh-b-l-6.jpg", 14: "bh-b-l-14.jpg" }, R: { 0: "bh-b-r-0.jpg", 1: "bh-b-r-1.jpg", 2: "bh-b-r-2.jpg", 3: "bh-b-r-3.jpg", 4: "bh-b-r-4.jpg", 5: "bh-b-r-5.jpg", 6: "bh-b-r-6.jpg", 14: "bh-b-r-14.jpg" } }}, { name: "1929 Popeye", mirror: 1, team: 6, look: 1, skin: "#e3a07c", face: "hd-p.jpg", art: { L: { 0: "pp-b-l-0.jpg", 1: "pp-b-l-1.jpg", 2: "pp-b-l-2.jpg", 3: "pp-b-l-3.jpg", 4: "pp-b-l-4.jpg", 5: "pp-b-l-5.jpg", 6: "pp-b-l-6.jpg", 14: "pp-b-l-14.jpg" }, R: { 0: "pp-b-r-0.jpg", 1: "pp-b-r-1.jpg", 2: "pp-b-r-2.jpg", 3: "pp-b-r-3.jpg", 4: "pp-b-r-4.jpg", 5: "pp-b-r-5.jpg", 6: "pp-b-r-6.jpg", 14: "pp-b-r-14.jpg" } }}, { name: "Santa", mirror: 1, team: 6, look: 1, skin: "#c8834f", face: "hd-s.jpg", solo: { L: "sx-s-l.jpg", R: "sx-s-r.jpg" }, art: { L: { 0: "km-e-l-0.jpg", 1: "km-e-l-1.jpg", 2: "km-e-l-2.jpg", 3: "km-e-l-3.jpg", 4: "km-e-l-4.jpg", 5: "km-e-l-5.jpg", 6: "km-e-l-6.jpg", 14: "km-e-l-14.jpg" }, R: { 0: "km-e-r-0.jpg", 1: "km-e-r-1.jpg", 2: "km-e-r-2.jpg", 3: "km-e-r-3.jpg", 4: "km-e-r-4.jpg", 5: "km-e-r-5.jpg", 6: "km-e-r-6.jpg", 14: "km-e-r-14.jpg" } } }, { name: "The Grinch", mirror: 1, team: 6, look: 1, skin: "#9fb52e", face: "hd-g.jpg", solo: { L: "sx-g-l.jpg", R: "sx-g-r.jpg" }, art: { L: { 0: "km-e-l-0.jpg", 1: "km-e-l-1.jpg", 2: "km-e-l-2.jpg", 3: "km-e-l-3.jpg", 4: "km-e-l-4.jpg", 5: "km-e-l-5.jpg", 6: "km-e-l-6.jpg", 14: "km-e-l-14.jpg" }, R: { 0: "km-e-r-0.jpg", 1: "km-e-r-1.jpg", 2: "km-e-r-2.jpg", 3: "km-e-r-3.jpg", 4: "km-e-r-4.jpg", 5: "km-e-r-5.jpg", 6: "km-e-r-6.jpg", 14: "km-e-r-14.jpg" } } }] }; window.FL_POSTER = 1; window.FL_MUSIC = 1; } else if (__pm === 'allstar') { window.FL_INGAME = 1; window.FL_LOOK2 = 1; window.FL_PROMO = { tag: "Jai Alai Allstar Player Match Up", target: 15, adEvery: 5, modes: ["4d", "aerial", "side", "table"], teams: [14, 0, 1, 2, 3, 4, 5, 6], extra: [{ name: "Fantasy League", logo: "brand.png", ui: "#c4c5cb", kit: { jersey: "#141418", sash: "#2a2a30", helm: "#9a9ba2", num: "#ffffff", nk: { helm: "#9a9ba2", belt: "#3a3a42" } } }], kits: { 6: { jersey: "#1e2c58", sash: "#d8232f", belt: "#d8232f", helm: "#1e2c58", num: "#ffffff" } }, choose: true, slotTeams: [6, 6], blank: { L: { 0: "kh-blank-l-14.jpg", 1: "kh-blank-l-14.jpg", 2: "kh-blank-l-14.jpg", 3: "kh-blank-l-14.jpg", 4: "kh-blank-l-14.jpg", 5: "kh-blank-l-14.jpg", 6: "kh-blank-l-14.jpg", 14: "kh-blank-l-14.jpg" }, R: { 0: "kh-blank-r-14.jpg", 1: "kh-blank-r-14.jpg", 2: "kh-blank-r-14.jpg", 3: "kh-blank-r-14.jpg", 4: "kh-blank-r-14.jpg", 5: "kh-blank-r-14.jpg", 6: "kh-blank-r-14.jpg", 14: "kh-blank-r-14.jpg" } }, people: [{ name: "Johan", team: 6, look: 1, skin: "#60402b", face: "hd-aj.jpg", art: { L: { 0: "jg-j-l-0.jpg", 1: "jg-j-l-1.jpg", 2: "jg-j-l-2.jpg", 3: "jg-j-l-3.jpg", 4: "jg-j-l-4.jpg", 5: "jg-j-l-5.jpg", 6: "jg-j-l-6.jpg", 14: "jg-j-l-14.jpg" }, R: { 0: "jg-j-r-0.jpg", 1: "jg-j-r-1.jpg", 2: "jg-j-r-2.jpg", 3: "jg-j-r-3.jpg", 4: "jg-j-r-4.jpg", 5: "jg-j-r-5.jpg", 6: "jg-j-r-6.jpg", 14: "jg-j-r-14.jpg" } } }, { name: "Gorka", team: 6, look: 1, skin: "#503929", face: "hd-ag.jpg", art: { L: { 0: "jg-g-l-0.jpg", 1: "jg-g-l-1.jpg", 2: "jg-g-l-2.jpg", 3: "jg-g-l-3.jpg", 4: "jg-g-l-4.jpg", 5: "jg-g-l-5.jpg", 6: "jg-g-l-6.jpg", 14: "jg-g-l-14.jpg" }, R: { 0: "jg-g-r-0.jpg", 1: "jg-g-r-1.jpg", 2: "jg-g-r-2.jpg", 3: "jg-g-r-3.jpg", 4: "jg-g-r-4.jpg", 5: "jg-g-r-5.jpg", 6: "jg-g-r-6.jpg", 14: "jg-g-r-14.jpg" } } }, { name: "Benny Bueno", team: 6, look: 1, skin: "#633b25", face: "hd-an.jpg", art: { L: { 0: "jg-n-l-0.jpg", 1: "jg-n-l-1.jpg", 2: "jg-n-l-2.jpg", 3: "jg-n-l-3.jpg", 4: "jg-n-l-4.jpg", 5: "jg-n-l-5.jpg", 6: "jg-n-l-6.jpg", 14: "jg-n-l-14.jpg" }, R: { 0: "jg-n-r-0.jpg", 1: "jg-n-r-1.jpg", 2: "jg-n-r-2.jpg", 3: "jg-n-r-3.jpg", 4: "jg-n-r-4.jpg", 5: "jg-n-r-5.jpg", 6: "jg-n-r-6.jpg", 14: "jg-n-r-14.jpg" } } }, { name: "Joey Cornblit", team: 6, look: 1, skin: "#693e2a", face: "hd-ac.jpg", art: { L: { 0: "jg-c-l-0.jpg", 1: "jg-c-l-1.jpg", 2: "jg-c-l-2.jpg", 3: "jg-c-l-3.jpg", 4: "jg-c-l-4.jpg", 5: "jg-c-l-5.jpg", 6: "jg-c-l-6.jpg", 14: "jg-c-l-14.jpg" }, R: { 0: "jg-c-r-0.jpg", 1: "jg-c-r-1.jpg", 2: "jg-c-r-2.jpg", 3: "jg-c-r-3.jpg", 4: "jg-c-r-4.jpg", 5: "jg-c-r-5.jpg", 6: "jg-c-r-6.jpg", 14: "jg-c-r-14.jpg" } } }, { name: "JJ Goicoechea", team: 6, look: -1, skin: "#81472f", face: "hd-aq.jpg", art: { L: { 0: "jg-q-l-0.jpg", 1: "jg-q-l-1.jpg", 2: "jg-q-l-2.jpg", 3: "jg-q-l-3.jpg", 4: "jg-q-l-4.jpg", 5: "jg-q-l-5.jpg", 6: "jg-q-l-6.jpg", 14: "jg-q-l-14.jpg" }, R: { 0: "jg-q-r-0.jpg", 1: "jg-q-r-1.jpg", 2: "jg-q-r-2.jpg", 3: "jg-q-r-3.jpg", 4: "jg-q-r-4.jpg", 5: "jg-q-r-5.jpg", 6: "jg-q-r-6.jpg", 14: "jg-q-r-14.jpg" } } }, { name: "Arrieta", team: 6, look: -1, skin: "#9c6446", face: "hd-ar.jpg", art: { L: { 0: "jg-r-l-6.jpg", 1: "jg-r-l-6.jpg", 2: "jg-r-l-6.jpg", 3: "jg-r-l-6.jpg", 4: "jg-r-l-6.jpg", 5: "jg-r-l-6.jpg", 6: "jg-r-l-6.jpg", 14: "jg-r-l-6.jpg" }, R: { 0: "jg-r-r-6.jpg", 1: "jg-r-r-6.jpg", 2: "jg-r-r-6.jpg", 3: "jg-r-r-6.jpg", 4: "jg-r-r-6.jpg", 5: "jg-r-r-6.jpg", 6: "jg-r-r-6.jpg", 14: "jg-r-r-6.jpg" } } }] }; window.FL_POSTER = 1; window.FL_MUSIC = 1; } else if (/^dania/.test(__pm)) { window.FL_INGAME = 1; window.FL_DN = __pm.slice(5); window.FL_LOOK2 = 1; window.FL_PROMO = { tag: "5th Annual Dania Beach Invitational", dania: true, target: 7, adEvery: 5, modes: ["4d", "aerial", "side", "table"], teams: [14, 15], extra: [{ name: "Post 1", logo: "db-crest.png?v=2", ui: "#ff4b57", kit: { jersey: "#d81e2c", sash: "#f4f4f4", helm: "#d81e2c", num: "#ffffff", nk: { helm: "#d81e2c", belt: "#d81e2c" } } }, { name: "Post 2", logo: "db-crest.png?v=2", ui: "#5b8cff", kit: { jersey: "#1f56d8", sash: "#f4f4f4", helm: "#1f56d8", num: "#ffffff", nk: { helm: "#1f56d8", belt: "#d81e2c" } } }, { name: "Post 3", logo: "db-crest.png?v=2", ui: "#f4f4f4", kit: { jersey: "#f4f4f4", sash: "#f4f4f4", helm: "#f4f4f4", num: "#141416", nk: { helm: "#f4f4f4", belt: "#d81e2c" } } }, { name: "Post 4", logo: "db-crest.png?v=2", ui: "#35c768", kit: { jersey: "#1f9d48", sash: "#f4f4f4", helm: "#1f9d48", num: "#ffffff", nk: { helm: "#1f9d48", belt: "#d81e2c" } } }, { name: "Post 5", logo: "db-crest.png?v=2", ui: "#a9abb3", kit: { jersey: "#17171a", sash: "#f4f4f4", helm: "#17171a", num: "#ffffff", nk: { helm: "#17171a", belt: "#d81e2c" } } }, { name: "Post 6", logo: "db-crest.png?v=2", ui: "#d4a72c", kit: { jersey: "#d4a72c", sash: "#f4f4f4", helm: "#d4a72c", num: "#141416", nk: { helm: "#d4a72c", belt: "#d81e2c" } } }, { name: "Post 7", logo: "db-crest.png?v=2", ui: "#c98a57", kit: { jersey: "#7a4a25", sash: "#f4f4f4", helm: "#7a4a25", num: "#ffffff", nk: { helm: "#7a4a25", belt: "#d81e2c" } } }, { name: "Post 8", logo: "db-crest.png?v=2", ui: "#b06cff", kit: { jersey: "#7b35c9", sash: "#f4f4f4", helm: "#7b35c9", num: "#ffffff", nk: { helm: "#7b35c9", belt: "#d81e2c" } } }], choose: true, slotTeams: [14, 15], blank: {}, people: [{ name: "Aratz", num: 10, pos: "B", face: "dbh-10.jpg", photo: "db-10.jpg" }, { name: "Arrasate", num: 11, pos: "F", face: "dbh-11.jpg", photo: "db-11.jpg" }, { name: "Oierdi", num: 14, pos: "B", face: "dbh-14.jpg", photo: "db-14.jpg" }, { name: "Javier", num: 15, pos: "F", face: "dbh-15.jpg", photo: "db-15.jpg" }, { name: "Kanpandegi", num: 17, pos: "B", face: "dbh-17.jpg", photo: "db-17.jpg" }, { name: "Bereau", num: 20, pos: "B", face: "dbh-20.jpg", photo: "db-20.jpg" }, { name: "Danel", num: 21, pos: "B" , face: "dbh-21.jpg", photo: "db-21.jpg" }, { name: "Astelarra", num: 23, pos: "F" , face: "dbh-23.jpg", photo: "db-23.jpg" }, { name: "Txanika", num: 25, pos: "F" , face: "dbh-25.jpg", photo: "db-25.jpg" }, { name: "Argoitia", num: 26, pos: "B" , face: "dbh-26.jpg", photo: "db-26.jpg" }, { name: "Libois", num: 27, pos: "F" , face: "dbh-27.jpg", photo: "db-27.jpg" }, { name: "Montamat", num: 29, pos: "B" , face: "dbh-29.jpg", photo: "db-29.jpg" }, { name: "Ekhi", num: 42, pos: "B" , face: "dbh-42.jpg", photo: "db-42.jpg" }, { name: "Zamora", num: 48, pos: "F" , face: "dbh-48.jpg", photo: "db-48.jpg" }, { name: "Aaron", num: 52, pos: "F" , face: "dbh-52.jpg", photo: "db-52.jpg" }, { name: "Zabala", num: 56, pos: "B" , face: "dbh-56.jpg", photo: "db-56.jpg" }, { name: "Tambour", num: 57, pos: "F" , face: "dbh-57.jpg", photo: "db-57.jpg" }, { name: "Pierre", num: 58, pos: "B" , face: "dbh-58.jpg", photo: "db-58.jpg" }, { name: "Azpiroz", num: 67, pos: "F" , face: "dbh-67.jpg", photo: "db-67.jpg" }, { name: "Amets", num: 68, pos: "F" , face: "dbh-68.jpg", photo: "db-68.jpg" }, { name: "Delpuech", num: 91, pos: "B" , face: "dbh-91.jpg", photo: "db-91.jpg" }, { name: "Bixente", num: 99, pos: "F" , face: "dbh-99.jpg", photo: "db-99.jpg" }] }; window.FL_MUSIC = 1; } else {
 window.FL_LOOK2 = 1; window.FL_POSTER = 1; window.FL_MUSIC = 1;
 }
+if (window.FL_PROMO && window.FL_PROMO.dania) window.FL_DANIA = true;   // the Dania Beach Invitational is the one game that shows the casino
 /* ---------- Jai alai rules + physics (no DOM) ---------- */
 var Core = (function () {
   'use strict';
@@ -1787,11 +1793,13 @@ window.FLFeedback = (function () {
   var view = window.FL_VIEW3 === 2 ? 'aerial' : window.FL_VIEW3 ? 'aerial' : (MULTI && VIEWS[cfg.view] != null ? cfg.view : MULTI ? 'aerial' : 'vintage');
   var VIEW3 = false, AER = false, CROWD_H = 0.125, sprSide = null, sprBack = null;
   function setView(v) {
-    if (!MULTI) { img.bg.src = 'fronton5.jpg'; return; }
+    document.body.classList.toggle('nodania', !window.FL_DANIA);
+    if (!MULTI) { img.bg.src = window.FL_PIC('fronton5.jpg'); return; }
     view = VIEWS[v] != null ? v : 'aerial'; RETRO = view === 'retro'; SIX = view === 'sixties'; LOOK2 = view !== 'vintage' && !RETRO && !SIX; VIEW3 = view === 'aerial'; AER = VIEW3; CROWD_H = VIEW3 ? 0 : 0.125;
     Core.setCourt(LOOK2);                                           // the vintage fronton keeps its own lines and painted top line
-    if (!bgs[view]) { bgs[view] = new Image(); if (VIEWS[view]) bgs[view].src = VIEWS[view]; }     // each view's pictures load the first time it is chosen
-    img.bg = bgs[view];
+    var vsrc = VIEWS[view] ? window.FL_PIC(VIEWS[view]) : '', vkey = view + '|' + vsrc;   // casino-free pictures outside the Dania Beach game
+    if (!bgs[vkey]) { bgs[vkey] = new Image(); if (vsrc) bgs[vkey].src = vsrc; }     // each view's pictures load the first time it is chosen
+    img.bg = bgs[vkey];
     if (VIEW3) { if (!sprBack) { sprBack = new Image(); sprBack.src = 'sprites-back.png'; } sprImg = sprBack; }
     else if (LOOK2) { if (!sprSide) { sprSide = new Image(); sprSide.src = 'sprites.png'; } sprImg = sprSide; }
     document.body.classList.toggle('look2', LOOK2); document.body.classList.toggle('view3', VIEW3); document.body.classList.toggle('aer', AER); document.body.classList.toggle('retro', RETRO); document.body.classList.toggle('sixties', SIX);
@@ -4096,7 +4104,7 @@ window.FLFeedback = (function () {
       [0, 1].map(function (t) { var k = ['groupers', 'peloteros', 'booties', 'skunk', 'donjuans', 'seamen', 'usa', 'fra', 'esp', 'eus', 'mex', 'phi'][cfg.pick[t]]; return k ? '&k' + t + '=' + k : ''; }).join('');   // each team's own 3D player
     var fr = $('fl3d');
     if (!fr) { fr = document.createElement('iframe'); fr.id = 'fl3d'; fr.title = '3D View'; fr.setAttribute('allow', 'autoplay; fullscreen'); fr.style.cssText = 'position:fixed;left:0;top:0;width:100vw;height:100vh;height:100dvh;border:0;z-index:2147483000;background:#07090b'; document.body.appendChild(fr); }
-    fr.hidden = false; fr.src = 'pro360-3d/index.html?' + q + '&emb=1' + (window.FL_MUSIC ? '&mus=1' : ''); FL3D.on = true; FL3D.ok = false;
+    fr.hidden = false; fr.src = 'pro360-3d/index.html?' + q + (window.FL_DANIA ? '&dania=1' : '') + '&emb=1' + (window.FL_MUSIC ? '&mus=1' : ''); FL3D.on = true; FL3D.ok = false;
     clearTimeout(FL3D.tm); FL3D.tm = setTimeout(function () { if (FL3D.on && !FL3D.ok) location.href = 'pro360-3d/index.html?' + q; }, 12000);   // if this page cannot hold it, open it on its own
   }
   function close3D() { var fr = $('fl3d'); FL3D.on = false; clearTimeout(FL3D.tm); if (fr) { fr.src = 'about:blank'; fr.hidden = true; } }
@@ -4177,7 +4185,7 @@ window.FLFeedback = (function () {
     if (menuPaused) { menuPaused = false; paused = false; show(); }
   }
   $('spot4').addEventListener('click', openMenu);
-  (function () { var s2 = $('spot2'), fix = function () { var c = document.body.classList, k = c.contains('look2') && !c.contains('view3'); s2.href = k ? 'https://kazaisu.com/' : 'https://casinodaniabeach.com/jai-alai/'; s2.title = k ? 'KAZAISU website' : 'The Casino at Dania Beach website'; s2.setAttribute('aria-label', s2.title); }; if (s2) { fix(); s2.addEventListener('pointerdown', fix); s2.addEventListener('focus', fix); } })();   // on the side wall this half of the panel is KAZAISU; on the front wall the same link is Dania Beach
+  (function () { var s2 = $('spot2'), fix = function () { var c = document.body.classList, k = c.contains('look2') && !c.contains('view3'); if (!window.FL_DANIA && !c.contains('view3')) k = true; s2.href = k ? 'https://kazaisu.com/' : 'https://casinodaniabeach.com/jai-alai/'; s2.title = k ? 'KAZAISU website' : 'The Casino at Dania Beach website'; s2.setAttribute('aria-label', s2.title); }; if (s2) { fix(); s2.addEventListener('pointerdown', fix); s2.addEventListener('focus', fix); } })();   // on the side wall this half of the panel is KAZAISU; on the front wall the same link is Dania Beach
   $('rewClose').addEventListener('click', closeMenu);
   $('rewBack').addEventListener('click', closeMenu);
   $('rewSite').addEventListener('click', function () { setTimeout(closeMenu, 0); });
@@ -4853,7 +4861,7 @@ window.FLFeedback = (function () {
 
   /* ---------- advertising ticker along the top of the fronton ---------- */
   // Edit this list to change what scrolls. Each entry is one ad line.
-  var ADS = [
+  var ADS_ALL = [
     'DANIA BEACH CASINO  -  COME PLAY OUR SLOTS',
     'SHOP OFFICIAL MERCH AT USJAIALAI.COM',
     'SILVER PALM CAPITAL  -  YOUR TRUSTED M&A ADVISOR',
@@ -4861,6 +4869,7 @@ window.FLFeedback = (function () {
     'REWYLD  \u00b7  ADOPT A BUNNY, SAVE THE EVERGLADES.',
     'YOUR AD HERE'
   ];
+  var ADS = ADS_ALL;                                             // the Dania Beach casino line runs only in the Dania Beach game
   var AD_COLORS = ['#ff2e97', '#1fd5d9', '#ffffff'], adT = 0;   // pink, aqua, white: one colour per company, in rotation
   function drawTicker() {
     var fs = Math.max(32, 10 / cssScale), hgt = Math.round(fs * 1.4), gap = fs * 2.2, i, x, w = [], total = 0;
@@ -4868,6 +4877,7 @@ window.FLFeedback = (function () {
     ctx.fillStyle = GOLD; ctx.fillRect(0, hgt, C.W, 3);
     ctx.save(); ctx.beginPath(); ctx.rect(0, 0, C.W, hgt); ctx.clip();
     ctx.font = '800 ' + fs + 'px ' + DISPLAY; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ADS = ADS_ALL.filter(function (a) { return !window.FL_NOCASINO(a); });
     for (i = 0; i < ADS.length; i++) { w.push(ctx.measureText(ADS[i]).width + gap); total += w[i]; }
     x = -((adT * 130) % total);
     while (x < C.W) {
@@ -5006,7 +5016,7 @@ window.FLFeedback = (function () {
     for (n = 0; n < RW; n += 5) { k = (n * 7 + 3) % 11; rc.fillStyle = ['#ff2e97', '#19f2ff', '#ffd21f', '#7dff5a', '#ffffff'][(k + ((t * 3 + n) | 0)) % 5]; rc.fillRect(n + (k & 1), FL + 14 + (k % 3), 2, 2); rc.fillStyle = '#20203a'; rc.fillRect(n, FL + 17 + (k % 3), 4, 6); }
     // sponsor marquees and scoreboard
     var box = function (x, y, w, hgt, col) { rc.fillStyle = '#000'; rc.fillRect(x, y, w, hgt); rc.fillStyle = col; rc.fillRect(x, y, w, 1); rc.fillRect(x, y + hgt - 1, w, 1); rc.fillRect(x, y, 1, hgt); rc.fillRect(x + w - 1, y, 1, hgt); };
-    var blink = ((rT * 2) | 0) & 1, sp = [[30, 'SILVER PALM', 'CAPITAL', '#19f2ff'], [86, 'DANIA BEACH', 'CASINO', '#ff2e97'], [262, 'OPEN BOOK', 'FAIR HVAC', '#7dff5a'], [320, 'REWYLD', 'REWYLD.AI', '#ffd21f']];
+    var blink = ((rT * 2) | 0) & 1, sp = [[30, 'SILVER PALM', 'CAPITAL', '#19f2ff'], (window.FL_DANIA ? [86, 'DANIA BEACH', 'CASINO', '#ff2e97'] : [86, 'KAZAISU', 'KAZAISU.COM', '#ff2e97']), [262, 'OPEN BOOK', 'FAIR HVAC', '#7dff5a'], [320, 'REWYLD', 'REWYLD.AI', '#ffd21f']];
     for (i = 0; i < 4; i++) { box(sp[i][0], 40, 53, 28, sp[i][3]); rText(sp[i][1], sp[i][0] + 26, 46, '#ffffff', 1, true); rText(sp[i][2], sp[i][0] + 26, 56, sp[i][3], 1, true); }
     box(142, 22, 116, 50, '#ffffff');
     for (i = 0; i < 2; i++) { var ry = 27 + i * 16; if (game.server === i && game.phase !== 'over') { rc.fillStyle = '#ffd21f'; rc.fillRect(145, ry + 1, 2, 8); }
@@ -5014,7 +5024,7 @@ window.FLFeedback = (function () {
     rText((cfg.comp === 'world' ? 'WORLD CUP' : 'LEAGUE') + ' ' + (game.cfg.singles ? 'SINGLES' : 'DOUBLES') + ' TO ' + cfg.target, 200, 62, '#8a8ab0', 1, true);
     // scrolling ad line
     rc.fillStyle = '#000'; rc.fillRect(0, 0, RW, 9); var ax = RW - ((rT * 30) % 2600), ai;
-    for (ai = 0; ai < ADS.length * 2; ai++) { var s = ADS[ai % ADS.length].replace(/\s+/g, ' ').replace(/[\u00b7\u2022]/g, '-'); if (ax < RW && ax + s.length * 4 > 0) rText(s, Math.round(ax), 2, AD_COLORS[ai % AD_COLORS.length]); ax += s.length * 4 + 24; }
+    ADS = ADS_ALL.filter(function (a) { return !window.FL_NOCASINO(a); }); for (ai = 0; ai < ADS.length * 2; ai++) { var s = ADS[ai % ADS.length].replace(/\s+/g, ' ').replace(/[\u00b7\u2022]/g, '-'); if (ax < RW && ax + s.length * 4 > 0) rText(s, Math.round(ax), 2, AD_COLORS[ai % AD_COLORS.length]); ax += s.length * 4 + 24; }
     rc.fillStyle = '#ffd21f'; rc.fillRect(0, 9, RW, 1);
     // aim: one dotted path per shot, in the button colors
     var holder = game.holder >= 0 ? P[game.holder] : null;
@@ -5073,10 +5083,10 @@ window.FLFeedback = (function () {
     for (i = 0; i < 2; i++) { var sx = i ? 222 : 178 - String(game.score[i]).length * 12; rText(game.score[i], sx, 24, W, 3); var nm0 = names[i].slice(0, 12).trim(); rText(nm0, i ? 207 : 194 - nm0.length * 4, 44, W, 1); if (game.server === i && game.phase !== 'over' && blink) rc.fillRect(i ? 209 : 188, 29, 3, 3); }
     for (k = 20; k < 52; k += 4) rc.fillRect(199, k, 2, 2);
     rText((game.cfg.singles ? 'SINGLES' : 'DOUBLES') + ' TO ' + cfg.target, 200, 56, W, 1, true);
-    var sp = [[30, 'SILVER PALM', 'CAPITAL'], [86, 'DANIA BEACH', 'CASINO'], [262, 'OPEN BOOK', 'FAIR HVAC'], [320, 'REWYLD', 'REWYLD.AI']];
+    var sp = [[30, 'SILVER PALM', 'CAPITAL'], (window.FL_DANIA ? [86, 'DANIA BEACH', 'CASINO'] : [86, 'KAZAISU', 'KAZAISU.COM']), [262, 'OPEN BOOK', 'FAIR HVAC'], [320, 'REWYLD', 'REWYLD.AI']];
     for (i = 0; i < 4; i++) { rc.fillRect(sp[i][0], 40, 53, 1); rc.fillRect(sp[i][0], 67, 53, 1); rText(sp[i][1], sp[i][0] + 26, 46, W, 1, true); rText(sp[i][2], sp[i][0] + 26, 56, W, 1, true); }
     var ax = RW - ((rT * 26) % 2600), ai;                                                         // crawling ad line
-    for (ai = 0; ai < ADS.length * 2; ai++) { var s = ADS[ai % ADS.length].replace(/\s+/g, ' ').replace(/[\u00b7\u2022]/g, '-'); if (ax < RW && ax + s.length * 4 > 0) rText(s, Math.round(ax), 2, W); ax += s.length * 4 + 24; }
+    ADS = ADS_ALL.filter(function (a) { return !window.FL_NOCASINO(a); }); for (ai = 0; ai < ADS.length * 2; ai++) { var s = ADS[ai % ADS.length].replace(/\s+/g, ' ').replace(/[\u00b7\u2022]/g, '-'); if (ax < RW && ax + s.length * 4 > 0) rText(s, Math.round(ax), 2, W); ax += s.length * 4 + 24; }
     // the stands: heads, glowing tips and smoke climbing off them in single specks
     for (n = 2; n < RW; n += 6) { k = (n * 7) % 5; rc.fillRect(n, FL + 14 + k % 3, 3, 3); rc.fillRect(n - 1, FL + 17 + k % 3, 5, 6); }
     for (n = 0; n < 18; n++) { var a = (t * (0.11 + (n % 5) * 0.02) + n * 0.173) % 1, sx2 = (n * 53 + 11) % RW + Math.round(Math.sin(a * 9 + n) * 3); if (a < 0.86 || blink) rc.fillRect(sx2, FL + 12 - Math.round(a * 30), a > 0.5 ? 2 : 1, 1); }
@@ -5579,7 +5589,7 @@ window.FLFeedback = (function () {
   }
   function adShow() {
     if (!ad.el) adBuild();
-    var sp = SPONS[ad.n % SPONS.length], el = ad.el, lg = $('adLogo'), g = lg.getContext('2d'), im = ad.img; ad.cur = sp; ad.n++;
+    var spl = SPONS.filter(function (x) { return !window.FL_NOCASINO(x.name); }), sp = spl[ad.n % spl.length], el = ad.el, lg = $('adLogo'), g = lg.getContext('2d'), im = ad.img; ad.cur = sp; ad.n++;
     if (sp.src) { ad.im2 = ad.im2 || {}; if (!ad.im2[sp.src]) { ad.im2[sp.src] = new Image(); ad.im2[sp.src].src = sp.src; } im = ad.im2[sp.src]; }
     g.fillStyle = '#000'; g.fillRect(0, 0, lg.width, lg.height);
     if (sp.drawn) {                                                // Open Book: the open book and the name, as on the wall
@@ -6087,9 +6097,9 @@ window.FLFeedback = (function () {
 
   var art = {};                                                     // the game's own pictures, nothing generated
   function load(key, src) { var im = new Image(); im.src = src; art[key] = im; }
-  load('court', LOOK2 ? 'fronton6.jpg' : 'fronton5.jpg');
+  load('court', LOOK2 ? 'fronton6.jpg' : 'fronton5-x.jpg');
   load('back', 'court-view.jpg');
-  load('aer', 'aerial-view.jpg');
+  load('aer', 'aerial-view-x.jpg');
   load('spr', 'sprites.png');
   load('mark', 'brand.png');
   load('markW', 'brand-w.png');
@@ -6816,7 +6826,7 @@ window.Table = (function () {
     var dt = Math.min(0.05, (now - last) / 1000 || 0); last = now; T += dt;
     var vq = window.visualViewport; if (window.innerWidth !== sw0 || window.innerHeight !== sh0 || (vq && (Math.abs(vq.width - vw) > 1 && Math.abs(vq.height - vh) > 1))) layout();
     if (!bg) paintBg();
-    if (adv.due && game && mode === 'play' && game.phase === 'serve' && !tip) { adv.due = false; adv.on = true; adv.t = AD_SECS; adv.i = adv.n++ % ADS.length; }
+    if (adv.due && game && mode === 'play' && game.phase === 'serve' && !tip) { adv.due = false; adv.on = true; adv.t = AD_SECS; var al = []; ADS.forEach(function (x, j) { if (!window.FL_NOCASINO(x.n)) al.push(j); }); adv.i = al[adv.n++ % al.length]; }
     if (adv.on && !paused) { adv.t -= dt; if (adv.t <= 0) adv.on = false; }
     if (game && mode !== 'intro' && !paused && !tip && !adv.on) {
       var me = mine(), inp = { dir: 0, lat: 0 };
@@ -6851,7 +6861,7 @@ window.Table = (function () {
     if (!cv) { cv = document.createElement('canvas'); cv.id = 'tableCv'; cv.style.cssText = 'position:fixed;left:0;top:0;z-index:10020;display:block;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;background:#07070a'; document.body.appendChild(cv); }
     cv.hidden = false; cv.style.display = 'block'; ctx = cv.getContext('2d');
     if (!bound) { bound = true; cv.addEventListener('pointerdown', down); cv.addEventListener('pointermove', move); cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); window.addEventListener('keydown', kd, true); window.addEventListener('keyup', ku, true); }
-    FLOOR.forEach(function (f) { load(f[0]); }); load('brand.png'); load('fronton6.jpg'); load('court-view.jpg'); load(O.teams[0].logo); load(O.teams[1].logo); if (O.teams[0].face) load(O.teams[0].face); if (O.teams[1].face) load(O.teams[1].face);
+    FLOOR.forEach(function (f) { load(f[0]); }); load('brand.png'); load('fronton6.jpg'); load(window.FL_PIC('court-view.jpg')); load(O.teams[0].logo); load(O.teams[1].logo); if (O.teams[0].face) load(O.teams[0].face); if (O.teams[1].face) load(O.teams[1].face);
     layout(); game = null; mode = 'intro'; keys = {}; joy.id = null; joy.x = joy.y = 0;
     tip = false; if (!O.intro) { newMatch(O.score); tip = !tipShown; tipShown = true; }   // opened from the game: the how-to card first, every time
     if (!running) { running = true; last = performance.now(); raf = requestAnimationFrame(frame); }
@@ -7071,13 +7081,14 @@ window.Table = (function (T2) {
     for (var i = 0; i < txt.length; i++) { if (txt[i] === ' ') continue; if (flat([o[0] + u[0] * cw * i, o[1] + u[1] * cw * i, o[2] + u[2] * cw * i], [u[0] * cw, u[1] * cw, u[2] * cw], [v[0] * ch, v[1] * ch, v[2] * ch])) { ctx.font = font || '900 104px Impact, "Arial Narrow", system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = col; ctx.fillText(txt[i], 50, 54); } }
     flat0();
   }
-  var FT = null, ST = null;
+  var FT = null, ST = null, FTK = '';
   var ADZ = [{ n: 'Silver Palm Capital', u: 'https://silverpalmcapital.com', w: 's', a: 747, b: 1000, h0: 341, h1: 511 }, { n: 'KAZAISU', u: 'https://kazaisu.com/', w: 's', a: 1000, b: 1249, h0: 341, h1: 511 },
     { n: 'Open Book', u: 'https://jpd-coder.github.io/OBAC/', w: 's', a: 1310, b: 1550, h0: 341, h1: 511 }, { n: 'Rewyld', u: 'https://rewyld.ai/', w: 's', a: 1550, b: 1806, h0: 341, h1: 511 },
     { n: 'The Casino at Dania Beach', u: 'https://casinodaniabeach.com/jai-alai/', w: 'f', a: 126, b: 432, h0: 130, h1: 218 }];
   function walls() {                                                 /* the wall pictures, made once: the house marks moved to the middle of the front wall, Open Book added to the side wall */
     var im, g, t, tg;
-    if (!FT && ok(img['court-view.jpg'])) { try { im = img['court-view.jpg']; FT = document.createElement('canvas'); FT.width = 698; FT.height = 390; g = FT.getContext('2d'); g.drawImage(im, 652, 50, 698, 390, 0, 0, 698, 390);
+    var cvn = window.FL_PIC('court-view.jpg'); if (FT && FTK !== cvn) FT = null;      // the front wall shows the casino only in the Dania Beach game
+    if (!FT && ok(img[cvn])) { try { im = img[cvn]; FTK = cvn; FT = document.createElement('canvas'); FT.width = 698; FT.height = 390; g = FT.getContext('2d'); g.drawImage(im, 652, 50, 698, 390, 0, 0, 698, 390);
 } catch (e) { FT = null; } }
     if (!ST && ok(img['fronton6.jpg'])) { try { im = img['fronton6.jpg']; ST = document.createElement('canvas'); ST.width = 1746; ST.height = 563; g = ST.getContext('2d'); g.drawImage(im, 132, 92, 1746, 563, 0, 0, 1746, 563);
       var pn = document.createElement('canvas'); pn.width = 512; pn.height = 192; pn.getContext('2d').drawImage(ST, 60, 8, 512, 192, 0, 0, 512, 192); g.drawImage(ST, 620, 8, 512, 192, 60, 8, 512, 192); g.drawImage(pn, 610, 8);   /* the Silver Palm Capital and KAZAISU panel moves up the wall, into the open slot the camera faces */
@@ -7088,7 +7099,7 @@ window.Table = (function (T2) {
   function adLinks(on) {                                             /* a real link sits over each sponsor mark, so a touch opens the sponsor's page and the match waits */
     if (!adBox) { adBox = document.createElement('div'); adBox.id = 'fourdAds'; adBox.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;z-index:10021'; ADZ.forEach(function (z) { var a = document.createElement('a'); a.href = z.u; a.target = '_blank'; a.rel = 'noopener'; a.setAttribute('aria-label', z.n + ' website'); a.title = z.n; a.style.cssText = 'position:fixed;display:none;touch-action:manipulation;-webkit-tap-highlight-color:rgba(212,175,85,.35);border-radius:6px'; a.addEventListener('click', function () { if (mode === 'play') paused = true; }); adBox.appendChild(a); z.el = a; }); document.body.appendChild(adBox); }
     ADZ.forEach(function (z) {
-      var c = null; if (on) { c = z.w === 's' ? [P3(0, z.h1, z.a), P3(0, z.h1, z.b), P3(0, z.h0, z.a), P3(0, z.h0, z.b)] : [P3(z.a, z.h1, C.FRONT - 1), P3(z.b, z.h1, C.FRONT - 1), P3(z.a, z.h0, C.FRONT - 1), P3(z.b, z.h0, C.FRONT - 1)]; if (!c[0] || !c[1] || !c[2] || !c[3]) c = null; }
+      var c = null; if (on && !window.FL_NOCASINO(z.n)) { c = z.w === 's' ? [P3(0, z.h1, z.a), P3(0, z.h1, z.b), P3(0, z.h0, z.a), P3(0, z.h0, z.b)] : [P3(z.a, z.h1, C.FRONT - 1), P3(z.b, z.h1, C.FRONT - 1), P3(z.a, z.h0, C.FRONT - 1), P3(z.b, z.h0, C.FRONT - 1)]; if (!c[0] || !c[1] || !c[2] || !c[3]) c = null; }
       if (c) { var x0 = Math.max(0, Math.min(c[0].x, c[1].x, c[2].x, c[3].x)), x1 = Math.min(W, Math.max(c[0].x, c[1].x, c[2].x, c[3].x)), y0 = Math.max(L.top + 74, Math.min(c[0].y, c[1].y, c[2].y, c[3].y)), y1 = Math.min(H * 0.56, Math.max(c[0].y, c[1].y, c[2].y, c[3].y)); if (x1 - x0 < 16 || y1 - y0 < 10) c = null; else { z.el.style.left = x0 + 'px'; z.el.style.top = y0 + 'px'; z.el.style.width = (x1 - x0) + 'px'; z.el.style.height = (y1 - y0) + 'px'; } }
       var d = c ? 'block' : 'none'; if (z.el.style.display !== d) z.el.style.display = d; });
   }
@@ -7129,9 +7140,9 @@ window.Table = (function (T2) {
     poly([[-40, 0, F], [XR + 460, 0, F], [XR + 460, HL + 80, F], [-40, HL + 80, F]], '#060709');                                        /* the far end of the hall */
     poly([[WZ, 0, F], [XR + 460, 0, F], [XR + 460, WALLH, F], [WZ, WALLH, F]], '#0a0b0e');
     poly([[0, 0, F], [WZ, 0, F], [WZ, WALLH, F], [0, WALLH, F]], '#0b0c10');                                                            /* front wall, then its painted face: gold frame, red low line, the house marks */
-    if (FT) tex(FT, 0, 0, 698, 390, [0, FWH, F - 1], [WZ, 0, 0], [0, -FWH, 0], VW.side ? 16 : 6); else tex(img['court-view.jpg'], 652, 50, 698, 390, [0, FWH, F - 1], [WZ, 0, 0], [0, -FWH, 0], VW.side ? 16 : 6);
+    if (FT) tex(FT, 0, 0, 698, 390, [0, FWH, F - 1], [WZ, 0, 0], [0, -FWH, 0], VW.side ? 16 : 6); else tex(img[window.FL_PIC('court-view.jpg')], 652, 50, 698, 390, [0, FWH, F - 1], [WZ, 0, 0], [0, -FWH, 0], VW.side ? 16 : 6);
     poly([[0, 0, F - 1.5], [11, 0, F - 1.5], [11, FWH - 9, F - 1.5], [0, FWH - 9, F - 1.5]], '#e0a72c'); poly([[2.5, 0, F - 1.6], [5.5, 0, F - 1.6], [5.5, FWH - 9, F - 1.6], [2.5, FWH - 9, F - 1.6]], '#f7d36a');
-    if (!ok(img['court-view.jpg'])) { poly([[0, 0, F - 1], [WZ, 0, F - 1], [WZ, 16, F - 1], [0, 16, F - 1]], '#d0121c'); poly([[0, topL, F - 1], [WZ, topL, F - 1], [WZ, topL + 8, F - 1], [0, topL + 8, F - 1]], GOLD); }
+    if (!ok(img[window.FL_PIC('court-view.jpg')])) { poly([[0, 0, F - 1], [WZ, 0, F - 1], [WZ, 16, F - 1], [0, 16, F - 1]], '#d0121c'); poly([[0, topL, F - 1], [WZ, topL, F - 1], [WZ, topL + 8, F - 1], [0, topL + 8, F - 1]], GOLD); }
     if (VW.back === 1) { poly([[-40, 0, B - 2], [XR + 460, 0, B - 2], [XR + 460, HL + 80, B - 2], [-40, HL + 80, B - 2]], '#060709'); poly([[0, 0, B], [WZ, 0, B], [WZ, WALLH, B], [0, WALLH, B]], '#0c0e11'); poly([[0, topL, B + 1], [WZ, topL, B + 1], [WZ, topL + 8, B + 1], [0, topL + 8, B + 1]], GOLD); poly([[WZ - 7, 0, B + 1], [WZ, 0, B + 1], [WZ, topL + 8, B + 1], [WZ - 7, topL + 8, B + 1]], GOLD); }
     poly([[0, 0, B], [0, 0, F], [0, WALLH, F], [0, WALLH, B]], '#080a0c');                                                  /* side wall: the painted wall, lines, numbers and marks */
     if (ST) { tex(ST, 0, 0, 1746, 563, [0, WALLH, B0], [0, 0, F - B0], [0, -WALLH, 0], 72); tex(ST, 18, 0, 8, 563, [0, WALLH, B], [0, 0, B0 - B + 1], [0, -WALLH, 0], 1); } else { tex(img['fronton6.jpg'], 132, 92, 1746, 563, [0, WALLH, B0], [0, 0, F - B0], [0, -WALLH, 0], 72); tex(img['fronton6.jpg'], 150, 92, 8, 563, [0, WALLH, B], [0, 0, B0 - B + 1], [0, -WALLH, 0], 1); }
@@ -7402,7 +7413,7 @@ window.Table = (function (T2) {
     if (!cv) { cv = document.createElement('canvas'); cv.id = 'fourdCv'; cv.style.cssText = 'position:fixed;left:0;top:0;z-index:10020;display:block;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;background:#07070a'; document.body.appendChild(cv); }
     cv.hidden = false; cv.style.display = 'block'; ctx = cv.getContext('2d');
     if (!bound) { bound = true; cv.addEventListener('pointerdown', down); cv.addEventListener('pointermove', move); cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); window.addEventListener('keydown', kd, true); window.addEventListener('keyup', ku, true); }
-    load('brand.png'); load('fronton6.jpg'); load('court-view.jpg'); try { Core.setCourt(true); } catch (e) { /* older engine */ } if (!moved) { moved = true; B0 = C.BACK; P0 = C.PMIN; C.BACK = Math.round(C.LINES[14] - (C.LINES[13] - C.LINES[14])); C.PMIN = C.BACK + (P0 - B0); } orb = orbT = 0; load(O.teams[0].logo); load(O.teams[1].logo); if (O.teams[0].face) load(O.teams[0].face); if (O.teams[1].face) load(O.teams[1].face);
+    load('brand.png'); load('fronton6.jpg'); load(window.FL_PIC('court-view.jpg')); try { Core.setCourt(true); } catch (e) { /* older engine */ } if (!moved) { moved = true; B0 = C.BACK; P0 = C.PMIN; C.BACK = Math.round(C.LINES[14] - (C.LINES[13] - C.LINES[14])); C.PMIN = C.BACK + (P0 - B0); } orb = orbT = 0; load(O.teams[0].logo); load(O.teams[1].logo); if (O.teams[0].face) load(O.teams[0].face); if (O.teams[1].face) load(O.teams[1].face);
     layout(); game = null; mode = 'intro'; keys = {}; joy.id = null; joy.x = joy.y = 0;
     tip = false; if (!O.intro) { newMatch(O.score); tip = !tipShown; tipShown = true; }
     if (!running) { running = true; last = performance.now(); raf = requestAnimationFrame(frame); }

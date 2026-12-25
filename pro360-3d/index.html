@@ -196,6 +196,7 @@ const SP = [
   {n: 'Open Book', u: 'https://jpd-coder.github.io/OBAC/', bg: '#0b0d10', fg: '#ffffff', f: 'bold 50px Georgia,serif', book: 1},
   {n: 'rewyld', u: 'https://rewyld.ai/', bg: '#050505', fg: '#ffffff', f: '800 58px Arial,sans-serif'},
   {n: 'THE CASINO @ DANIA BEACH', u: 'https://casinodaniabeach.com/jai-alai/', bg: '#0d0d0d', fg: '#e9e9e9', f: '600 40px Georgia,serif'}];
+if (!/[?&]dania=1\b/.test(location.search)) { for (let i = SP.length - 1; i >= 0; i--) if (/casino|dania beach/i.test(SP[i].n)) SP.splice(i, 1); }   /* the casino board shows only in the Dania Beach game */
 const pick = [];
 SP.forEach(s => { s.tex = canvasTex(1024, 128, (g, w, h) => {
   g.fillStyle = s.bg; g.fillRect(0, 0, w, h); g.strokeStyle = '#c9a24a'; g.lineWidth = 6; g.strokeRect(3, 3, w - 6, h - 6);
