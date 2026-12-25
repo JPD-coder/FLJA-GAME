@@ -1842,7 +1842,7 @@ window.FLFeedback = (function () {
   function sheetFor(team, p) {
     if (HVP) return hvSheet(team, p ? hvBlonde(p) : false);
     if (!sprImg || !sprImg.complete || !sprImg.naturalWidth) return null;
-    var kit = KIT[team], nk = kit.nk || null, skinC = PROMO && promoWhoT(team) ? promoWhoT(team).skin || null : null, key = (VIEW3 ? 'b' : 's') + kit.jersey + kit.helm + (nk ? 'n' + nk.belt : '') + (kit.belt ? 'b' + kit.belt : '') + (skinC ? 'k' + skinC : '');
+    var kit = KIT[team], nk = kit.nk || null, skinC = whoT(team) ? whoT(team).skin || null : null, key = (VIEW3 ? 'b' : 's') + kit.jersey + kit.helm + (nk ? 'n' + nk.belt : '') + (kit.belt ? 'b' + kit.belt : '') + (skinC ? 'k' + skinC : '');
     if (sprSheets[key]) return sprSheets[key];
     var cvs = document.createElement('canvas'); cvs.width = sprImg.naturalWidth; cvs.height = sprImg.naturalHeight;
     var x = cvs.getContext('2d'); x.drawImage(sprImg, 0, 0);
@@ -2293,6 +2293,7 @@ window.FLFeedback = (function () {
       if (!game.cfg.singles || mode !== 'match' || p.i % 2 || !pf || !pf.complete || !pf.naturalWidth) return false;
       faceNow = pf; faceLook = promoWhoT(p.team).look || 0; return true;
     }
+    if (PLAYAS && p.team === 0 && mode === 'match' && !(p.i % 2)) { var pa = PLAYAS._img; if (pa && pa.complete && pa.naturalWidth) { faceNow = pa; faceLook = PLAYAS.look || 0; return true; } }   // Play As: your skin's face on your front-court player
     if (!faceImg || mode !== 'match') return false;              // singles or doubles: your picture rides on your front-court player,
     if (p.i % 2 && !(seatsNow && seatsNow[p.i] && !seatsNow[p.i - 1])) return false;   // or on your back-court player when the CPU has the front
     if (solo >= 0 ? p.team === solo : p.human) { faceNow = faceImg; return true; }
@@ -2466,6 +2467,7 @@ window.FLFeedback = (function () {
         '<div class="wz-vs"><div class="wz-half" id="wzH0" role="img" aria-label="Player 1 team picture"></div><div class="wz-half r" id="wzH1" role="img" aria-label="Player 2 team picture"></div><b aria-hidden="true">VS</b></div>' +
         '<div class="wz-sels"><select class="wz-sel" id="wzT0" aria-label="Team 1"></select><select class="wz-sel" id="wzT1" aria-label="Team 2"></select></div>' +
         '<div class="wz-lab">Select View or Era</div><select class="wz-sel wz-wide" id="wzView" aria-label="Select view or era"></select>' +
+        '<div class="wz-lab" id="wzPlayAsLab">Play As</div><select class="wz-sel wz-wide" id="wzPlayAs" aria-label="Play as"></select>' +
         '<div class="wz-play"><button type="button" class="wz-go" data-wz="play">Play Free Now<small>With Ads</small></button><button type="button" class="wz-go alt" data-wz="play">Play Ad Free Now<small>$1.99 per month</small></button></div>' +
         '<p class="wz-msg" id="wzMsg" role="status"></p>' +
       '</section>' +
@@ -2598,7 +2600,7 @@ window.FLFeedback = (function () {
   }
   function wzShow(n) {
     if (!WZ) return;
-    flGames();
+    flGames(); try { paPaint(); } catch (e) { /* skins not ready yet */ }
     WZ.step = n;
     for (var i = 1; i <= 7; i++) $('wz' + i).hidden = i !== n;
     if (n === 7) chPaint();
@@ -2676,6 +2678,7 @@ window.FLFeedback = (function () {
     if (b.classList.contains('wz-tile') && !window.FL_ON(a)) { var sb = b.querySelector('.wz-soonb'); if (sb) { sb.classList.remove('wz-pulse'); void sb.offsetWidth; sb.classList.add('wz-pulse'); } return true; }
     if (a === 'ex-open' && !window.FL_ON('expansion')) return true;
     if (a === 'p2online' && !window.FL_ON('online')) { var so = b.querySelector('.wz-soonb'); if (so) { so.classList.remove('wz-pulse'); void so.offsetWidth; so.classList.add('wz-pulse'); } return true; }
+    if (a === 'play' && b.classList.contains('wz-go')) paApply(); else if (a === 'ch-play') PLAYAS = null;
     if ((a === 'play' || a === 'ch-play') && b.classList.contains('wz-go')) {   // Play Free Now (with ads) or Play Ad Free Now ($1.99 a month pass)
       if (b.classList.contains('alt')) { if (!window.FL_ADFREE) { adCheckout(b); return true; } window.FL_ADS = 0; }
       else window.FL_ADS = window.FL_ADFREE ? 0 : 1;
@@ -4281,7 +4284,7 @@ window.FLFeedback = (function () {
   function openTable(score) {
     if (window.FLFeedback) window.FLFeedback.played('table');
     var tblTeam = function (t) { var r = ROSTER[cfg.pick[t]] || ROSTER[t], k = r.kit || {}, nk = k.nk || {};
-      return { n: cfg.names[t] || r.name, face: PROMO ? promoWhoT(t).face : null, skin: PROMO ? promoWhoT(t).skin || null : null, one: !!PROMO, logo: r.crest || r.logo, c1: PROMO && promoWhoT(t).solo ? '#c8102e' : nk.helm || r.ui || k.jersey || '#f2efe6', c2: PROMO && promoWhoT(t).solo ? '#f4f4f0' : nk.belt || k.sash || '#c9a55c' }; }; window.__tblTeam = tblTeam; var tm = [0, 1].map(tblTeam);   // USA wears its crest, the other countries their flag, Hooters and Twin Peaks their own marks
+      return { n: cfg.names[t] || r.name, face: whoT(t) ? whoT(t).face : null, skin: whoT(t) ? whoT(t).skin || null : null, one: !!PROMO, logo: r.crest || r.logo, c1: PROMO && promoWhoT(t).solo ? '#c8102e' : nk.helm || r.ui || k.jersey || '#f2efe6', c2: PROMO && promoWhoT(t).solo ? '#f4f4f0' : nk.belt || k.sash || '#c9a55c' }; }; window.__tblTeam = tblTeam; var tm = [0, 1].map(tblTeam);   // USA wears its crest, the other countries their flag, Hooters and Twin Peaks their own marks
     track('start', (cfg.singles ? 'singles' : 'doubles') + '.' + cfg.comp + (cfg.table === '4d' ? '.4d' : '.table'));
     window.Table.open({ teams: tm, singles: !!cfg.singles, target: cfg.target, level: cfg.level, pace: PACE[cfg.pace] || 0.88, rebHold: rebHold(), aimK: aimK(), sound: !!cfg.sound, names: shotNames(), score: score || null, intro: false, d4: cfg.table === '4d', guide: cfg.guide !== false, ads: window.FL_ADS ? adEvery() : 0, hooks: {
       point: function (w) { pmPoint(w); },
@@ -4666,7 +4669,7 @@ window.FLFeedback = (function () {
   }
 
   function drawPlayer(p, refl) {
-    var kit = KIT[p.team], skin = (PROMO && promoWhoT(p.team) && promoWhoT(p.team).skin) || SKIN[p.i], holding = game.holder === p.i, t = game.t;
+    var kit = KIT[p.team], skin = (whoT(p.team) && whoT(p.team).skin) || SKIN[p.i], holding = game.holder === p.i, t = game.t;
     var sp = Math.abs(p.vx), mv = Math.min(1, sp / 150), ph = p.run / 30;
     var dirSign = (p.vx >= 0 ? 1 : -1) * p.face;
     var receiving = game.phase === 'rally' && game.holder < 0 && p.team !== game.lastTeam;
@@ -5800,6 +5803,23 @@ window.FLFeedback = (function () {
   function dWho(t, back) { var p = PM.posts[t === 0 ? 0 : PM.opp], i = !p ? null : back ? p.b : p.f; if (p && i == null) i = back ? p.f : p.b; return i == null ? NOBODY : PROMO.people[i]; }
   function dCount(s) { return (dSel[s][0] != null ? 1 : 0) + (dSel[s][1] != null ? 1 : 0); }
   function dRecalc() { dT[0] = pmPair(PM.posts[0]); dT[1] = pmPair(PM.posts[PM.opp]); }
+  /* Play As: a Limited Edition Skin the player owns, worn by their own team (team 1) in League Play and World Cup Play */
+  var PLAYAS = null, PA_LOOKS = { '1928 Mickey': { skin: '#1e1e20', face: 'hd-m.jpg', look: 1 }, '1926 Pooh': { skin: '#d9a23a', face: 'hd-h.jpg', look: 1 }, '1929 Popeye': { skin: '#e3a07c', face: 'hd-p.jpg', look: 1 }, 'Santa': { skin: '#c8834f', face: 'hd-s.jpg', look: 1 }, 'The Grinch': { skin: '#9fb52e', face: 'hd-g.jpg', look: 1 } };
+  function whoT(t) { if (PROMO) return promoWhoT(t); return t === 0 && PLAYAS ? PLAYAS : null; }
+  function paPaint() {
+    var sel = $('wzPlayAs'); if (!sel) return;
+    var own = Object.keys(PA_LOOKS).filter(function (k) { return skHas(k); }), cur = sel.value;
+    sel.innerHTML = '<option value="">' + (own.length ? 'Team Player' : 'Team Player (buy a skin to play as a character)') + '</option>' + own.map(function (k) { return '<option value="' + k + '">' + k + '</option>'; }).join('');
+    sel.value = own.indexOf(cur) >= 0 ? cur : ''; sel.disabled = !own.length;
+    var lb = $('wzPlayAsLab'); if (lb) lb.hidden = !(cfg.comp === 'league' || cfg.comp === 'world');
+    sel.hidden = !(cfg.comp === 'league' || cfg.comp === 'world');
+  }
+  function paApply() {
+    var sel = $('wzPlayAs'), k = sel && !sel.hidden ? sel.value : '';
+    if (!k || !PA_LOOKS[k] || !skHas(k) || !(cfg.comp === 'league' || cfg.comp === 'world')) { PLAYAS = null; return; }
+    var L = PA_LOOKS[k]; PLAYAS = { name: k, skin: L.skin, face: L.face, look: L.look }; var im = new Image(); im.src = L.face; PLAYAS._img = im;
+    sprSheets = {};                                                // re-tint the sprite sheets for the new look
+  }
   function promoWhoT(t) { if (!PROMO) return null; if (PROMO.dania) return dT[t]; var i = promoSel[t === 0 ? promoMe : 1 - promoMe]; return i == null ? NOBODY : PROMO.people[i]; }   // side 0 is you, side 1 the CPU
   function promoTeamName(ti) { var n = ROSTER[ti].name; return n === 'USA' ? 'Team USA' : n; }
   function promoShow() {
