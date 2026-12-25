@@ -924,7 +924,7 @@ body.wiz.pv-setup #bar, body.wiz .app:has(#setup:not([hidden])) #bar { display: 
 #wiz #wz5 .wz-seg { border: 0; border-radius: 0; overflow: visible; gap: 8px; }
 #wiz #wz5 .wz-seg button { border: 1px solid #ff6a00; border-radius: 10px; padding: 13px 2px; font: 700 13px/1.15 var(--body); letter-spacing: 0; text-transform: none; white-space: nowrap; }
 
-/* Limited Edition Skins: the tile, the five-skin page and the subscription terms */
+/* Limited Edition Skins: the tile, the skins page and the subscription terms */
 #wiz .wz-dollar { width: 46px; height: 46px; flex: none; border-radius: 50%; border: 2px solid #ff2d95; color: #ff2d95; display: flex; align-items: center; justify-content: center; font: 900 26px/1 var(--display); }
 #wiz .wz-tiles { gap: 7px; } #wiz .wz-tile { padding: 8px 14px; }
 /* nine games on one phone screen: slimmer pills, one-line descriptions */
@@ -2467,7 +2467,7 @@ window.FLFeedback = (function () {
         '<div class="wz-vs"><div class="wz-half" id="wzH0" role="img" aria-label="Player 1 team picture"></div><div class="wz-half r" id="wzH1" role="img" aria-label="Player 2 team picture"></div><b aria-hidden="true">VS</b></div>' +
         '<div class="wz-sels"><select class="wz-sel" id="wzT0" aria-label="Team 1"></select><select class="wz-sel" id="wzT1" aria-label="Team 2"></select></div>' +
         '<div class="wz-lab">Select View or Era</div><select class="wz-sel wz-wide" id="wzView" aria-label="Select view or era"></select>' +
-        '<div class="wz-lab" id="wzPlayAsLab">Play As <span style="opacity:.6;font-weight:500;text-transform:none;letter-spacing:0">(Santa and The Grinch: every view except 3D View, for now)</span></div><select class="wz-sel wz-wide" id="wzPlayAs" aria-label="Play as"></select>' +
+        '<div class="wz-lab" id="wzPlayAsLab">Play As</div><select class="wz-sel wz-wide" id="wzPlayAs" aria-label="Play as"></select>' +
         '<div class="wz-play"><button type="button" class="wz-go" data-wz="play">Play Free Now<small>With Ads</small></button><button type="button" class="wz-go alt" data-wz="play">Play Ad Free Now<small>$1.99 per month</small></button></div>' +
         '<p class="wz-msg" id="wzMsg" role="status"></p>' +
       '</section>' +
@@ -2486,7 +2486,7 @@ window.FLFeedback = (function () {
       '</section>' +
       '<section class="wz-step" id="wz6" hidden>' + wzTop(4, 'Limited Edition Skins') +
         '<p class="wz-sub">Tap a skin to purchase. $7.99 each, one time.</p><div class="wz-skins">' +
-        [['1929 Popeye', 'skin-popeye.jpg'], ['1928 Mickey', 'skin-mickey.jpg'], ['1926 Pooh', 'bh-b-l-14.jpg'], ['Santa', 'sx-s-l.jpg'], ['The Grinch', 'sx-g-l.jpg']].map(function (k) { return '<button type="button" class="wz-skin" data-wz="skin" data-skin="' + k[0] + '"><img src="' + k[1] + '?s=13" alt=""><b>' + k[0] + '</b></button>'; }).join('') +
+        [['1929 Popeye', 'skin-popeye.jpg'], ['1928 Mickey', 'skin-mickey.jpg'], ['1926 Pooh', 'bh-b-l-14.jpg']].map(function (k) { return '<button type="button" class="wz-skin" data-wz="skin" data-skin="' + k[0] + '"><img src="' + k[1] + '?s=13" alt=""><b>' + k[0] + '</b></button>'; }).join('') +
         '<button type="button" class="wz-skin wz-you" data-wz="avatar"><span class="wz-youart"><img src="skin-avatar.jpg?s=13" alt=""><i>?</i></span><b>Your Avatar</b></button>' +
         '</div><div class="sk-code"><label for="skCode">Bought a skin on another device? Enter your skin code</label><div><input id="skCode" placeholder="SK-XXXX-XXXX" maxlength="12" autocomplete="off" autocapitalize="characters"><button type="button" data-wz="skin-code">Unlock</button></div><p id="skNote" role="status"></p></div></section>' +
       '<div class="wz-pop wz-standby" id="wzStandby" hidden><div class="wz-popcard"><h3>Stand By</h3><p class="wz-sbcode">Game code <b id="wzSbCode"></b></p><p class="wz-atxt" id="wzSbMsg"></p><button type="button" class="wz-next" data-wz="standby-leave">Leave Game</button></div></div>' +
@@ -5805,7 +5805,7 @@ window.FLFeedback = (function () {
   function dCount(s) { return (dSel[s][0] != null ? 1 : 0) + (dSel[s][1] != null ? 1 : 0); }
   function dRecalc() { dT[0] = pmPair(PM.posts[0]); dT[1] = pmPair(PM.posts[PM.opp]); }
   /* Play As: a Limited Edition Skin the player owns, worn by their own team (team 1) in League Play and World Cup Play */
-  var PLAYAS = null, PA_LOOKS = { '1928 Mickey': { skin: '#1e1e20', face: 'hd-m.jpg', look: 1 }, '1926 Pooh': { skin: '#d9a23a', face: 'hd-h.jpg', look: 1 }, '1929 Popeye': { skin: '#e3a07c', face: 'hd-p.jpg', look: 1 }, 'Santa': { skin: '#c8834f', face: 'hd-s.jpg', look: 1 }, 'The Grinch': { skin: '#9fb52e', face: 'hd-g.jpg', look: 1 } };
+  var PLAYAS = null, PA_LOOKS = { '1928 Mickey': { skin: '#1e1e20', face: 'hd-m.jpg', look: 1 }, '1926 Pooh': { skin: '#d9a23a', face: 'hd-h.jpg', look: 1 }, '1929 Popeye': { skin: '#e3a07c', face: 'hd-p.jpg', look: 1 } };   /* Santa and The Grinch retired after Christmas */
   function whoT(t) { if (PROMO) return promoWhoT(t); return t === 0 && PLAYAS ? PLAYAS : null; }
   function paPaint() {
     var sel = $('wzPlayAs'); if (!sel) return;
