@@ -120,6 +120,7 @@ const RUN = 7.2 * 1.2, CPU_RUN = 7.6 * 1.2 * LVL.run;   /* everyone runs 20% fas
 const NM = (() => { const a = (QP.get('nm') || '').split('|'); return a.length === 6 && a.every(Boolean) ? a : ['Serve', 'Throw', 'Rebound', 'Cut', 'Two-Wall', 'Side Wall']; })();   /* shot names in the game's language */
 const KEYS = ['groupers', 'peloteros', 'booties', 'skunk', 'donjuans', 'seamen', 'usa', 'fra', 'esp', 'eus', 'mex', 'phi', 'fl'];   /* the 3D player of each team */
 const MK = [0, 1].map(t => KEYS.includes(QP.get('k' + t)) ? QP.get('k' + t) : t ? 'peloteros' : 'groupers');
+const AS = ['popeye', 'mickey', 'pooh'].includes(QP.get('as')) ? QP.get('as') : null;   /* Play As: a skin's 3D player takes the place of the human's own player */
 const post = m => { if (EMB) try { parent.postMessage(Object.assign({fl3d: 1}, m), '*'); } catch (e) {} };
 post({t: 'alive'});
 
@@ -792,10 +793,11 @@ addEventListener('resize', resize); resize(); setTimeout(fitPad, 300);
 (async () => {
   try {
     let M = {groupers: 'groupers.glb', peloteros: 'peloteros.glb', fans: ['fan-m1.glb', 'fan-m2.glb', 'fan-m3.glb', 'fan-w1.glb', 'fan-w2.glb', 'fan-w3.glb']}; try { const r = await fetch('models.json'); if (r.ok) M = Object.assign(M, await r.json()); } catch (e) {}
-    const [g0, g1] = await Promise.all(MK.map(k => loadG(M[k] || k + '.glb')));
-    if (DBL) { const [r0, r0b, r1, r1b] = [await makeRig(g0, MK[0]), await makeRig(g0, MK[0]), await makeRig(g1, MK[1]), await makeRig(g1, MK[1])];
+    const [g0, g1, gA] = await Promise.all([...MK.map(k => loadG(M[k] || k + '.glb')), AS ? loadG(AS + '.glb') : null]);
+    const myRig = () => AS ? makeRig(gA, AS) : makeRig(g0, MK[0]);
+    if (DBL) { const [r0, r0b, r1, r1b] = [await myRig(), await makeRig(g0, MK[0]), await makeRig(g1, MK[1]), await makeRig(g1, MK[1])];
       P = [new Player(r0, 0, false, ME_BACK ? 'b' : 'f'), new Player(r0b, 0, true, ME_BACK ? 'f' : 'b'), new Player(r1, 1, true, 'f'), new Player(r1b, 1, true, 'b')]; }
-    else { const r0 = await makeRig(g0, MK[0]), r1 = await makeRig(g1, MK[1]); P = [new Player(r0, 0, false), new Player(r1, 1, true)]; }
+    else { const r0 = await myRig(), r1 = await makeRig(g1, MK[1]); P = [new Player(r0, 0, false), new Player(r1, 1, true)]; }
     addFans(M).catch(() => {});
     $('load').style.display = 'none'; placeForServe();
     say(TN[0] + ' vs ' + TN[1], 'Tap ' + NM[0] + ' to start', 2.2); post({t: 'ready'});
