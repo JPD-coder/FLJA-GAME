@@ -22,6 +22,11 @@ window.FL_BUILD = "20261210054750";
 window.FL_RELAY = "wss://relay-production-5e78c1a2.up.railway.app/ws";
 window.FL_STATS = "https://relay-production-5e78c1a2.up.railway.app/t";
 window.FL_FEEDBACK = "https://relay-production-5e78c1a2.up.railway.app/feedback";
+/* Ad-free pass: FL_STRIPE_ADFREE is the $0.99/month Stripe payment link (its after-payment page must be
+   https://fantasyleaguejaialai.com/?adfree_session={CHECKOUT_SESSION_ID}); FL_STRIPE_PORTAL is the Stripe customer portal login link. */
+window.FL_ADFREE_API = "https://relay-production-5e78c1a2.up.railway.app/adfree";
+window.FL_STRIPE_ADFREE = "";
+window.FL_STRIPE_PORTAL = "";
 /* Launch switches: "on" shows a game, "soon" shows it dimmed with a Coming Soon label, "off" hides it. */
 window.FL_GAMES = {
   league: "on",     // League Play
@@ -33,6 +38,7 @@ window.FL_GAMES = {
   celeb: "soon",    // Celebrity Players
   hvp: "soon",      // Hoots vs Peaks
   skins: "on",      // Limited Edition Skins
+  online: "soon",   // Play a Friend or Foe (online matches)
   expansion: "off"  // Buy an Expansion Team (Fantasy League Championship)
 };
 /* The Casino at Dania Beach appears only in the Dania Beach Invitational; every other game uses the casino-free pictures. */
@@ -724,6 +730,8 @@ body.wiz #setup { padding-top: 0; }
 #wiz .wz-tile { display: flex; align-items: center; gap: 14px; width: 100%; box-sizing: border-box; border: 1.5px solid #3a3326; border-radius: 14px; padding: 12px 14px; background: #121318; color: #f2efe6; text-align: left; text-decoration: none; cursor: pointer; font: inherit; }
 #wiz .wz-tile:hover, #wiz .wz-tile:focus-visible { border-color: #1fe0d6; }
 body.look2.view3.nodania #spot2, body.look2.view3.aer.nodania #spot2 { display: none !important; }
+.df-go button.df-alt { color: #f2efe6 !important; }
+#wiz [data-wz="p2online"].wz-soon { opacity: .55; filter: grayscale(.6); cursor: default; }
 #wiz .wz-tile.wz-soon { opacity: .55; filter: grayscale(.6); cursor: default; }
 #wiz .wz-tile.wz-soon:hover, #wiz .wz-tile.wz-soon:focus-visible { border-color: #3a3326; }
 #wiz .wz-soonb { display: inline-block; margin-top: 4px; padding: 2px 8px; border-radius: 999px; background: #d4af55; color: #0b0c0f; font: 700 10.5px/1.4 var(--body); font-style: normal; letter-spacing: .1em; text-transform: uppercase; }
@@ -2568,8 +2576,8 @@ window.FLFeedback = (function () {
   function flGames() {                                             // launch switches (window.FL_GAMES): hide "off" tiles, dim "soon" ones
     var G = window.FL_GAMES || {};
     var xb = document.getElementById('chExp'); if (xb && !window.FL_ON('expansion')) xb.hidden = true;
-    Array.prototype.forEach.call(document.querySelectorAll('#wiz .wz-tile[data-wz]'), function (t) {
-      var v = G[t.dataset.wz];
+    Array.prototype.forEach.call(document.querySelectorAll('#wiz .wz-tile[data-wz], #wiz [data-wz="p2online"]'), function (t) {
+      var v = G[t.dataset.wz === 'p2online' ? 'online' : t.dataset.wz];
       if (v === 'off') { t.remove(); return; }
       if (v === 'soon' && !t.classList.contains('wz-soon')) {
         t.classList.add('wz-soon'); t.setAttribute('aria-disabled', 'true');
@@ -2655,6 +2663,12 @@ window.FLFeedback = (function () {
     var a = b.dataset.wz;
     if (b.classList.contains('wz-tile') && !window.FL_ON(a)) { var sb = b.querySelector('.wz-soonb'); if (sb) { sb.classList.remove('wz-pulse'); void sb.offsetWidth; sb.classList.add('wz-pulse'); } return true; }
     if (a === 'ex-open' && !window.FL_ON('expansion')) return true;
+    if (a === 'p2online' && !window.FL_ON('online')) { var so = b.querySelector('.wz-soonb'); if (so) { so.classList.remove('wz-pulse'); void so.offsetWidth; so.classList.add('wz-pulse'); } return true; }
+    if ((a === 'play' || a === 'ch-play') && b.classList.contains('wz-go')) {   // Play Free Now (with ads) or Play Ad Free Now ($0.99 a month pass)
+      if (b.classList.contains('alt')) { if (!window.FL_ADFREE) { adCheckout(b); return true; } window.FL_ADS = 0; }
+      else window.FL_ADS = window.FL_ADFREE ? 0 : 1;
+      AD.chosen = true;
+    }
     if (a === 'next') { wzShow(WZ.step + 1); return true; }
     if (a === 'school') { schOpen(); return true; }
     if (a.indexOf('hvmode-') === 0) { changeView(a.slice(7)); return true; }
@@ -4073,13 +4087,100 @@ window.FLFeedback = (function () {
       var r = v.getBoundingClientRect(); return r.width > 0 && e.clientX >= r.left - 8 && e.clientX <= r.right + 8 && e.clientY >= r.top - 8 && e.clientY <= r.bottom + 8;
     });
     if (!hit || true) return;                                    // no code box any more: Fight and Speed are always on
-    var now = Date.now(); if (now - vsTap < 500) { vsTap = 0; codeBox(); } else vsTap = now;
+    /* the old VS double-tap code box is retired: Fight and Speed are standard for every player */
   });
   fightPaint();
   function togglePause() { if (net.role === 'guest') return; paused = !paused; document.documentElement.classList.toggle('inplay', mode === 'match' && !paused); show(); }
+  /* ---------- free with ads, or the $0.99 a month ad-free pass (Stripe; the relay checks each pass with Stripe) ---------- */
+  var AD = { chosen: false, el: null, then: null };
+  function adId() { var id = ''; try { id = localStorage.getItem('flja-id') || ''; if (!id) { id = Math.random().toString(36).slice(2, 10) + Date.now().toString(36); localStorage.setItem('flja-id', id); } } catch (e) { id = 'tmp' + Math.random().toString(36).slice(2, 10); } return id; }
+  function adChosen() {
+    if (window.FL_ADFREE) { window.FL_ADS = 0; return true; }
+    if (net.role || PROMO) return true;                          // online guests follow the host; the special events ask on their own screen
+    return AD.chosen;
+  }
+  function adCss() {
+    if ($('adAskCss')) return;
+    var st = document.createElement('style'); st.id = 'adAskCss';
+    st.textContent = '#adAsk{position:fixed;inset:0;z-index:10050;display:flex;align-items:center;justify-content:center;background:rgba(5,6,8,.82);padding:16px max(16px,env(safe-area-inset-right)) 16px max(16px,env(safe-area-inset-left))}' +
+      '#adAsk[hidden]{display:none}#adAsk .aa{width:min(420px,100%);background:#0f1115;border:1px solid #3a3326;border-radius:14px;padding:22px 20px;color:#f2efe6;font:15px/1.45 var(--body,system-ui,sans-serif);text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.6)}' +
+      '#adAsk h3{margin:0 0 4px;font:700 20px/1.2 var(--head,system-ui,sans-serif);letter-spacing:.04em;text-transform:uppercase;color:#d4af55}#adAsk p{margin:0 0 16px;color:#b9b5aa;font-size:13.5px}' +
+      '#adAsk .aa-b{display:block;width:100%;margin:0 0 10px;padding:13px 14px;border-radius:10px;font:700 16px/1.2 var(--body,system-ui,sans-serif);cursor:pointer;touch-action:manipulation}#adAsk .aa-b small{display:block;font-weight:500;font-size:12.5px;opacity:.85;margin-top:3px}' +
+      '#adAsk #aaFree,#adAsk #aaOk{background:#c9a55c;color:#0b0c0f;border:2px solid #c9a55c}#adAsk #aaPay{background:transparent;color:#f2efe6;border:2px solid #c9a55c}' +
+      '#adAsk .aa-l{background:none;border:0;color:#c9a55c;font:inherit;font-size:13px;text-decoration:underline;cursor:pointer;padding:6px}#adAsk .aa-code{display:flex;gap:8px;margin-top:8px}#adAsk .aa-code[hidden]{display:none}' +
+      '#adAsk input{flex:1;min-width:0;background:#07080a;border:1px solid #3a3326;border-radius:8px;color:#f2efe6;padding:10px;font:600 15px/1 ui-monospace,Menlo,monospace;text-transform:uppercase;letter-spacing:.06em}' +
+      '#adAsk .aa-go{background:#c9a55c;color:#0b0c0f;border:0;border-radius:8px;padding:0 14px;font:700 14px var(--body,system-ui,sans-serif);cursor:pointer}#adAsk .aa-n{min-height:1.2em;margin-top:10px;font-size:13px;color:#e6c98a}' +
+      '#adAsk .aa-big{font:700 24px/1.2 ui-monospace,Menlo,monospace;letter-spacing:.08em;color:#f2efe6;background:#07080a;border:1px dashed #c9a55c;border-radius:10px;padding:12px;margin:6px 0 14px;user-select:all;-webkit-user-select:all}#adAsk a{color:#c9a55c}';
+    document.head.appendChild(st);
+  }
+  function adBox() {
+    adCss();
+    if (!AD.el) { AD.el = document.createElement('div'); AD.el.id = 'adAsk'; AD.el.hidden = true; AD.el.setAttribute('role', 'dialog'); AD.el.setAttribute('aria-modal', 'true'); AD.el.setAttribute('aria-labelledby', 'aaTitle'); document.body.appendChild(AD.el); }
+    return AD.el;
+  }
+  function adAsk(then) {
+    AD.then = then || null;
+    var el = adBox();
+    el.innerHTML = '<div class="aa"><h3 id="aaTitle">How do you want to play?</h3><p>Every game mode is free with short sponsor breaks. Or go ad-free on every game, on all your devices.</p>' +
+      '<button type="button" class="aa-b" id="aaFree">Play Free Now<small>With Ads</small></button>' +
+      '<button type="button" class="aa-b" id="aaPay">Play Ad Free Now<small>$0.99 per month &middot; cancel anytime</small></button>' +
+      '<button type="button" class="aa-l" id="aaHave">I already have an ad-free code</button>' +
+      '<div class="aa-code" id="aaCodeRow" hidden><input id="aaCode" placeholder="AF-XXXX-XXXX" maxlength="12" autocomplete="off" autocapitalize="characters" aria-label="Ad-free code"><button type="button" class="aa-go" id="aaApply">Apply</button></div>' +
+      '<div class="aa-n" id="aaNote" role="status"></div></div>';
+    el.hidden = false;
+    $('aaFree').addEventListener('click', function () { AD.chosen = true; window.FL_ADS = 1; adClose(true); });
+    $('aaPay').addEventListener('click', function () { adCheckout($('aaPay')); });
+    $('aaHave').addEventListener('click', function () { $('aaCodeRow').hidden = false; $('aaCode').focus(); });
+    $('aaApply').addEventListener('click', function () { adApply($('aaCode').value); });
+    $('aaCode').addEventListener('keydown', function (e) { if (e.key === 'Enter') adApply($('aaCode').value); });
+    try { $('aaFree').focus(); } catch (e) { /* ignore */ }
+  }
+  function adClose(go) { if (AD.el) AD.el.hidden = true; var t = AD.then; AD.then = null; if (go && t) t(); }
+  function adNote(t) { var n = (AD.el && !AD.el.hidden && $('aaNote')) || (!$('promo') || $('promo').hidden ? null : document.querySelector('#promo .pm-note')) || Array.prototype.filter.call(document.querySelectorAll('#wiz .wz-msg'), function (m) { return m.offsetParent; })[0] || $('wzTNote'); if (n) n.textContent = t; }
+  function adCheckout(btn) {
+    var su = window.FL_STRIPE_ADFREE;
+    if (!su) { adNote('Ad-free checkout opens soon. Play free for now!'); return; }
+    location.href = su + (su.indexOf('?') < 0 ? '?' : '&') + 'client_reference_id=' + encodeURIComponent(adId());
+  }
+  function adStore(j) { try { localStorage.setItem('flja-adfree', JSON.stringify({ code: j.code, active: !!j.active, until: j.until || 0, at: Date.now() })); } catch (e) { /* ignore */ } window.FL_ADFREE = !!j.active; if (j.active) window.FL_ADS = 0; }
+  function adApply(code) {
+    code = String(code || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); if (code.length === 10 && code.slice(0, 2) === 'AF') code = 'AF-' + code.slice(2, 6) + '-' + code.slice(6);
+    if (!/^AF-[A-Z2-9]{4}-[A-Z2-9]{4}$/.test(code)) { adNote('That code should look like AF-XXXX-XXXX.'); return; }
+    adNote('Checking your code\u2026');
+    fetch(window.FL_ADFREE_API + '?code=' + encodeURIComponent(code) + '&d=' + encodeURIComponent(adId()), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+      if (!j || !j.ok) { adNote('We could not find that code. Check it and try again.'); return; }
+      adStore(j);
+      if (j.active) { AD.chosen = true; adNote('Ad-free is on. Enjoy!'); setTimeout(function () { adClose(true); }, 700); }
+      else adNote('That pass is no longer active. You can renew it with Play Ad Free Now.');
+    }).catch(function () { adNote('Could not reach the server. Check your connection and try again.'); });
+  }
+  function adShowPass(code, until) {
+    var el = adBox(), mg = window.FL_STRIPE_PORTAL;
+    el.innerHTML = '<div class="aa"><h3 id="aaTitle">You are ad-free</h3><p>Thank you! Every game mode is now ad-free on this device. To go ad-free on another phone or computer, enter this code there:</p>' +
+      '<div class="aa-big">' + code + '</div><p>Keep it somewhere safe. It is also how we find your pass if you ask for help.' + (until ? ' Renews ' + new Date(until).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) + '.' : '') + (mg ? ' <a href="' + mg + '" target="_blank" rel="noopener">Manage or cancel your subscription</a>' : '') + '</p>' +
+      '<button type="button" class="aa-b" id="aaOk">Let\u2019s Play</button></div>';
+    el.hidden = false; AD.then = null; $('aaOk').addEventListener('click', function () { adClose(false); });
+  }
+  (function adBoot() {                                            // back from Stripe, or a returning pass holder
+    var m = /[?&]adfree_session=(cs_[A-Za-z0-9_]+)/.exec(location.search), saved = null;
+    try { saved = JSON.parse(localStorage.getItem('flja-adfree') || 'null'); } catch (e) { saved = null; }
+    if (saved && saved.active && Date.now() - (saved.at || 0) < 7 * 864e5) { window.FL_ADFREE = true; window.FL_ADS = 0; }   // trusted for a week offline; re-checked below
+    if (!window.FL_ADFREE_API) return;
+    if (m) {
+      try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* ignore */ }
+      fetch(window.FL_ADFREE_API + '/claim?session=' + encodeURIComponent(m[1]) + '&d=' + encodeURIComponent(adId()), { method: 'POST', cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+        if (j && j.ok) { adStore(j); AD.chosen = true; adShowPass(j.code, j.until); }
+        else { var el = adBox(); el.innerHTML = '<div class="aa"><h3 id="aaTitle">Almost there</h3><p>We could not confirm your ad-free payment yet. If you were charged, contact us and we will turn it on right away.</p><button type="button" class="aa-b" id="aaOk">OK</button></div>'; el.hidden = false; $('aaOk').addEventListener('click', function () { adClose(false); }); }
+      }).catch(function () { /* the server is unreachable: the pass is claimed on the next visit */ });
+    } else if (saved && saved.code) {
+      fetch(window.FL_ADFREE_API + '?code=' + encodeURIComponent(saved.code) + '&d=' + encodeURIComponent(adId()), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { if (j && j.ok) adStore(j); else if (j && j.error === 'unknown_code') { window.FL_ADFREE = false; try { localStorage.removeItem('flja-adfree'); } catch (e) { /* ignore */ } } }).catch(function () { /* offline: keep what we had */ });
+      if (/[?&]adfree\b/.test(location.search)) adShowPass(saved.code, saved.until);
+    }
+  })();
   function tryStart() {
     if (net.role === 'guest') return;                             // only the host starts an online match
     if (net.role === 'host' && !net.peer) return;
+    if (!adChosen()) { adAsk(tryStart); return; }                // free with ads, or the $0.99 ad-free pass: asked once per visit, never for pass holders
     unlock(); if (cfg.table === '3d' && !net.role) { open3D(); return; } if (cfg.table && !net.role && window.Table) { openTable(); return; } startMatch();
   }
   /* 4D borrows the painted players: the sheet tinted for a team's kit, the pose boxes, the mark worn on the back and the hair */
@@ -5868,14 +5969,14 @@ window.FLFeedback = (function () {
       '<p class="db-hint" aria-live="polite"></p>' +
       '<div class="pm-lbl">Mode</div><div class="pm-row pm-teams"><label class="pm-pick"><span class="pm-sr">Mode</span><select class="pm-team db-mode">' + P.modes.map(function (m) { return '<option value="' + m + '"' + (m === promoMode ? ' selected' : '') + '>' + NAMES[m] + '</option>'; }).join('') + '</select></label></div>' +
       '<div class="pm-row pm-go"><button type="button" id="pmAds">Play Free Now<small>With Ads</small></button><button type="button" id="pmFree">Play Ad Free Now<small>$0.99 per month</small></button></div>' +
-      '<p class="pm-note">Preview: ad-free play is open at no charge during this test. Nothing is billed.</p></div></div>';
+      '<p class="pm-note">Ad-free is $0.99 a month on every game and every device. Cancel anytime.</p></div></div>';
     document.body.appendChild(el); promoEl = el;
     if (el.querySelector('#pmBack')) el.querySelector('#pmBack').addEventListener('click', function () { window.FL_NAV('step3'); });
     el.addEventListener('change', function (e) { var md = e.target.closest('select.db-mode'); if (md) { promoMode = md.value; return; }
       var s = e.target.closest('select.db-sel'); if (!s) return; var k = s.getAttribute('data-pos') === 'F' ? 0 : 1; dSel[0][k] = s.value === '' ? null : +s.value; if (dFmt === 'singles' && dSel[0][k] != null) dSel[0][1 - k] = null;   // singles: one player only, from either court
       pmDraw(); dPaint(); });
-    $('pmAds').addEventListener('click', function () { promoGo(true); });
-    $('pmFree').addEventListener('click', function () { promoGo(false); });
+    $('pmAds').addEventListener('click', function () { AD.chosen = true; promoGo(true); });
+    $('pmFree').addEventListener('click', function () { if (window.FL_ADFREE) { AD.chosen = true; promoGo(false); } else adCheckout($('pmFree')); });
     P.people.forEach(function (w) { if (w.face) { var im = new Image(); im.src = w.face; w._img = im; } });
     el.querySelector('.db-stats').addEventListener('click', dStatsShow); dStatsLoad();
     pmDraw(); dPaint();
@@ -5932,7 +6033,7 @@ window.FLFeedback = (function () {
         P.teams.filter(function (t) { return t !== 14; }).map(function (t) { return '<option value="' + t + '">' + esc(promoTeamName(t)) + '</option>'; }).join('') + '</select></label>'; }).join('') + '</div>' +
       '<div class="pm-row pm-modes" role="group" aria-label="Mode">' + P.modes.map(function (m) { return '<button type="button" data-m="' + m + '" aria-pressed="' + (m === promoMode) + '">' + NAMES[m] + '</button>'; }).join('') + '</div>' +
       '<div class="pm-row pm-go"><button type="button" id="pmAds">Play Free Now<small>With Ads</small></button><button type="button" id="pmFree">Play Ad Free Now<small>$0.99 per month</small></button></div>' +
-      '<p class="pm-note">Preview: ad-free play is open at no charge during this test. Nothing is billed.</p></div></div>';
+      '<p class="pm-note">Ad-free is $0.99 a month on every game and every device. Cancel anytime.</p></div></div>';
     // All Star now wears the same gold as the Celebrity match-up (the red, white and blue rules above stay for reference)
     document.body.appendChild(el); promoEl = el;
     if (el.querySelector('#pmBack')) el.querySelector('#pmBack').addEventListener('click', function () { window.FL_NAV('step3'); });
@@ -5943,8 +6044,8 @@ window.FLFeedback = (function () {
     });
     el.addEventListener('change', function (e) { var s = e.target.closest('select.pm-team'); if (!s) return; var k = +s.getAttribute('data-i');
       if (s.classList.contains('pm-who')) { promoSel[k] = s.value === '' ? null : +s.value; if (promoSel[promoMe] == null && promoSel[1 - promoMe] != null) promoMe = 1 - promoMe; } else if (s.value !== '') { promoTeams[k] = +s.value; promoTP[k] = true; } promoPaint(); });
-    $('pmAds').addEventListener('click', function () { promoGo(true); });
-    $('pmFree').addEventListener('click', function () { promoGo(false); });
+    $('pmAds').addEventListener('click', function () { AD.chosen = true; promoGo(true); });
+    $('pmFree').addEventListener('click', function () { if (window.FL_ADFREE) { AD.chosen = true; promoGo(false); } else adCheckout($('pmFree')); });
     P.people.forEach(function (w) { var im = new Image(); im.src = w.face; w._img = im; });   // the uniform pictures load as they are chosen
     promoPaint();
   }
