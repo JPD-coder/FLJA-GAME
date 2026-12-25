@@ -33,14 +33,14 @@ window.FL_SKIN_API = "https://relay-production-5e78c1a2.up.railway.app/skin";
 /* Launch switches: "on" shows a game, "soon" shows it dimmed with a Coming Soon label, "off" hides it. */
 window.FL_GAMES = {
   league: "on",     // League Play
-  champ: "on",      // Fantasy League Championship
+  champ: "soon",    // Fantasy League Championship
   world: "on",      // World Cup Play
-  cup: "on",        // World Cup Championships
+  cup: "soon",      // World Cup Championships
   dania: "on",      // 5th Annual Dania Beach Invitational
   allstar: "soon",  // All Star Players
   celeb: "soon",    // Celebrity Players
   hvp: "soon",      // Hoots vs Peaks
-  skins: "on",      // Limited Edition Skins
+  skins: "soon",    // Limited Edition Skins
   online: "soon",   // Play a Friend or Foe (online matches)
   expansion: "off"  // Buy an Expansion Team (Fantasy League Championship)
 };
@@ -2457,11 +2457,11 @@ window.FLFeedback = (function () {
         '<button type="button" class="wz-tile" data-wz="champ"><span class="wz-cup wz-badge wz-trophy" aria-hidden="true"><span>\ud83c\udfc6</span><img src="brand.png" alt=""></span><span><b>Fantasy League Championship</b><i>Six Club Teams &middot; Bring Home the \ud83c\udfc6</i></span></button>' +
         '<button type="button" class="wz-tile" data-wz="world"><img src="usa-crest.png" alt=""><span><b>World Cup Play</b><i>Six National Teams</i></span></button>' +
         '<button type="button" class="wz-tile" data-wz="cup"><span class="wz-cup wz-badge wz-globe" aria-hidden="true"><span>\ud83c\udf0e</span><em>\ud83e\udd47</em></span><span><b>World Cup Championships</b><i>Six National Teams &middot; Bring Home the \ud83e\udd47</i></span></button>' +
+        '<button type="button" class="wz-tile" data-wz="skins"><span class="wz-dollar" aria-hidden="true">$</span><span><b>Limited Edition Skins</b><i>Purchase &amp; Download Skins Here</i></span></button>' +
         '<button type="button" class="wz-tile" data-wz="dania"><img src="db-crest.png?v=2" alt=""><span><b>Dania Beach Invitational</b><i>5th Annual Tournament &middot; Pari&#8209;mutuel Action</i></span></button>' +
         '<button type="button" class="wz-tile" data-wz="allstar">' + wzStar('#e11d2e', '#ff5a66', 'usa-crest.png') + '<span><b>All Star Players</b><i>Past &amp; Present All Star Roster</i></span></button>' +
         '<button type="button" class="wz-tile" data-wz="celeb">' + wzStar('#c9a55c', '#e7c97e', 'brand.png') + '<span><b>Celebrity Players</b><i>Special Guests &amp; Limited Collabs</i></span></button>' +
         ((MULTI && !window.FL_VIEW3) || (window.FL_GAMES || {}).hvp === 'soon' ? '<button type="button" class="wz-tile" data-wz="hvp"><img src="hoots-crest.png" alt=""><span><b>Hoots vs Peaks</b><i>The Rivalry Match</i></span></button>' : '') +
-        '<button type="button" class="wz-tile" data-wz="skins"><span class="wz-dollar" aria-hidden="true">$</span><span><b>Limited Edition Skins</b><i>Purchase &amp; Download Skins Here</i></span></button>' +
         '</div></section>' +
       '<section class="wz-step" id="wz4" hidden>' + wzTop(4, 'Pick Your Teams') +
         '<div class="wz-vs"><div class="wz-half" id="wzH0" role="img" aria-label="Player 1 team picture"></div><div class="wz-half r" id="wzH1" role="img" aria-label="Player 2 team picture"></div><b aria-hidden="true">VS</b></div>' +
