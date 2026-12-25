@@ -233,7 +233,7 @@ body{margin:0;background:#0b0c0f;color:#f1efe8;font:15px/1.5 system-ui,-apple-sy
 // the game posts that id to /adfree/claim, this server asks Stripe whether that checkout really paid for a live subscription,
 // and hands back an ad-free code (AF-XXXX-XXXX). The game keeps the code; any phone can use it at /adfree?code=...
 // Each code is re-checked with Stripe at most every 6 hours, so a cancelled or unpaid subscription turns ads back on.
-// Needs the variable STRIPE_SECRET_KEY (a restricted key that can read Checkout Sessions and Subscriptions is enough).
+// Needs the variable STRIPE_SECRET_KEY (a restricted key that can read Checkout Sessions and Subscriptions is enough; skins use it too).
 // Optional: ADFREE_PRICE, the Stripe price id of the $0.99 plan, so other purchases cannot be claimed as ad-free.
 // The owner can see every code at /adfree-list?key=... (same key as /stats).
 const AF_FILE = (Bun.env.STATS_DIR || "/data") + "/adfree.json";
@@ -290,6 +290,52 @@ body{margin:0;background:#0b0c0f;color:#f1efe8;font:15px/1.5 system-ui,-apple-sy
 <div class="t"><table><tr><th>Code</th><th>Email</th><th>Stripe status</th><th>Paid through</th><th>Phones</th><th>Started (US Eastern)</th></tr>${rows || '<tr><td colspan="6">No subscribers yet.</td></tr>'}</table></div></main></body></html>`;
 }
 
+// ---------------------------------------------------------------- Limited Edition Skins ($7.99 one time, through Stripe)
+// The skin payment link sends the buyer back with ?skin_session={CHECKOUT_SESSION_ID}. /skin/claim asks Stripe whether that checkout
+// was paid for the skin product (SKIN_PRICE), reads which skin it was from client_reference_id (set by the game), and hands back a
+// skin code (SK-XXXX-XXXX) that unlocks the skin on any phone at /skin?code=... The owner sees every sale at /skins-list?key=...
+const SK_FILE = (Bun.env.STATS_DIR || "/data") + "/skins.json";
+const SK_PRICE = Bun.env.SKIN_PRICE || "";
+type SkCode = { skin: string; ref: string; email: string; name: string; at: string; session: string; devices: string[] };
+let sk: { codes: Record<string, SkCode>; sessions: Record<string, string> } = { codes: {}, sessions: {} };
+try { const f = Bun.file(SK_FILE); if (await f.exists()) { const j = await f.json(); if (j && j.codes && j.sessions) sk = j; } } catch (e) { console.log("skins: starting empty", String(e)); }
+async function skSave() { try { await Bun.write(SK_FILE, JSON.stringify(sk)); } catch (e) { console.log("skins: could not save", String(e)); } }
+const SK_CODE = /^SK-[A-Z2-9]{4}-[A-Z2-9]{4}$/;
+function skNewCode() { const A = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; for (;;) { const b = crypto.getRandomValues(new Uint8Array(8)); let c = "SK-"; for (let i = 0; i < 8; i++) { c += A[b[i] % A.length]; if (i === 3) c += "-"; } if (!sk.codes[c]) return c; } }
+function skView(code: string, c: SkCode) { return { ok: true, code, skin: c.skin, avatar: c.skin === "Your_Avatar", ref: c.ref }; }
+async function skClaim(session: string, d: string): Promise<[number, any]> {
+  if (!SK) return [503, { ok: false, error: "not_open" }];
+  if (!AF_SESS.test(session) || afFlood()) return [400, { ok: false }];
+  const known = sk.sessions[session];
+  if (known && sk.codes[known]) { afDevice(sk.codes[known] as any, d); await skSave(); return [200, skView(known, sk.codes[known])]; }
+  let cs: any; try { cs = await stripeGet("checkout/sessions/" + encodeURIComponent(session) + "?expand[]=line_items"); } catch (e) { console.log("skins: claim lookup failed", String(e)); return [400, { ok: false, error: "not_found" }]; }
+  if (!cs || cs.mode !== "payment" || cs.status !== "complete" || cs.payment_status !== "paid") return [400, { ok: false, error: "not_paid" }];
+  if (SK_PRICE) { const ids = ((cs.line_items && cs.line_items.data) || []).map((x: any) => x.price && x.price.id); if (ids.indexOf(SK_PRICE) < 0) return [400, { ok: false, error: "wrong_product" }]; }
+  const ref = String(cs.client_reference_id || "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 120);
+  const m = /^(Your_Avatar)(?:_([A-Za-z0-9_-]{1,100}))?$/.exec(ref);
+  const skin = m ? "Your_Avatar" : (ref || "Unknown");
+  const code = skNewCode();
+  sk.codes[code] = { skin, ref: m && m[2] ? m[2] : "", email: String((cs.customer_details && cs.customer_details.email) || ""), name: String((cs.customer_details && cs.customer_details.name) || ""), at: new Date().toISOString(), session, devices: [] };
+  sk.sessions[session] = code; afDevice(sk.codes[code] as any, d);
+  await skSave();
+  return [200, skView(code, sk.codes[code])];
+}
+async function skCheck(code: string, d: string): Promise<[number, any]> {
+  code = code.toUpperCase().trim();
+  if (!SK_CODE.test(code) || afFlood()) return [400, { ok: false }];
+  const c = sk.codes[code]; if (!c) return [404, { ok: false, error: "unknown_code" }];
+  afDevice(c as any, d); await skSave();
+  return [200, skView(code, c)];
+}
+function skListPage() {
+  const rows = Object.entries(sk.codes).sort((a, b) => (a[1].at < b[1].at ? 1 : -1)).map(([k, c]) => `<tr><td><b>${esc(k)}</b></td><td>${esc(c.skin.replace(/_/g, " "))}${c.ref ? " (request " + esc(c.ref) + ")" : ""}</td><td>${esc(c.name)}</td><td>${esc(c.email)}</td><td>${(c.devices || []).length}</td><td>${esc(when(c.at))}</td></tr>`).join("");
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Skin sales</title><style>
+body{margin:0;background:#0b0c0f;color:#f1efe8;font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:20px max(16px,env(safe-area-inset-right)) 40px max(16px,env(safe-area-inset-left))}main{max-width:960px;margin:0 auto}h1{font-size:22px;margin:0 0 4px}p{color:#9a9da6;margin:0 0 16px}
+.t{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:620px}th,td{text-align:left;padding:8px;border-bottom:1px solid #262a33}th{font-size:12px;color:#c9a55c;text-transform:uppercase;letter-spacing:.06em}
+</style></head><body><main><h1>Skin sales</h1><p>${Object.keys(sk.codes).length} skins sold. Your Avatar sales show the photo request number; build those from the avatar requests page.</p>
+<div class="t"><table><tr><th>Code</th><th>Skin</th><th>Name</th><th>Email</th><th>Phones</th><th>Bought (US Eastern)</th></tr>${rows || '<tr><td colspan="6">No skins sold yet.</td></tr>'}</table></div></main></body></html>`;
+}
+
 // ---------------------------------------------------------------- report dump (owner-only, in Railway logs)
 // When REPORT_DUMP is "1", the totals and feedback rows are written to this service's logs at startup so the owner can build a report.
 if (Bun.env.REPORT_DUMP === "1") {
@@ -314,6 +360,10 @@ Bun.serve<Data>({
     if ((url.pathname === "/adfree" || url.pathname === "/adfree/claim") && req.method === "OPTIONS") return new Response(null, { status: 204, headers: { ...cors, "access-control-allow-methods": "GET, POST", "access-control-allow-headers": "content-type" } });
     if (url.pathname === "/adfree/claim" && req.method === "POST") return afClaim(String(url.searchParams.get("session") || ""), String(url.searchParams.get("d") || "")).then(([st, j]) => new Response(JSON.stringify(j), { status: st, headers: { ...cors, "content-type": "application/json", "cache-control": "no-store" } }));
     if (url.pathname === "/adfree") return afCheck(String(url.searchParams.get("code") || ""), String(url.searchParams.get("d") || "")).then(([st, j]) => new Response(JSON.stringify(j), { status: st, headers: { ...cors, "content-type": "application/json", "cache-control": "no-store" } }));
+    if ((url.pathname === "/skin" || url.pathname === "/skin/claim") && req.method === "OPTIONS") return new Response(null, { status: 204, headers: { ...cors, "access-control-allow-methods": "GET, POST", "access-control-allow-headers": "content-type" } });
+    if (url.pathname === "/skin/claim" && req.method === "POST") return skClaim(String(url.searchParams.get("session") || ""), String(url.searchParams.get("d") || "")).then(([st, j]) => new Response(JSON.stringify(j), { status: st, headers: { ...cors, "content-type": "application/json", "cache-control": "no-store" } }));
+    if (url.pathname === "/skin") return skCheck(String(url.searchParams.get("code") || ""), String(url.searchParams.get("d") || "")).then(([st, j]) => new Response(JSON.stringify(j), { status: st, headers: { ...cors, "content-type": "application/json", "cache-control": "no-store" } }));
+    if (url.pathname === "/skins-list") { if (!KEY || url.searchParams.get("key") !== KEY) return new Response("Not found", { status: 404 }); return new Response(skListPage(), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } }); }
     if (url.pathname === "/adfree-list") { if (!KEY || url.searchParams.get("key") !== KEY) return new Response("Not found", { status: 404 }); return new Response(afListPage(), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } }); }
     if (url.pathname === "/feedback" && req.method === "OPTIONS") return new Response(null, { status: 204, headers: { ...cors, "access-control-allow-methods": "POST", "access-control-allow-headers": "content-type" } });
     if (url.pathname === "/feedback" && req.method === "POST") return addFeedback(req).then((ok) => new Response(JSON.stringify({ ok }), { status: ok ? 200 : 400, headers: { ...cors, "content-type": "application/json", "cache-control": "no-store" } }));
