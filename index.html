@@ -1065,7 +1065,7 @@ body.wiz.pv-setup #bar, body.wiz .app:has(#setup:not([hidden])) #bar { display: 
     </div>
   </header>
 
-  <div class="stage" id="stage"><div class="side" id="sideL"></div><div class="court" id="court"><canvas id="cv" width="1000" height="448" role="img" aria-label="Jai alai court with two teams of two players"></canvas><a class="spot" id="spot1" href="https://silverpalmcapital.com" target="_blank" rel="noopener" aria-label="Silver Palm Capital website" title="Silver Palm Capital website" style="left:7.500%;top:22.346%;width:13.800%;height:16.089%"></a><a class="spot" id="spot2" href="https://casinodaniabeach.com/jai-alai/" target="_blank" rel="noopener" aria-label="The Casino at Dania Beach website" title="The Casino at Dania Beach website" style="left:21.600%;top:22.346%;width:13.100%;height:16.089%"></a><a class="spot" id="spot3" href="https://jpd-coder.github.io/OBAC/" target="_blank" rel="noopener" aria-label="Open Book website" title="Open Book website" style="left:65.400%;top:22.346%;width:14.200%;height:16.089%"></a><button type="button" class="spot" id="spot4" aria-label="Rewyld links" aria-haspopup="dialog" title="Rewyld links" style="left:80.000%;top:22.346%;width:13.300%;height:16.089%"></button></div><div class="side" id="sideR"></div></div>
+  <div class="stage" id="stage"><div class="side" id="sideL"></div><div class="court" id="court"><canvas id="cv" width="1000" height="448" role="img" aria-label="Jai alai court with two teams of two players"></canvas><a class="spot" id="spot1" href="https://silverpalmcapital.com" target="_blank" rel="noopener" aria-label="Silver Palm Capital website" title="Silver Palm Capital website" style="left:7.500%;top:22.346%;width:13.800%;height:16.089%"></a><a class="spot" id="spot2" href="https://casinodaniabeach.com/jai-alai/" target="_blank" rel="noopener" aria-label="The Casino at Dania Beach website" title="The Casino at Dania Beach website" style="left:21.600%;top:22.346%;width:13.100%;height:16.089%"></a><a class="spot" id="spot3" href="https://openbookac.up.railway.app" target="_blank" rel="noopener" aria-label="Open Book website" title="Open Book website" style="left:65.400%;top:22.346%;width:14.200%;height:16.089%"></a><button type="button" class="spot" id="spot4" aria-label="Rewyld links" aria-haspopup="dialog" title="Rewyld links" style="left:80.000%;top:22.346%;width:13.300%;height:16.089%"></button></div><div class="side" id="sideR"></div></div>
 
   <section class="setup" id="setup" aria-label="Match setup">
     <div class="opt type-row"><span class="opt-label">Match</span><div class="seg" id="optType"></div></div>
@@ -5845,11 +5845,11 @@ window.FLFeedback = (function () {
   /* ---------- sponsor pop-out: every few points one wall sponsor steps out of the wall for a moment (only where window.FL_ADS is set) ---------- */
   // a sponsor steps out every 4 points played, in every game (and stops once each has had its turn)
   var AD_EVERY = { 9: 2, 15: 3, 21: 5 }, AD_SECS = 4, ad = { on: false, n: 0, lastPh: '', t: 0, el: null, img: null, tm: 0 };
-  var SPONS = [                                                  // the order for every game: My Doctor's Choice, Open Book, Rewyld, Silver Palm Capital
-    { name: "My Doctor's Choice", line: 'Grow your clinic. Plan your exit.', spot: 'spot2', href: 'https://mydrschoice.com/', src: 'logo-mdc-w.png', crop: [0, 0, 100, 100] },
-    { name: 'Open Book', line: 'Fair HVAC pricing for homeowners', spot: 'spot3', drawn: true },   // this mark is drawn by the game, not painted on the wall picture
+  var SPONS = [                                                  // the order for every game: Silver Palm Capital, Rewyld, Open Book, My Doctor's Choice
+    { name: 'Silver Palm Capital', line: 'Your trusted M&A advisor', spot: 'spot1', src: 'logo-spc-w.png', crop: [0, 0, 100, 100] },
     { name: 'rewyld', line: 'Adopt a bunny, save the Everglades', spot: 'spot4', link: 'rewSite', src: 'logo-rewyld-w.png', crop: [0, 0, 100, 100] },
-    { name: 'Silver Palm Capital', line: 'Your trusted M&A advisor', spot: 'spot1', src: 'logo-spc-w.png', crop: [0, 0, 100, 100] }
+    { name: 'Open Book', line: 'Fair HVAC pricing for homeowners', spot: 'spot3', drawn: true },   // this mark is drawn by the game, not painted on the wall picture
+    { name: "My Doctor's Choice", line: 'Grow your clinic. Plan your exit.', spot: 'spot2', href: 'https://mydrschoice.com/', src: 'logo-mdc-w.png', crop: [0, 0, 100, 100] }
   ];
   function adEvery() { return 4; }
   function adBuild() {
@@ -7092,11 +7092,11 @@ window.Table = (function () {
   /* ---------- sponsor pop-out (only when the page asks for it with ads: N): every N points one of the four floor sponsors lifts off the floor
      and stands up in the middle of the table, tilted toward the player at the short end, for a few seconds. The match waits; a tap sends it back. ---------- */
   var AD_SECS = 4, adv = { on: false, due: false, t: 0, n: 0, i: 0 }, adCv = {};
-  var ADS = [                                                         // My Doctor's Choice, Open Book, Rewyld, Silver Palm Capital, in every game
-    { n: "My Doctor's Choice", line: 'Grow your clinic. Plan your exit.', src: 'logo-mdc-w.png', full: true, at: [0.65, 4.5] },
-    { n: 'Open Book', line: 'Fair HVAC pricing for homeowners', crop: null, at: [0.37, 10.5] },
+  var ADS = [                                                         // Silver Palm Capital, Rewyld, Open Book, My Doctor's Choice, in every game
+    { n: 'Silver Palm Capital', line: 'Your trusted M&A advisor', src: 'logo-spc-w.png', full: true, at: [0.37, 2] },
     { n: 'rewyld', line: 'Adopt a bunny, save the Everglades', src: 'logo-rewyld-w.png', full: true, at: [0.65, 13] },
-    { n: 'Silver Palm Capital', line: 'Your trusted M&A advisor', src: 'logo-spc-w.png', full: true, at: [0.37, 2] }
+    { n: 'Open Book', line: 'Fair HVAC pricing for homeowners', crop: null, at: [0.37, 10.5] },
+    { n: "My Doctor's Choice", line: 'Grow your clinic. Plan your exit.', src: 'logo-mdc-w.png', full: true, at: [0.65, 4.5] }
   ];
   function adMark(i) {                                                // the sponsor's white mark, lifted off the wall picture (made once)
     if (adCv[i]) return adCv[i];
@@ -7398,8 +7398,8 @@ window.Table = (function (T2) {
     flat0();
   }
   var FT = null, ST = null, FTK = '';
-  var ADZ = [{ n: "My Doctor's Choice", u: 'https://mydrschoice.com/', w: 's', a: 198, b: 500, h0: 341, h1: 508 }, { n: 'Open Book', u: 'https://jpd-coder.github.io/OBAC/', w: 's', a: 528, b: 829, h0: 341, h1: 508 },
-    { n: 'Rewyld', u: 'https://rewyld.ai/', w: 's', a: 857, b: 1158, h0: 341, h1: 508 }, { n: 'Silver Palm Capital', u: 'https://silverpalmcapital.com', w: 's', a: 1186, b: 1488, h0: 341, h1: 508 }, { n: 'KAZAISU', u: 'https://kazaisu.com/', w: 's', a: 1516, b: 1818, h0: 341, h1: 508 },
+  var ADZ = [{ n: 'Silver Palm Capital', u: 'https://silverpalmcapital.com', w: 's', a: 198, b: 500, h0: 341, h1: 508 }, { n: 'Rewyld', u: 'https://rewyld.ai/', w: 's', a: 528, b: 829, h0: 341, h1: 508 },
+    { n: 'Open Book', u: 'https://openbookac.up.railway.app', w: 's', a: 857, b: 1158, h0: 341, h1: 508 }, { n: "My Doctor's Choice", u: 'https://mydrschoice.com/', w: 's', a: 1186, b: 1488, h0: 341, h1: 508 }, { n: 'KAZAISU', u: 'https://kazaisu.com/', w: 's', a: 1516, b: 1818, h0: 341, h1: 508 },
     { n: 'The Casino at Dania Beach', u: 'https://casinodaniabeach.com/jai-alai/', w: 'f', a: 126, b: 432, h0: 130, h1: 218 }];
   function walls() {                                                 /* the wall pictures, made once: the house marks moved to the middle of the front wall, Open Book added to the side wall */
     var im, g, t, tg;
