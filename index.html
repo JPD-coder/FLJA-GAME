@@ -22,11 +22,10 @@ img { max-width: 100%; }
 .pad.land .minis { margin-top: 6px !important; padding: 0 !important; min-height: 0 !important; }
 .pad.land .minis button.mini { width: 32px !important; height: 32px !important; min-height: 32px !important; font-size: 17px !important; }
 .pad.land .minis button.miniback { font-size: 23px !important; }
-.pad.tall .minis { display: grid !important; grid-template-columns: repeat(3, 38px); gap: 10px !important; justify-content: center !important; padding: 8px 6px !important; }
+.pad.tall .minis { display: grid !important; grid-template-columns: repeat(2, 38px); gap: 10px !important; justify-content: center !important; padding: 8px 6px !important; }
 .pad.tall .minis .minibrk { display: none !important; }
 .pad.tall .minis button.mini { width: 38px !important; height: 38px !important; min-height: 38px !important; }
-.pad.tall .minis .minilow { display: inline-flex !important; order: -1; }
-.pad.tall .minis .miniback:not(.minilow) { display: none !important; }
+.pad.tall .minis button.mini.miniback { display: inline-flex !important; }
 p.hint.rotate { display: none !important; }   /* no Turn your phone messages: the player picks the view */
 
 .minis button.mini { flex: 0 0 auto !important; width: 36px !important; height: 36px !important; min-height: 36px !important; padding: 0 !important; border-radius: 50% !important; border: 2px solid #cfcfcf !important; background: rgba(8,8,10,.88) !important; color: #f2efe6 !important; font: 700 19px/1 system-ui, Arial, sans-serif !important; letter-spacing: 0 !important; display: inline-flex !important; align-items: center; justify-content: center; }
@@ -3808,11 +3807,11 @@ window.FLFeedback = (function () {
       };
       // four shot buttons sit above a box naming the player they belong to
       var box = function (only) { return '<div class="shotbox" data-box="' + only + '"><div class="shots">' + four(only) + '</div><div class="shot-label">' + (cfg.singles ? 'Singles' : only % 2 ? 'Back Court' : 'Front Court') + '</div></div>'; };
-      var minis = '<div class="minis"><button type="button" class="mini miniback" data-mini="back" aria-label="Back to Choose Where to Play">\u2039</button><button type="button" class="mini" data-mini="menu" aria-label="Menu">\u2630</button>' +
+      var minis = '<div class="minis"><button type="button" class="mini miniback" data-mini="back" aria-label="Back to Choose Where to Play">\u2039</button>' +
+        '<button type="button" class="mini" id="miniPause" data-mini="pause" aria-label="Pause"' + (net.role === 'guest' ? ' hidden' : '') + '>\u275a\u275a</button>' +
         (MULTI && !window.FL_VIEW3 ? '<button type="button" class="mini" data-mini="view" aria-label="Change mode">\u21c4</button>' : '') +
         (window.FL_MUSIC && MUSIC[eraView()] ? '<button type="button" class="mini' + (spLive ? ' hot spinning' : '') + '" id="miniMusic" data-mini="music" aria-label="Music">\u266a</button>' : '') +
-        '<button type="button" class="mini" id="miniPause" data-mini="pause" aria-label="Pause"' + (net.role === 'guest' ? ' hidden' : '') + '>\u275a\u275a</button>' +
-        '<i class="minibrk" aria-hidden="true"></i><button type="button" class="mini minilow" data-mini="back" aria-label="Back to Choose Where to Play">\u2039</button></div>';   // upright: Back and New sit under the four
+        '</div>';   // Back, Pause, Mode, Music: 
       // one player, either way up: the shots stand in a column on the left, movement and the serve on the right,
       // and the small controls sit under the court bar between them. Sideways they flank the court; upright they sit under it.
       var beside = shotSet().indexOf(2) >= 0 && shotSet().indexOf(4) >= 0;   // Pro: Cut and Side Wall are on the pad
@@ -6815,7 +6814,7 @@ window.Table = (function () {
   var DEF = { teams: [{ n: 'Square Groupers', logo: 'team-a.png', c1: '#c6ee32', c2: '#fcfc04' }, { n: 'Peloteros', logo: 'team-b.png', c1: '#f52f9b', c2: '#3cb5e4' }], singles: true, target: 15, level: 'normal', pace: 0.88, rebHold: 2, sound: true, score: null, intro: true, ads: 0, hooks: {}, names: ['Serve', 'Throw', 'Rebound', 'Cut', 'Two-Wall', 'Side Wall'] };   // names[0] is the serve, then the five shots in core order; English unless the game hands over others
   /* six buttons: three to the left of the stick, three to the right. s = core shot index, -1 = the serve */
   var BTNS = [{ s: -1 }, { s: 0 }, { s: 1 }, { s: 3 }, { s: 2 }, { s: 4 }, { s: 'F', side: -1 }, { s: 'Z', side: 1 }];   // the last two are Fight: one beside Rebound, one beside Side Wall
-  var TOP = [{ k: 'back', n: 'BACK' }, { k: 'menu', n: 'MENU' }, { k: 'mode', n: 'MODE' }, { k: 'music', n: '\u266a' }, { k: 'pause', n: 'PAUSE' }];
+  var TOP = [{ k: 'back', n: 'BACK' }, { k: 'pause', n: 'PAUSE' }, { k: 'mode', n: 'MODE' }, { k: 'music', n: '\u266a' }];
   var SHOTCOL = ['#f52f9b', '#3cb5e4', '#fcfc04', '#c6ee32', '#8f0bcd'];
   /* painted on the floor: three club logos in a line between lines 1 and 3, three between 12 and 14, all one size, and the Fantasy League mark in the middle */
   var FLOOR = [];                                                  // the floor carries only the Fantasy League mark, in the middle
@@ -6857,7 +6856,7 @@ window.Table = (function () {
   var PADXY = { 0: [126, 104], 1: [210, 82], 2: [178, 161], 3: [42, 82], 4: [74, 161], 5: [126, 34], 6: [98, 104], 7: [154, 104] };   // Serve, Throw, Rebound, Two-Wall, Cut, Side Wall (under Fight and Speed), Fight, Speed: a ring
   function btnPos(i) { var c = PADXY[i], r = i === 0 ? 40 : i >= 6 ? 25 : 32; return { x: L.pox + c[0] * L.pk, y: L.poy - c[1] * L.pk, r: r * L.pk }; }
   function cShown(i) { var sv = !game || game.phase !== 'rally'; return BTNS[i].s === -1 ? sv : !sv; }   // Serve on its own; in the rally the shots, Fight and Speed
-  function topPos(i) { var g = 6, d = Math.min(L.th + 6, L.wallH - 4), x = i < 3 ? 4 + i * (d + g) : W - 4 - (5 - i) * d - (4 - i) * g; return { x: x, y: (L.wallH - d) / 2 - 1, w: d, h: d }; }   // round symbol buttons: Back, Menu and Mode far left, Music and Pause far right
+  function topPos(i) { var g = 6, d = Math.min(L.th + 6, L.wallH - 4), x = i < 2 ? 4 + i * (d + g) : W - 4 - (4 - i) * d - (3 - i) * g; return { x: x, y: (L.wallH - d) / 2 - 1, w: d, h: d }; }   // round symbol buttons: Back and Pause far left, Mode and Music far right
 
   /* ---- the table itself, painted once per layout ---- */
   function paintBg() {
@@ -6871,16 +6870,20 @@ window.Table = (function () {
     decal('brand.png', (C.LINES[7] + C.LINES[8]) / 2, 0.5, Math.min(W * 0.4, ls * 3.6), 0.3);   // dead centre of the court, between lines 7 and 8
     FLOOR.forEach(function (f) { var l0 = Math.floor(f[1]); decal(f[0], C.LINES[l0] + (C.LINES[l0 + 1] - C.LINES[l0]) * (f[1] - l0), f[2], ts, 0.34); });
     /* the four fronton-wall sponsors, painted on the floor and kept bright enough to read: white marks, laid over the dark floor */
-    (function () { var im = img['fronton6.jpg'], w = L.cw * 0.62, ln = function (a) { return Y(C.LINES[Math.floor(a)] + (C.LINES[Math.floor(a) + 1] - C.LINES[Math.floor(a)]) * (a - Math.floor(a))); };   // a zig-zag down the court: left, right, left, right, each big enough to cross a line
+    (function () { var im = img['fronton6.jpg'], w = L.cw * 0.62, BW = L.cw * 0.42, BH = (C.LINES[2] - C.LINES[3]) * L.u * 1.5, ln = function (a) { return Y(C.LINES[Math.floor(a)] + (C.LINES[Math.floor(a) + 1] - C.LINES[Math.floor(a)]) * (a - Math.floor(a))); };   // a zig-zag down the court: left, right, left, right, each big enough to cross a line
       function mark(crop, cxp, cyp) { if (!ok(im)) return; var sw = im.naturalWidth * crop[2] / 100, sh = im.naturalHeight * crop[3] / 100, k = Math.min(w / sw, (C.LINES[2] - C.LINES[3]) * L.u * 1.7 / sh);
         var oc = document.createElement('canvas'); oc.width = Math.round(sw); oc.height = Math.round(sh); var ox2 = oc.getContext('2d'); ox2.drawImage(im, im.naturalWidth * crop[0] / 100, im.naturalHeight * crop[1] / 100, sw, sh, 0, 0, oc.width, oc.height);
         try { var id = ox2.getImageData(0, 0, oc.width, oc.height), d = id.data; for (var q = 0; q < d.length; q += 4) { var lum = Math.max(d[q], d[q + 1], d[q + 2]); d[q] = d[q + 1] = d[q + 2] = 255; d[q + 3] = lum < 40 ? 0 : Math.min(255, (lum - 40) * 1.5); } ox2.putImageData(id, 0, 0); } catch (e) { c.globalCompositeOperation = 'screen'; }   // keep only the white mark: the wall behind it drops away
+        var bb = inkBox(ox2, oc.width, oc.height);                   // every sponsor the same size: its own ink scaled to one shared box, whatever its picture holds around it
+        if (bb) { var k2 = Math.min(BW / bb.w, BH / bb.h); c.save(); c.globalAlpha = 0.92; c.drawImage(oc, bb.x, bb.y, bb.w, bb.h, cxp - bb.w * k2 / 2, cyp - bb.h * k2 / 2, bb.w * k2, bb.h * k2); c.restore(); c.globalCompositeOperation = 'source-over'; return; }
         c.save(); c.globalAlpha = 0.92; c.drawImage(oc, cxp - sw * k / 2, cyp - sh * k / 2, sw * k, sh * k); c.restore(); c.globalCompositeOperation = 'source-over'; }
+      function inkBox(x2, ww, hh) { try { var d = x2.getImageData(0, 0, ww, hh).data, x0 = ww, y0 = hh, x1 = -1, y1 = -1; for (var yy = 0; yy < hh; yy++) for (var xx = 0; xx < ww; xx++) if (d[(yy * ww + xx) * 4 + 3] > 60) { if (xx < x0) x0 = xx; if (xx > x1) x1 = xx; if (yy < y0) y0 = yy; if (yy > y1) y1 = yy; }
+        return x1 < 0 ? null : { x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 }; } catch (e) { return null; } }
       mark([10.7, 17.5, 11.6, 9.4], Xz(0.37), ln(2));                      // Silver Palm Capital, far left
       mark([22.6, 17.5, 11.6, 9.4], Xz(0.65), ln(4.5));                      // The Casino at Dania Beach, far right
       mark([78.0, 16.2, 11.5, 9.6], Xz(0.65), ln(13));                      // rewyld, near right
-      c.save(); c.globalAlpha = 0.92; c.translate(Xz(0.37), ln(10.5)); var kk = w / 250; c.scale(kk, kk); c.font = 'bold 30px Georgia,"Times New Roman",serif'; c.textAlign = 'left'; c.textBaseline = 'middle';   // Open Book, near left: drawn, as on the wall
-      var obw = c.measureText('Open Book').width, bx = -(44 + 12 + obw) / 2 + 22, sd;
+      c.save(); c.globalAlpha = 0.92; c.translate(Xz(0.37), ln(10.5)); c.font = 'bold 30px Georgia,"Times New Roman",serif'; c.textAlign = 'left'; c.textBaseline = 'middle';   // Open Book, near left: drawn, as on the wall, the same size as the others
+      var obw = c.measureText('Open Book').width, kk = Math.min(BW / (44 + 12 + obw), BH / 31); c.scale(kk, kk); var bx = -(44 + 12 + obw) / 2 + 22, sd;
       for (sd = -1; sd <= 1; sd += 2) { c.fillStyle = '#ffffff'; c.beginPath(); c.moveTo(bx + sd * 1.5, -11); c.quadraticCurveTo(bx + sd * 11, -18, bx + sd * 22, -13); c.lineTo(bx + sd * 22, 11); c.quadraticCurveTo(bx + sd * 11, 6, bx + sd * 1.5, 13); c.closePath(); c.fill();
         c.strokeStyle = '#0d0d0d'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(bx + sd * 6, -7); c.quadraticCurveTo(bx + sd * 12, -10, bx + sd * 18, -7.5); c.moveTo(bx + sd * 6, -1); c.quadraticCurveTo(bx + sd * 12, -4, bx + sd * 18, -1.5); c.stroke(); }
       c.fillStyle = '#ffffff'; c.fillText('Open Book', bx + 22 + 12, 1); c.restore(); })();
@@ -7185,7 +7188,7 @@ window.Table = (function (T2) {
   var C = Core.C, cv = null, ctx = null, O = null, running = false, raf = 0, bound = false, cur = T2;
   var DEF = { teams: [{ n: 'Square Groupers', logo: 'team-a.png', c1: '#c6ee32', c2: '#fcfc04' }, { n: 'Peloteros', logo: 'team-b.png', c1: '#f52f9b', c2: '#3cb5e4' }], singles: true, target: 15, level: 'normal', pace: 0.88, rebHold: 2, sound: true, score: null, intro: true, ads: 0, hooks: {}, guide: true, aimK: 1, names: ['Serve', 'Throw', 'Rebound', 'Cut', 'Two-Wall', 'Side Wall'] };
   var BTNS = [{ s: -1 }, { s: 1 }, { s: 3 }, { s: 2 }, { s: 4 }, { s: 'F' }, { s: 'Z' }, { s: 0 }];
-  var TOP = [{ k: 'back', n: '\u2039 BACK' }, { k: 'menu', n: 'MENU' }, { k: 'mode', n: 'MODE' }, { k: 'music', n: '\u266a' }, { k: 'pause', n: '' }];
+  var TOP = [{ k: 'back', n: '\u2039 BACK' }, { k: 'pause', n: '' }, { k: 'mode', n: 'MODE' }, { k: 'music', n: '\u266a' }];
   var SHOTCOL = ['#f52f9b', '#3cb5e4', '#fcfc04', '#c6ee32', '#8f0bcd'];
   var CALLS = { over: 'Over the line', under: 'Too low', short: 'Short', serveOut: 'Serve out', double: 'Two bounces', chula: 'Chula!', ceiling: 'Ceiling', backOver: 'Over the back wall', held: 'Held too long', dropped: 'Knocked loose!' };
   var SPONS = [['SILVER PALM', 'CAPITAL'], ['DANIA BEACH', 'CASINO'], ['OPEN BOOK', 'FAIR HVAC'], ['REWYLD', 'REWYLD.AI']];
