@@ -29,8 +29,15 @@ const cors = { "access-control-allow-origin": "*" };
 const FILE = (Bun.env.STATS_DIR || "/data") + "/stats.json";
 const KEY = Bun.env.STATS_KEY || "";
 type Day = Record<string, number>;
-let stats: { days: Record<string, Day>; users: Record<string, string> } = { days: {}, users: {} };
+let stats: { days: Record<string, Day>; users: Record<string, string>; epoch?: string } = { days: {}, users: {} };
 try { const f = Bun.file(FILE); if (await f.exists()) { const j = await f.json(); if (j && j.days && j.users) stats = j; } } catch (e) { console.log("stats: starting empty", String(e)); }
+// STATS_PAUSED=1 holds the counter (nothing is recorded) until launch. A new STATS_EPOCH starts the counter again from zero; the old totals are kept in a backup file.
+const PAUSED = (Bun.env.STATS_PAUSED || "") === "1", EPOCH = Bun.env.STATS_EPOCH || "";
+if (EPOCH && stats.epoch !== EPOCH) {
+  if (Object.keys(stats.days).length) { try { await Bun.write(FILE.replace(/\.json$/, "") + "-before-" + (stats.epoch || "start").replace(/[^A-Za-z0-9_-]/g, "") + "-" + Date.now() + ".json", JSON.stringify(stats)); } catch (e) { console.log("stats: backup failed", String(e)); } }
+  stats = { days: {}, users: {}, epoch: EPOCH }; try { await Bun.write(FILE, JSON.stringify(stats)); } catch (e) { console.log("stats: could not save", String(e)); }
+  console.log("stats: started again from zero for " + EPOCH);
+}
 let dirty = false, saving: any = null;
 function save() {
   dirty = true;
@@ -45,6 +52,7 @@ const TAGS: Record<string, 1> = { singles: 1, doubles: 1, league: 1, world: 1, c
 const seen = new Map<string, { t: number; n: number }>();          // light flood guard per browser id
 function today() { return new Date(Date.now() - 5 * 3600 * 1000).toISOString().slice(0, 10); }   // days roll over at midnight US Eastern (standard time)
 function record(q: URLSearchParams) {
+  if (PAUSED) return;                                                // held until launch
   const e = q.get("e") || "", u = (q.get("u") || "").replace(/[^a-z0-9]/gi, "").slice(0, 24);
   if (!EVENTS[e] || u.length < 6) return;
   const now = Date.now(), s = seen.get(u);
@@ -61,6 +69,34 @@ function record(q: URLSearchParams) {
   save();
 }
 const esc = (s: unknown) => String(s).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" } as any)[c]);
+// ---------------------------------------------------------------- revenue (live Stripe payments only; test-mode purchases are left out)
+const AF_MONTHLY = Number(Bun.env.ADFREE_MONTHLY || 1.99), SKIN_EACH = Number(Bun.env.SKIN_EACH || 7.99);
+function revenueHtml() {
+  const month = (iso: string) => new Date(new Date(iso).getTime() - 5 * 3600 * 1000).toISOString().slice(0, 7);
+  const live = (sess: string) => /^cs_live_/.test(sess);
+  const afLive = Object.entries(af.codes).filter(([code]) => Object.entries(af.sessions).some(([se, c]) => c === code && live(se))).map(([, c]) => c);
+  const skLive = Object.values(sk.codes).filter((c) => live(c.session));
+  const months = new Set<string>();
+  afLive.forEach((c) => months.add(month(c.at))); skLive.forEach((c) => months.add(month(c.at)));
+  const nowM = month(new Date().toISOString()); months.add(nowM);
+  const list = [...months].sort().reverse();
+  const usd = (v: number) => "$" + v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  let totAll = 0, totAf = 0, totSk = 0;
+  const rows = list.map((m) => {
+    const start = new Date(m + "-01T05:00:00Z").getTime(), end = new Date(new Date(start).setUTCMonth(new Date(start).getUTCMonth() + 1)).getTime();
+    const paying = afLive.filter((c) => new Date(c.at).getTime() < end && (AF_LIVE.has(c.status) || (c.until || 0) >= start)).length;   // ad-free plans paid for in that month
+    const newSubs = afLive.filter((c) => month(c.at) === m).length;
+    const skins = skLive.filter((c) => month(c.at) === m);
+    const skinRev = skins.reduce((a, c: any) => a + (typeof c.amt === "number" ? c.amt / 100 : SKIN_EACH), 0), afRev = paying * AF_MONTHLY;
+    totAf += afRev; totSk += skinRev; totAll += afRev + skinRev;
+    return `<tr><th>${esc(m)}</th><td>${newSubs}</td><td>${paying}</td><td>${usd(afRev)}</td><td>${skins.length}</td><td>${usd(skinRev)}</td><td><b>${usd(afRev + skinRev)}</b></td></tr>`;
+  }).join("");
+  const active = afLive.filter((c) => AF_LIVE.has(c.status)).length;
+  const card = (label: string, v: string, sub = "") => `<div class="c"><b>${v}</b><span>${label}</span>${sub ? `<i>${sub}</i>` : ""}</div>`;
+  return `<h2>Revenue</h2><div class="g">${card("Total revenue", usd(totAll), "ad-free + skins, all time")}${card("Ad-free monthly", usd(active * AF_MONTHLY), active + " active at " + usd(AF_MONTHLY) + "/mo")}${card("Ad-free collected", usd(totAf), "all time (estimate)")}${card("Skins", usd(totSk), skLive.length + " sold")}</div>
+<div class="w" style="margin-bottom:22px"><table><thead><tr><th>Month</th><th>New ad-free</th><th>Ad-free paying</th><th>Ad-free revenue</th><th>Skins sold</th><th>Skin revenue</th><th>Total</th></tr></thead><tbody>${rows}</tbody></table></div>
+<p style="margin-top:-12px">Live Stripe payments only. Ad-free revenue counts each plan paid for in a month at ${usd(AF_MONTHLY)}; skin revenue uses the amount Stripe charged (${usd(SKIN_EACH)} for sales recorded before amounts were kept). Before Stripe fees and taxes.</p>`;
+}
 function statsPage() {
   const days = Object.keys(stats.days).sort().reverse(), tot: Day = {};
   for (const d of days) for (const k in stats.days[d]) tot[k] = (tot[k] || 0) + stats.days[d][k];
@@ -78,8 +114,9 @@ h1{font-size:22px;margin:0 0 4px}p{color:#9a9da6;margin:0 0 18px}
 .w{overflow-x:auto;border:1px solid #262a33;border-radius:8px}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
 th,td{padding:8px 12px;text-align:right;white-space:nowrap;border-bottom:1px solid #1d2027}th:first-child{text-align:left}thead th{color:#9a9da6;font-size:12px;letter-spacing:.06em;text-transform:uppercase;font-weight:600}
 h2{font-size:15px;margin:0 0 8px;color:#c9a55c;letter-spacing:.08em;text-transform:uppercase}
-</style></head><body><h1>Fantasy League Jai Alai</h1><p>Play counter for the GitHub version of the game. Online right now: ${clients.size}. Days are US Eastern.</p>
+</style></head><body><h1>Fantasy League Jai Alai</h1><p>Play counter for the game. Online right now: ${clients.size}. Days are US Eastern.${PAUSED ? ' <b style="color:#ff6b6b">Counting is on hold until launch: nothing is recorded yet.</b>' : ""}</p>
 <div class="g">${card("Players (all time)", Object.keys(stats.users).length.toLocaleString("en-US"), "unique browsers")}${card("Visits", n(tot, "visit"), "times the game was opened")}${card("Matches started", n(tot, "start"))}${card("Matches finished", n(tot, "end"))}${card("Singles", n(tot, "start_singles"))}${card("Doubles", n(tot, "start_doubles"))}${card("Online matches", n(tot, "start_online"))}</div>
+${revenueHtml()}
 <h2>By day</h2><div class="w"><table><thead><tr><th>Day</th>${heads.map((h) => `<th>${h}</th>`).join("")}</tr></thead><tbody>${rows || `<tr><th>No plays recorded yet</th>${cols.map(() => "<td></td>").join("")}</tr>`}</tbody></table></div></body></html>`;
 }
 
@@ -297,7 +334,7 @@ body{margin:0;background:#0b0c0f;color:#f1efe8;font:15px/1.5 system-ui,-apple-sy
 const SK_FILE = (Bun.env.STATS_DIR || "/data") + "/skins.json";
 const SK_PRICE = Bun.env.SKIN_PRICE || "";
 const skProd: string[] = [];                                       // the skin product, looked up once from SKIN_PRICE
-type SkCode = { skin: string; ref: string; email: string; name: string; at: string; session: string; devices: string[] };
+type SkCode = { amt?: number; skin: string; ref: string; email: string; name: string; at: string; session: string; devices: string[] };
 let sk: { codes: Record<string, SkCode>; sessions: Record<string, string> } = { codes: {}, sessions: {} };
 try { const f = Bun.file(SK_FILE); if (await f.exists()) { const j = await f.json(); if (j && j.codes && j.sessions) sk = j; } } catch (e) { console.log("skins: starting empty", String(e)); }
 async function skSave() { try { await Bun.write(SK_FILE, JSON.stringify(sk)); } catch (e) { console.log("skins: could not save", String(e)); } }
@@ -321,7 +358,7 @@ async function skClaim(session: string, d: string): Promise<[number, any]> {
   const m = /^(Your_Avatar)(?:_([A-Za-z0-9_-]{1,100}))?$/.exec(ref);
   const skin = m ? "Your_Avatar" : (ref || "Unknown");
   const code = skNewCode();
-  sk.codes[code] = { skin, ref: m && m[2] ? m[2] : "", email: String((cs.customer_details && cs.customer_details.email) || ""), name: String((cs.customer_details && cs.customer_details.name) || ""), at: new Date().toISOString(), session, devices: [] };
+  sk.codes[code] = { amt: Number(cs.amount_total || 0), skin, ref: m && m[2] ? m[2] : "", email: String((cs.customer_details && cs.customer_details.email) || ""), name: String((cs.customer_details && cs.customer_details.name) || ""), at: new Date().toISOString(), session, devices: [] };
   sk.sessions[session] = code; afDevice(sk.codes[code] as any, d);
   await skSave();
   return [200, skView(code, sk.codes[code])];
