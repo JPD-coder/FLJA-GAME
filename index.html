@@ -4273,13 +4273,23 @@ window.FLFeedback = (function () {
     var fr = $('fl3d');
     if (!fr) { fr = document.createElement('iframe'); fr.id = 'fl3d'; fr.title = '3D View'; fr.setAttribute('allow', 'autoplay; fullscreen'); fr.style.cssText = 'position:fixed;left:0;top:0;width:100vw;height:100vh;height:100dvh;border:0;z-index:2147483000;background:#07090b'; document.body.appendChild(fr); }
     fr.hidden = false; fr.src = 'pro360-3d/index.html?' + q + (window.FL_DANIA ? '&dania=1' : '') + '&emb=1' + (window.FL_MUSIC ? '&mus=1' : ''); FL3D.on = true; FL3D.ok = false;
-    clearTimeout(FL3D.tm); FL3D.tm = setTimeout(function () { if (FL3D.on && !FL3D.ok) location.href = 'pro360-3d/index.html?' + q; }, 12000);   // if this page cannot hold it, open it on its own
+    FL3D.ready = false; clearTimeout(FL3D.tm); FL3D.tm = setTimeout(function () { if (FL3D.on && !FL3D.ready) fail3D(FL3D.ok ? 'slow' : 'silent'); }, 30000);   // no 3D after 30 s: play the match in Professional view instead of a frozen screen
+  }
+  function fail3D(why) {                                           // 3D View could not start on this device: the same match goes on in Professional view
+    if (!FL3D.on) return;
+    close3D(); track('3dfail', String(why || '').slice(0, 40));
+    cfg.table = null; setView('aerial'); try { save(); } catch (e) { /* ignore */ }
+    var n = document.createElement('div'); n.setAttribute('role', 'status'); n.textContent = '3D View could not start on this device, so this match is in Professional view.';
+    n.style.cssText = 'position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:2147483001;max-width:90vw;padding:10px 16px;border-radius:10px;background:rgba(7,8,10,.92);border:1px solid #c9a55c;color:#f2efe6;font:600 13px/1.35 system-ui,sans-serif;text-align:center;pointer-events:none';
+    document.body.appendChild(n); setTimeout(function () { n.remove(); }, 6000);
+    startMatch();
   }
   function close3D() { var fr = $('fl3d'); FL3D.on = false; clearTimeout(FL3D.tm); if (fr) { fr.src = 'about:blank'; fr.hidden = true; } }
   window.addEventListener('message', function (e) {
     var fr = $('fl3d'), m = e.data; if (!fr || !m || !m.fl3d || e.source !== fr.contentWindow) return;
     var tell = function (o) { try { fr.contentWindow.postMessage(Object.assign({ fl3dHost: 1 }, o), '*'); } catch (er) { /* closed */ } };
-    if (m.t === 'alive' || m.t === 'ready') FL3D.ok = true;
+    if (m.t === 'alive' || m.t === 'ready') { FL3D.ok = true; if (m.t === 'ready') { FL3D.ready = true; clearTimeout(FL3D.tm); } }
+    else if (m.t === 'fail') fail3D(m.why || 'fail');
     else if (m.t === 'point') pmPoint(m.w);
     else if (m.t === 'win') { chOver(m.w === 0, m.sc); if (CH.on) setTimeout(close3D, 2300); }   // the bracket shows next
     else if (m.t === 'menu') { close3D(); PM.on = false; startDemo(); wzHome(); }

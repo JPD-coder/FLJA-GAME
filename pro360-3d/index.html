@@ -97,7 +97,8 @@ body.rep #pad,body.rep #joy{display:none}
 </div><button id="resume" aria-label="Resume">&#9654;</button></div>
 <button class="hud" id="again">Play again</button>
 <div class="hud" id="rep"><b>REPLAY &#183; FROM THE STANDS</b><span>Tap anywhere to skip</span></div>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script>/* if 3D cannot start here (no WebGL, a script that fails, or nothing within 15 s), say so and tell the game, which then plays the match in Professional view */window.__flFail=function(w){if(window.__ready||window.__flFailed)return;window.__flFailed=1;try{var e=document.getElementById('load');if(e)e.textContent='3D View could not start on this device.';}catch(x){}if(/[?&]emb=1/.test(location.search)){try{parent.postMessage({fl3d:1,t:'fail',why:String(w).slice(0,200)},'*');}catch(x){}}};window.addEventListener('error',function(e){if(!window.__ready)window.__flFail(e.message||'error');});(function(){try{var c=document.createElement('canvas');if(!(c.getContext('webgl2')||c.getContext('webgl')))window.__flFail('webgl');}catch(x){window.__flFail('webgl');}})();setTimeout(function(){if(!window.__alive3)window.__flFail('timeout');},15000);</script>
+<script type="importmap">{"imports":{"three":"./lib/three.module.js","three/addons/":"./lib/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
@@ -122,7 +123,7 @@ const KEYS = ['groupers', 'peloteros', 'booties', 'skunk', 'donjuans', 'seamen',
 const MK = [0, 1].map(t => KEYS.includes(QP.get('k' + t)) ? QP.get('k' + t) : t ? 'peloteros' : 'groupers');
 const AS = ['popeye', 'mickey', 'pooh'].includes(QP.get('as')) ? QP.get('as') : null;   /* Play As: a skin's 3D player takes the place of the human's own player */
 const post = m => { if (EMB) try { parent.postMessage(Object.assign({fl3d: 1}, m), '*'); } catch (e) {} };
-post({t: 'alive'});
+window.__alive3 = 1; post({t: 'alive'});
 
 /* ---------- renderer, scene, camera ---------- */
 const cv = document.getElementById('c');
@@ -801,7 +802,7 @@ addEventListener('resize', resize); resize(); setTimeout(fitPad, 300);
     addFans(M).catch(() => {});
     $('load').style.display = 'none'; placeForServe();
     say(TN[0] + ' vs ' + TN[1], 'Tap ' + NM[0] + ' to start', 2.2); post({t: 'ready'});
-  } catch (e) { $('load').textContent = 'Could not load the players: ' + e.message; }
+  } catch (e) { $('load').textContent = 'Could not load the players: ' + e.message; window.__flFail && window.__flFail('players: ' + e.message); }
   window.__ready = 1;
 })();
 requestAnimationFrame(frame);
