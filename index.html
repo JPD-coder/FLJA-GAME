@@ -2746,7 +2746,11 @@ window.FLFeedback = (function () {
     }
     if (a === 'standby-leave') { netLeave(); buildSetup(); wzNet(); return true; }
     if (a === 'p2cpu') { WZ.p2 = 'cpu'; if (net.role) netLeave(); wzPaint(); return true; }
-    if (a === 'p2online') { WZ.p2 = 'online'; renderOnline(); wzPaint(); return true; }
+    if (a === 'p2online') {                                         // Play a Friend or Foe: not open yet, so a Coming Soon pop-up (the button stays as it is)
+      var cs = adBox(); cs.innerHTML = '<div class="aa"><h3 id="aaTitle">Coming Soon</h3><p>Play a Friend or Foe is coming soon. For now, play against the CPU.</p><button type="button" class="aa-b" id="aaOk">OK</button></div>';
+      cs.hidden = false; AD.then = null; $('aaOk').addEventListener('click', function () { adClose(false); }); try { $('aaOk').focus(); } catch (e) { /* ignore */ }
+      return true;
+    }
     if (a === 'lang-en' || a === 'lang-es') { cfg.lang = a === 'lang-en' ? 'en' : 'es'; save(); wzPaint(); return true; }
     if (a === 'aim-on' || a === 'aim-off') { cfg.guide = a === 'aim-on'; save(); wzPaint(); return true; }
     if (a === 'league' || a === 'world') { cfg.table = false; setView('aerial'); cfg.view = view; save(); CH.on = false; WZ.champ = false; cfg.youK = cfg.cpuK = 1; if (CH.m) { cfg.level = 'normal'; cfg.pace = 'standard'; } setComp(a); picked = [false, false]; wzShow(4); return true; }
