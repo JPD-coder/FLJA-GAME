@@ -6900,15 +6900,13 @@ window.Table = (function () {
         c.save(); c.globalAlpha = 0.92; c.drawImage(oc, cxp - sw * k / 2, cyp - sh * k / 2, sw * k, sh * k); c.restore(); c.globalCompositeOperation = 'source-over'; }
       function inkBox(x2, ww, hh) { try { var d = x2.getImageData(0, 0, ww, hh).data, x0 = ww, y0 = hh, x1 = -1, y1 = -1; for (var yy = 0; yy < hh; yy++) for (var xx = 0; xx < ww; xx++) if (d[(yy * ww + xx) * 4 + 3] > 60) { if (xx < x0) x0 = xx; if (xx > x1) x1 = xx; if (yy < y0) y0 = yy; if (yy > y1) y1 = yy; }
         return x1 < 0 ? null : { x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 }; } catch (e) { return null; } }
-      function logo(src, cxp, cyp) { var li = img[src]; if (!ok(li)) return; var k2 = Math.min(BW / li.naturalWidth, BH / li.naturalHeight); c.save(); c.globalAlpha = 0.92; c.drawImage(li, cxp - li.naturalWidth * k2 / 2, cyp - li.naturalHeight * k2 / 2, li.naturalWidth * k2, li.naturalHeight * k2); c.restore(); }
-      logo('logo-spc-w.png', Xz(0.37), ln(2));                           // Silver Palm Capital, far left
-      logo('logo-rewyld-w.png', Xz(0.65), ln(4.5));                      // rewyld, far right
-      logo('logo-mdc-w.png', Xz(0.65), ln(13));                          // My Doctor's Choice, near right
-      c.save(); c.globalAlpha = 0.92; c.translate(Xz(0.37), ln(10.5)); c.font = 'bold 30px Georgia,"Times New Roman",serif'; c.textAlign = 'left'; c.textBaseline = 'middle';   // Open Book, near left (third): drawn, as on the wall, the same size as the others
-      var obw = c.measureText('Open Book').width, kk = Math.min(BW / (44 + 12 + obw), BH / 31); c.scale(kk, kk); var bx = -(44 + 12 + obw) / 2 + 22, sd;
-      for (sd = -1; sd <= 1; sd += 2) { c.fillStyle = '#ffffff'; c.beginPath(); c.moveTo(bx + sd * 1.5, -11); c.quadraticCurveTo(bx + sd * 11, -18, bx + sd * 22, -13); c.lineTo(bx + sd * 22, 11); c.quadraticCurveTo(bx + sd * 11, 6, bx + sd * 1.5, 13); c.closePath(); c.fill();
-        c.strokeStyle = '#0d0d0d'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(bx + sd * 6, -7); c.quadraticCurveTo(bx + sd * 12, -10, bx + sd * 18, -7.5); c.moveTo(bx + sd * 6, -1); c.quadraticCurveTo(bx + sd * 12, -4, bx + sd * 18, -1.5); c.stroke(); }
-      c.fillStyle = '#ffffff'; c.fillText('Open Book', bx + 22 + 12, 1); c.restore(); })();
+      function logo(src, cxp, cyp) { var li = img[src]; if (!ok(li)) return; var w0 = li.naturalWidth, h0 = li.naturalHeight;   // every logo the same size: the same area on the floor, kept inside its lane
+        var k2 = Math.sqrt(BW * BH * 0.62 / (w0 * h0)); k2 = Math.min(k2, BW / w0, BH * 1.9 / h0); c.save(); c.globalAlpha = 0.92; c.drawImage(li, cxp - w0 * k2 / 2, cyp - h0 * k2 / 2, w0 * k2, h0 * k2); c.restore(); }
+      logo('logo-spc-w.png', Xz(0.37), ln(2));                           // nearest the front wall: Silver Palm Capital
+      logo('logo-rewyld-w.png', Xz(0.65), ln(4.5));                      // then rewyld
+      logo('logo-ob-w.png', Xz(0.37), ln(10.5));                         // then Open Book
+      logo('logo-mdc-w.png', Xz(0.65), ln(13));                          // My Doctor's Choice, toward the back wall (14)
+      })();
     /* lines, with their numbers down the side wall: 1 is nearest the front wall, 4 and 7 are the serve lines */
     c.textAlign = 'center'; c.textBaseline = 'middle'; var fs = Math.max(10, W * 0.036); c.font = '800 ' + fs + 'px system-ui,Arial,sans-serif';
     for (var i = 1; i <= 14; i++) { var y = Y(C.LINES[i]), red = false; c.fillStyle = red ? '#e0392c' : 'rgba(244,241,232,.9)'; c.fillRect(L.cx, y - (red ? 1.6 : 1), L.cw, red ? 3.2 : 2);
@@ -7186,7 +7184,7 @@ window.Table = (function () {
     if (!cv) { cv = document.createElement('canvas'); cv.id = 'tableCv'; cv.style.cssText = 'position:fixed;left:0;top:0;z-index:10020;display:block;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;background:#07070a'; document.body.appendChild(cv); }
     cv.hidden = false; cv.style.display = 'block'; ctx = cv.getContext('2d');
     if (!bound) { bound = true; cv.addEventListener('pointerdown', down); cv.addEventListener('pointermove', move); cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); window.addEventListener('keydown', kd, true); window.addEventListener('keyup', ku, true); }
-    FLOOR.forEach(function (f) { load(f[0]); }); load('brand.png'); load('fronton8.jpg'); load('logo-mdc-w.png'); load('logo-rewyld-w.png'); load('logo-spc-w.png'); load(window.FL_PIC('court-view.jpg')); load(O.teams[0].logo); load(O.teams[1].logo); if (O.teams[0].face) load(O.teams[0].face); if (O.teams[1].face) load(O.teams[1].face);
+    FLOOR.forEach(function (f) { load(f[0]); }); load('brand.png'); load('fronton8.jpg'); load('logo-mdc-w.png'); load('logo-rewyld-w.png'); load('logo-spc-w.png'); load('logo-ob-w.png'); load(window.FL_PIC('court-view.jpg')); load(O.teams[0].logo); load(O.teams[1].logo); if (O.teams[0].face) load(O.teams[0].face); if (O.teams[1].face) load(O.teams[1].face);
     layout(); game = null; mode = 'intro'; keys = {}; joy.id = null; joy.x = joy.y = 0;
     tip = false; if (!O.intro) { newMatch(O.score); tip = !tipShown; tipShown = true; }   // opened from the game: the how-to card first, every time
     if (!running) { running = true; last = performance.now(); raf = requestAnimationFrame(frame); }
