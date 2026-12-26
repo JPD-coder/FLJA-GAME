@@ -6644,7 +6644,7 @@ window.FLFeedback = (function () {
   var gate = document.getElementById('gate'), after = null;
   var known = '';
   try { known = localStorage.getItem(KEY) || ''; } catch (e) { known = ''; }
-  function passOK() { return !gate || (known && known.toLowerCase() === PASS); }
+  function passOK() { return true; }   // password protection dropped for the public launch (Dec 2026); was: !gate || (known && known.toLowerCase() === PASS)
   function clean(v) { return String(v || '').toLowerCase().replace(/[^a-z0-9]/g, ''); }
   function letIn() {
     try { localStorage.setItem(KEY, PASS); } catch (e) { /* no storage: it asks again next visit */ }
