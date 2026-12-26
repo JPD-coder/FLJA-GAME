@@ -42,6 +42,12 @@ p.hint.rotate { display: none !important; }   /* no Turn your phone messages: th
 #wiz .wz-skinbtn small { font-weight: 500; font-size: 11px; letter-spacing: .02em; text-transform: none; color: #b9bcc5; margin-top: 2px; }
 #wiz .wz-skinbtn[aria-pressed=true] { background: #c9a55c; color: #0b0c0f; }
 #wiz .wz-skinbtn[aria-pressed=true] small { color: #2a2410; }
+#wiz .wz-buyskin { padding: 8px 22px !important; }
+#wiz .wz-buyskin span { align-items: center !important; }
+
+.guide .guide-list { margin: 0 0 12px; padding-left: 20px; columns: 2; column-gap: 18px; }
+.guide .guide-list li { margin: 0 0 4px; break-inside: avoid; }
+.guide .guide-hr { border: 0; border-top: 1px solid rgba(201,165,92,.35); margin: 2px 0 12px; }
 </style>
 <script>
 window.FL_BUILD = "20261210054750";
@@ -1098,19 +1104,31 @@ body.wiz.pv-setup #bar, body.wiz .app:has(#setup:not([hidden])) #bar { display: 
       <p class="guide-note">Each shot shows where it will go on the wall and floor; red means a fault. The aim moves slower on Easy pace and faster on Hard. In 3D View, Professional 360&#176; View and Cocktail Table the buttons sit the same way: Serve on its own until the serve is made, then the shots in a ring on the left with Fight and Speed in the middle and Side Wall under them, and the joystick on the right.</p>
       <h3>3. Run and Catch</h3>
       <p class="guide-p">Push the joystick under your right thumb to run: a nudge walks, a full push runs. You can also hold a finger on the court to run to that spot, or use the arrow keys on a keyboard. Any ball that passes one of your players is caught, from the floor up to a full stretch overhead, on the fly or after one bounce; only a ball well over his head goes by.</p>
-      <p class="guide-p"><b>3D View</b> (first in the mode list, and where every game starts) plays the match on a real 3D fronton, in singles or doubles: in doubles you play the court you picked and the computer plays your partner, who covers his half of the court. The joystick is on the right and the shot buttons are in a circle on the left. It uses your Play Settings (points, CPU, pace, sound and aim), and Menu, Mode, Music and Pause work as in Professional 360&#176; View. After each point the last few seconds play again in slow motion from a seat in the stands: tap anywhere to skip the replay. Serve when the shadow on the floor turns green and lines 4 and 7 flash red. A ball you reach is caught and held in your cesta: tap a shot to throw it (three seconds, then it goes as a Throw), and with Aim on each shot&#8217;s ring shows where it will hit. Rebound&#8217;s ring rides up and down the front wall: let it go high and it carries to the back wall. The sneaker runs you to the ball and always makes the catch.</p>
+      <p class="guide-p"><b>Modes and views.</b> Every game starts on Professional. Tap &#8644; Mode during a match to move to the next one; the score carries over. They come in this order:</p>
+      <ul class="guide-list"><li>Professional</li><li>Amateur</li><li>90s Throwback</li><li>80s Retro</li><li>Vintage</li><li>Cocktail Table</li><li>Professional 360&#176; View</li><li>3D View</li></ul>
+      <p class="guide-p">The Dania Beach Invitational plays in Professional, Amateur, Cocktail Table and Professional 360&#176; View.</p>
       <h3>4. Score</h3>
-      <p class="guide-p">A match is played to 9 points unless you choose 15 or 21 in Play Settings. Every throw must hit the front wall above the low red line, and the wall is good all the way up to the gold line at its top. A ball that goes over the top of the front or back wall is out. Miss, or let the ball bounce twice, and the other team scores. Every catch must go straight back in one motion: you have three seconds at Easy pace, two at Normal and one at Hard to throw it, or the ball drops and the point goes to the other team.</p>
+      <p class="guide-p">A match is played to 9 points unless you choose 15 or 21 in Play Settings. Every throw must hit the front wall above the low red line, and the wall is good all the way up to the gold line at its top. A ball that goes over the top of the front or back wall is out. Miss, or let the ball bounce twice, and the other team scores. Every catch must go straight back in one motion: you have 3 seconds at Easy pace, 2 at Normal and 1 at Hard to throw it, or the ball drops and the point goes to the other team.</p>
       <h3>5. The Games</h3>
-      <p class="guide-p"><b>League Play:</b> pick two of the six club teams and play one match. <b>Fantasy League Championship:</b> pick your club and win three in a row: the Quarterfinal on Easy, the Semifinal on Normal and the Championship on Hard. Two clubs start with a bye, but yours never does, and the bracket shows after every match. Before it starts you can run a Live Draft and pick your own roster from the Dania Beach players, or Skip Draft and let the CPU pick every roster. <b>World Cup Play:</b> pick two of the six national teams for one match. <b>World Cup Championships:</b> the same three-round bracket with the national teams, and no draft. <b>Dania Beach Invitational:</b> pari-mutuel Spectacular 9. Your pair is Post 1 against seven CPU pairs; the winner of each point stays on and meets the next post, and the first to 7 wins. Its own How to Play opens before each game. Games marked Coming Soon are on the way.</p>
+      <p class="guide-p"><b>League Play</b><br>Pick 2 of the 6 club teams and play 1 match.</p>
+      <hr class="guide-hr">
+      <p class="guide-p"><b>Fantasy League Championship</b><br>Pick your club and win 3 in a row: the Quarterfinal on Easy, the Semifinal on Normal and the Championship on Hard. 2 clubs start with a bye, but yours never does, and the bracket shows after every match. Before it starts, choose Draft Options: Live Draft to pick your own roster from the Dania Beach players, or Pick for Me to let the CPU pick every roster.</p>
+      <hr class="guide-hr">
+      <p class="guide-p"><b>World Cup Play</b><br>Pick 2 of the 6 national teams for 1 match.</p>
+      <hr class="guide-hr">
+      <p class="guide-p"><b>World Cup Championships</b><br>The same 3-round bracket with the national teams, and no draft.</p>
+      <hr class="guide-hr">
+      <p class="guide-p"><b>Dania Beach Invitational</b><br>Pari-mutuel Spectacular 9. Your pair is Post 1 against 7 CPU pairs; the winner of each point stays on and meets the next post, and the first to 7 wins. Its own How to Play opens before each game.</p>
+      <hr class="guide-hr">
+      <p class="guide-p">Games marked Coming Soon are on the way.</p>
       <h3>6. Free with Ads or Ad-Free</h3>
       <p class="guide-p">Every game is free with short sponsor breaks. Or tap Play Ad Free for $1.99 per month and every game mode is ad-free; cancel anytime. After you pay you get an ad-free code (AF-XXXX-XXXX): enter it under &ldquo;I already have an ad-free code&rdquo; to go ad-free on another phone or computer. The link to manage or cancel your subscription is on the ad-free screen.</p>
       <h3>7. Limited Edition Skins</h3>
       <p class="guide-p">Each skin is $7.99, one time. It unlocks on your device as soon as payment goes through, and you get a skin code (SK-XXXX-XXXX) to unlock it on another device: enter it on the Limited Edition Skins page. Your Avatar is built from your photos, and we email you when it is ready.</p>
       <h3>8. Music</h3>
-      <p class="guide-p">On the hosted game, tap &#9834; Music in the Menu / Mode / Music / Pause row to play that mode's playlist, and tap it again to pause. On some phones the first tap only wakes the player: tap once more. The button lights and its record spins while a song plays. Changing modes switches to that mode's playlist. While it plays the ball and crowd sounds stand down so the music is clear. Spotify only plays full songs when you are signed in to Spotify in that browser: sign in once at spotify.com, otherwise you hear 30-second previews.</p>
+      <p class="guide-p">On the hosted game, tap &#9834; Music in the round buttons (&#8249; Back, &#10074;&#10074; Pause, &#8644; Mode, &#9834; Music) to play that mode's playlist, and tap it again to pause. On some phones the first tap only wakes the player: tap once more. The button lights and its record spins while a song plays. Changing modes switches to that mode's playlist. While it plays the ball and crowd sounds stand down so the music is clear. Spotify only plays full songs when you are signed in to Spotify in that browser: sign in once at spotify.com, otherwise you hear 30-second previews.</p>
       <h3>9. Feedback</h3>
-      <p class="guide-p">Once you have tried all six modes, a short survey opens: your name and ten quick questions. If you are in the middle of a match it pauses the match first, and Resume carries on afterwards. Tap Feedback on Before You Play to open it any time.</p>
+      <p class="guide-p">If you have any comments or suggestions, we would appreciate them: tap Feedback on the main menu. Players who help us troubleshoot and send great feedback to make the game better may be rewarded with free play and skins. Thank you for playing and for helping us improve Fantasy League Jai Alai!</p>
     </div>
     <div class="online" id="online" aria-label="Play a friend online">
       <div class="opt-label">Play a friend online</div>
@@ -1132,7 +1150,7 @@ body.wiz.pv-setup #bar, body.wiz .app:has(#setup:not([hidden])) #bar { display: 
     <div class="menu-title" id="rewTitle">rewyld</div>
     <p class="menu-sub">Where would you like to go?</p>
     <a class="menu-link" id="rewSite" href="https://rewyld.ai/" target="_blank" rel="noopener">Rewyld website</a>
-    <a class="menu-link" id="rewRaffle" href="https://jpd-coder.github.io/Rewyld-Foundation-Raffle-Demo/" target="_blank" rel="noopener">Rewyld Foundation Raffle</a>
+    <a class="menu-link" id="rewRaffle" href="https://agent-hoppers-python-run-production.up.railway.app/" target="_blank" rel="noopener">Agent Hopper&#8217;s Python Run</a>
     <button class="ghost" id="rewClose" type="button">Close</button>
   </div>
   <p class="hint rotate">Turn your phone sideways for a bigger court.</p>
@@ -5825,16 +5843,15 @@ window.FLFeedback = (function () {
   $('online').addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.id === 'onCode') { e.preventDefault(); netJoin(e.target.value); } });
 
   /* ---------- sponsor pop-out: every few points one wall sponsor steps out of the wall for a moment (only where window.FL_ADS is set) ---------- */
-  // a sponsor steps out every 2 points in a game to 9, every 3 to 15, every 5 to 21
+  // a sponsor steps out every 4 points played, in every game (and stops once each has had its turn)
   var AD_EVERY = { 9: 2, 15: 3, 21: 5 }, AD_SECS = 4, ad = { on: false, n: 0, lastPh: '', t: 0, el: null, img: null, tm: 0 };
-  var SPONS = [
-    { name: 'The Casino at Dania Beach', line: 'Come play our slots', spot: 'spot2', href: 'https://casinodaniabeach.com/jai-alai/', src: 'court-view.jpg', crop: [40.5, 21.0, 19.0, 11.4] },   // its mark now lives on the front wall picture
-    { name: 'Silver Palm Capital', line: 'Your trusted M&A advisor', spot: 'spot1', crop: [10.7, 13.63, 11.6, 16.54] },
-    { name: 'KAZAISU', line: 'kazaisu.com', spot: 'spot2', href: 'https://kazaisu.com/', crop: [22.6, 13.63, 11.6, 16.54] },
+  var SPONS = [                                                  // the order for every game: My Doctor's Choice, Open Book, Rewyld, Silver Palm Capital
+    { name: "My Doctor's Choice", line: 'Grow your clinic. Plan your exit.', spot: 'spot2', href: 'https://mydrschoice.com/', src: 'logo-mdc-w.png', crop: [0, 0, 100, 100] },
     { name: 'Open Book', line: 'Fair HVAC pricing for homeowners', spot: 'spot3', drawn: true },   // this mark is drawn by the game, not painted on the wall picture
-    { name: 'rewyld', line: 'Adopt a bunny, save the Everglades', spot: 'spot4', link: 'rewSite', crop: [78.0, 14.53, 11.5, 14.75] }
+    { name: 'rewyld', line: 'Adopt a bunny, save the Everglades', spot: 'spot4', link: 'rewSite', src: 'logo-rewyld-w.png', crop: [0, 0, 100, 100] },
+    { name: 'Silver Palm Capital', line: 'Your trusted M&A advisor', spot: 'spot1', src: 'logo-spc-w.png', crop: [0, 0, 100, 100] }
   ];
-  function adEvery() { return (PROMO && PROMO.adEvery) || AD_EVERY[game ? game.cfg.target : cfg.target] || 2; }
+  function adEvery() { return 4; }
   function adBuild() {
     var el = document.createElement('div'); el.id = 'adCard'; el.hidden = true; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Sponsor');
     el.innerHTML = '<canvas id="adLogo" width="464" height="296"></canvas><div class="ad-side"><div class="ad-tag">Sponsor</div><div class="ad-line" id="adLine"></div>' +
@@ -5921,7 +5938,7 @@ window.FLFeedback = (function () {
     if (own.indexOf(PA_PICK) < 0) PA_PICK = '';
     box.hidden = !(cfg.comp === 'league' || cfg.comp === 'world');
     if (box.hidden) { box.innerHTML = ''; return; }
-    if (!own.length) { box.innerHTML = '<button type="button" class="wz-skinbtn wz-buyskin" data-wz="skins" data-skfrom="4"><img src="' + PA_LOOKS['1929 Popeye'].face + '" alt=""><span>Purchase a Skin<small>Play as Popeye, Mickey or Pooh</small></span></button>'; return; }   // no skin yet: straight to the Skins store
+    if (!own.length) { box.innerHTML = '<button type="button" class="wz-skinbtn wz-buyskin" data-wz="skins" data-skfrom="4"><span>Purchase a Skin<small>Limited Edition or Your Avatar</small></span></button>'; return; }   // no skin yet: straight to the Skins store
     box.innerHTML = own.map(function (k) { var on = k === PA_PICK; return '<button type="button" class="wz-skinbtn" data-sk="' + k + '" aria-pressed="' + on + '"><img src="' + PA_LOOKS[k].face + '" alt=""><span>' + (on ? 'Playing My Skin' : 'Play My Skin') + '<small>' + k + '</small></span></button>'; }).join('');
   }
   document.addEventListener('click', function (e) {
@@ -7075,16 +7092,16 @@ window.Table = (function () {
   /* ---------- sponsor pop-out (only when the page asks for it with ads: N): every N points one of the four floor sponsors lifts off the floor
      and stands up in the middle of the table, tilted toward the player at the short end, for a few seconds. The match waits; a tap sends it back. ---------- */
   var AD_SECS = 4, adv = { on: false, due: false, t: 0, n: 0, i: 0 }, adCv = {};
-  var ADS = [
-    { n: 'Silver Palm Capital', line: 'Your trusted M&A advisor', crop: [10.7, 17.5, 11.6, 9.4], at: [0.37, 2] },
-    { n: 'KAZAISU', line: 'kazaisu.com', crop: [22.6, 17.5, 11.6, 9.4], at: [0.37, 7] },
-    { n: 'The Casino at Dania Beach', line: 'Come play our slots', src: 'court-view.jpg', crop: [40.5, 21.0, 19.0, 11.4], at: [0.65, 4.5] },
+  var ADS = [                                                         // My Doctor's Choice, Open Book, Rewyld, Silver Palm Capital, in every game
+    { n: "My Doctor's Choice", line: 'Grow your clinic. Plan your exit.', src: 'logo-mdc-w.png', full: true, at: [0.65, 4.5] },
     { n: 'Open Book', line: 'Fair HVAC pricing for homeowners', crop: null, at: [0.37, 10.5] },
-    { n: 'rewyld', line: 'Adopt a bunny, save the Everglades', crop: [78.0, 16.2, 11.5, 9.6], at: [0.65, 13] }
+    { n: 'rewyld', line: 'Adopt a bunny, save the Everglades', src: 'logo-rewyld-w.png', full: true, at: [0.65, 13] },
+    { n: 'Silver Palm Capital', line: 'Your trusted M&A advisor', src: 'logo-spc-w.png', full: true, at: [0.37, 2] }
   ];
   function adMark(i) {                                                // the sponsor's white mark, lifted off the wall picture (made once)
     if (adCv[i]) return adCv[i];
     var a = ADS[i], im = img[a.src || 'fronton6.jpg'], oc = document.createElement('canvas'), g;
+    if (a.full) { if (!ok(im)) return null; oc.width = im.naturalWidth; oc.height = im.naturalHeight; oc.getContext('2d').drawImage(im, 0, 0); return (adCv[i] = oc); }   // a white mark of its own, already cut out
     if (!a.crop) {                                                    // Open Book is drawn: an open book and the name
       oc.width = 520; oc.height = 150; g = oc.getContext('2d'); g.translate(70, 75); g.fillStyle = '#fff';
       for (var sd = -1; sd <= 1; sd += 2) { g.beginPath(); g.moveTo(sd * 4, -30); g.quadraticCurveTo(sd * 28, -46, sd * 56, -34); g.lineTo(sd * 56, 28); g.quadraticCurveTo(sd * 28, 16, sd * 4, 34); g.closePath(); g.fill(); }
@@ -7164,7 +7181,7 @@ window.Table = (function () {
     if (!cv) { cv = document.createElement('canvas'); cv.id = 'tableCv'; cv.style.cssText = 'position:fixed;left:0;top:0;z-index:10020;display:block;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;background:#07070a'; document.body.appendChild(cv); }
     cv.hidden = false; cv.style.display = 'block'; ctx = cv.getContext('2d');
     if (!bound) { bound = true; cv.addEventListener('pointerdown', down); cv.addEventListener('pointermove', move); cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); window.addEventListener('keydown', kd, true); window.addEventListener('keyup', ku, true); }
-    FLOOR.forEach(function (f) { load(f[0]); }); load('brand.png'); load('fronton6.jpg'); load('side4.jpg'); load(window.FL_PIC('court-view.jpg')); load(O.teams[0].logo); load(O.teams[1].logo); if (O.teams[0].face) load(O.teams[0].face); if (O.teams[1].face) load(O.teams[1].face);
+    FLOOR.forEach(function (f) { load(f[0]); }); load('brand.png'); load('fronton6.jpg'); load('logo-mdc-w.png'); load('logo-rewyld-w.png'); load('logo-spc-w.png'); load(window.FL_PIC('court-view.jpg')); load(O.teams[0].logo); load(O.teams[1].logo); if (O.teams[0].face) load(O.teams[0].face); if (O.teams[1].face) load(O.teams[1].face);
     layout(); game = null; mode = 'intro'; keys = {}; joy.id = null; joy.x = joy.y = 0;
     tip = false; if (!O.intro) { newMatch(O.score); tip = !tipShown; tipShown = true; }   // opened from the game: the how-to card first, every time
     if (!running) { running = true; last = performance.now(); raf = requestAnimationFrame(frame); }
@@ -7381,15 +7398,15 @@ window.Table = (function (T2) {
     flat0();
   }
   var FT = null, ST = null, FTK = '';
-  var ADZ = [{ n: 'Silver Palm Capital', u: 'https://silverpalmcapital.com', w: 's', a: 220, b: 580, h0: 341, h1: 508 }, { n: 'KAZAISU', u: 'https://kazaisu.com/', w: 's', a: 625, b: 985, h0: 341, h1: 508 },
-    { n: 'Open Book', u: 'https://jpd-coder.github.io/OBAC/', w: 's', a: 1031, b: 1391, h0: 341, h1: 508 }, { n: 'Rewyld', u: 'https://rewyld.ai/', w: 's', a: 1436, b: 1796, h0: 341, h1: 508 },
+  var ADZ = [{ n: "My Doctor's Choice", u: 'https://mydrschoice.com/', w: 's', a: 198, b: 500, h0: 341, h1: 508 }, { n: 'Open Book', u: 'https://jpd-coder.github.io/OBAC/', w: 's', a: 528, b: 829, h0: 341, h1: 508 },
+    { n: 'Rewyld', u: 'https://rewyld.ai/', w: 's', a: 857, b: 1158, h0: 341, h1: 508 }, { n: 'Silver Palm Capital', u: 'https://silverpalmcapital.com', w: 's', a: 1186, b: 1488, h0: 341, h1: 508 }, { n: 'KAZAISU', u: 'https://kazaisu.com/', w: 's', a: 1516, b: 1818, h0: 341, h1: 508 },
     { n: 'The Casino at Dania Beach', u: 'https://casinodaniabeach.com/jai-alai/', w: 'f', a: 126, b: 432, h0: 130, h1: 218 }];
   function walls() {                                                 /* the wall pictures, made once: the house marks moved to the middle of the front wall, Open Book added to the side wall */
     var im, g, t, tg;
     var cvn = window.FL_PIC('court-view.jpg'); if (FT && FTK !== cvn) FT = null;      // the front wall shows the casino only in the Dania Beach game
     if (!FT && ok(img[cvn])) { try { im = img[cvn]; FTK = cvn; FT = document.createElement('canvas'); FT.width = 698; FT.height = 390; g = FT.getContext('2d'); g.drawImage(im, 652, 50, 698, 390, 0, 0, 698, 390);
 } catch (e) { FT = null; } }
-    if (!ST && ok(img['side4.jpg'])) { try { im = img['side4.jpg']; ST = document.createElement('canvas'); ST.width = 1746; ST.height = 563; g = ST.getContext('2d'); g.drawImage(im, 0, 0, 1746, 563); } catch (e) { ST = null; } }   /* the side wall: four sponsor boards spread from line 14 to line 1, one logo each, all the same size */
+    if (!ST && ok(img['side4.jpg'])) { try { im = img['side4.jpg']; ST = document.createElement('canvas'); ST.width = im.naturalWidth; ST.height = im.naturalHeight; g = ST.getContext('2d'); g.drawImage(im, 0, 0); } catch (e) { ST = null; } }   /* the side wall: four sponsor boards spread from line 14 to line 1, one logo each, all the same size */
   }
   var adBox = null;
   function adLinks(on) {                                             /* a real link sits over each sponsor mark, so a touch opens the sponsor's page and the match waits */
@@ -7441,7 +7458,7 @@ window.Table = (function (T2) {
     if (!ok(img[window.FL_PIC('court-view.jpg')])) { poly([[0, 0, F - 1], [WZ, 0, F - 1], [WZ, 16, F - 1], [0, 16, F - 1]], '#d0121c'); poly([[0, topL, F - 1], [WZ, topL, F - 1], [WZ, topL + 8, F - 1], [0, topL + 8, F - 1]], GOLD); }
     if (VW.back === 1) { poly([[-40, 0, B - 2], [XR + 460, 0, B - 2], [XR + 460, HL + 80, B - 2], [-40, HL + 80, B - 2]], '#060709'); poly([[0, 0, B], [WZ, 0, B], [WZ, WALLH, B], [0, WALLH, B]], '#0c0e11'); poly([[0, topL, B + 1], [WZ, topL, B + 1], [WZ, topL + 8, B + 1], [0, topL + 8, B + 1]], GOLD); poly([[WZ - 7, 0, B + 1], [WZ, 0, B + 1], [WZ, topL + 8, B + 1], [WZ - 7, topL + 8, B + 1]], GOLD); }
     poly([[0, 0, B], [0, 0, F], [0, WALLH, F], [0, WALLH, B]], '#080a0c');                                                  /* side wall: the painted wall, lines, numbers and marks */
-    if (ST) { tex(ST, 0, 0, 1746, 563, [0, WALLH, B0], [0, 0, F - B0], [0, -WALLH, 0], 72); tex(ST, 18, 0, 8, 563, [0, WALLH, B], [0, 0, B0 - B + 1], [0, -WALLH, 0], 1); } else { tex(img['fronton6.jpg'], 132, 92, 1746, 563, [0, WALLH, B0], [0, 0, F - B0], [0, -WALLH, 0], 72); tex(img['fronton6.jpg'], 150, 92, 8, 563, [0, WALLH, B], [0, 0, B0 - B + 1], [0, -WALLH, 0], 1); }
+    if (ST) { var sk = ST.width / 1746; tex(ST, 0, 0, ST.width, ST.height, [0, WALLH, B0], [0, 0, F - B0], [0, -WALLH, 0], 72); tex(ST, 18 * sk, 0, 8 * sk, ST.height, [0, WALLH, B], [0, 0, B0 - B + 1], [0, -WALLH, 0], 1); }   // the wall is drawn at twice the old size, so the boards stay sharp else { tex(img['fronton6.jpg'], 132, 92, 1746, 563, [0, WALLH, B0], [0, 0, F - B0], [0, -WALLH, 0], 72); tex(img['fronton6.jpg'], 150, 92, 8, 563, [0, WALLH, B], [0, 0, B0 - B + 1], [0, -WALLH, 0], 1); }
     if (!ok(img['fronton6.jpg'])) { poly([[0, topL, B], [0, topL, F], [0, topL + 8, F], [0, topL + 8, B]], GOLD); for (i = 1; i <= 14; i++) poly([[0, 0, C.LINES[i] - 3], [0, 0, C.LINES[i] + 3], [0, 78, C.LINES[i] + 3], [0, 78, C.LINES[i] - 3]], '#f2efe6'); }
     /* the floor: polished concrete that carries the lamps, then the lines */
     poly([[-40, 0, B - 900], [XR, 0, B - 900], [XR, 0, B], [-40, 0, B]], '#08080a');
@@ -7707,7 +7724,7 @@ window.Table = (function (T2) {
     if (!cv) { cv = document.createElement('canvas'); cv.id = 'fourdCv'; cv.style.cssText = 'position:fixed;left:0;top:0;z-index:10020;display:block;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;background:#07070a'; document.body.appendChild(cv); }
     cv.hidden = false; cv.style.display = 'block'; ctx = cv.getContext('2d');
     if (!bound) { bound = true; cv.addEventListener('pointerdown', down); cv.addEventListener('pointermove', move); cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); window.addEventListener('keydown', kd, true); window.addEventListener('keyup', ku, true); }
-    load('brand.png'); load('fronton6.jpg'); load(window.FL_PIC('court-view.jpg')); try { Core.setCourt(true); } catch (e) { /* older engine */ } if (!moved) { moved = true; B0 = C.BACK; P0 = C.PMIN; C.BACK = Math.round(C.LINES[14] - (C.LINES[13] - C.LINES[14])); C.PMIN = C.BACK + (P0 - B0); } orb = orbT = 0; load(O.teams[0].logo); load(O.teams[1].logo); if (O.teams[0].face) load(O.teams[0].face); if (O.teams[1].face) load(O.teams[1].face);
+    load('brand.png'); load('fronton6.jpg'); load('side4.jpg'); load(window.FL_PIC('court-view.jpg')); try { Core.setCourt(true); } catch (e) { /* older engine */ } if (!moved) { moved = true; B0 = C.BACK; P0 = C.PMIN; C.BACK = Math.round(C.LINES[14] - (C.LINES[13] - C.LINES[14])); C.PMIN = C.BACK + (P0 - B0); } orb = orbT = 0; load(O.teams[0].logo); load(O.teams[1].logo); if (O.teams[0].face) load(O.teams[0].face); if (O.teams[1].face) load(O.teams[1].face);
     layout(); game = null; mode = 'intro'; keys = {}; joy.id = null; joy.x = joy.y = 0;
     tip = false; if (!O.intro) { newMatch(O.score); tip = !tipShown; tipShown = true; }
     if (!running) { running = true; last = performance.now(); raf = requestAnimationFrame(frame); }

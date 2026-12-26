@@ -296,6 +296,7 @@ body{margin:0;background:#0b0c0f;color:#f1efe8;font:15px/1.5 system-ui,-apple-sy
 // skin code (SK-XXXX-XXXX) that unlocks the skin on any phone at /skin?code=... The owner sees every sale at /skins-list?key=...
 const SK_FILE = (Bun.env.STATS_DIR || "/data") + "/skins.json";
 const SK_PRICE = Bun.env.SKIN_PRICE || "";
+const skProd: string[] = [];                                       // the skin product, looked up once from SKIN_PRICE
 type SkCode = { skin: string; ref: string; email: string; name: string; at: string; session: string; devices: string[] };
 let sk: { codes: Record<string, SkCode>; sessions: Record<string, string> } = { codes: {}, sessions: {} };
 try { const f = Bun.file(SK_FILE); if (await f.exists()) { const j = await f.json(); if (j && j.codes && j.sessions) sk = j; } } catch (e) { console.log("skins: starting empty", String(e)); }
@@ -310,7 +311,12 @@ async function skClaim(session: string, d: string): Promise<[number, any]> {
   if (known && sk.codes[known]) { afDevice(sk.codes[known] as any, d); await skSave(); return [200, skView(known, sk.codes[known])]; }
   let cs: any; try { cs = await stripeGet("checkout/sessions/" + encodeURIComponent(session) + "?expand[]=line_items"); } catch (e) { console.log("skins: claim lookup failed", String(e)); return [400, { ok: false, error: "not_found" }]; }
   if (!cs || cs.mode !== "payment" || cs.status !== "complete" || cs.payment_status !== "paid") return [400, { ok: false, error: "not_paid" }];
-  if (SK_PRICE) { const ids = ((cs.line_items && cs.line_items.data) || []).map((x: any) => x.price && x.price.id); if (ids.indexOf(SK_PRICE) < 0) return [400, { ok: false, error: "wrong_product" }]; }
+  if (SK_PRICE) {                                                  // any price of the skin product counts, so a new price ($4.99) works with no change here
+    const okIds = SK_PRICE.split(",").map(x => x.trim()).filter(Boolean), items = (cs.line_items && cs.line_items.data) || [];
+    if (!skProd.length) { for (const id of okIds) { try { const pr = await stripeGet("prices/" + encodeURIComponent(id)); if (pr && pr.product) skProd.push(String(pr.product)); } catch (e) { console.log("skins: price lookup failed", String(e)); } } }
+    const good = items.some((x: any) => x.price && (okIds.indexOf(x.price.id) >= 0 || skProd.indexOf(String(x.price.product)) >= 0));
+    if (!good) return [400, { ok: false, error: "wrong_product" }];
+  }
   const ref = String(cs.client_reference_id || "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 120);
   const m = /^(Your_Avatar)(?:_([A-Za-z0-9_-]{1,100}))?$/.exec(ref);
   const skin = m ? "Your_Avatar" : (ref || "Unknown");

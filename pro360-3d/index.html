@@ -194,11 +194,12 @@ const net = new THREE.Mesh(new THREE.PlaneGeometry(L, HW), new THREE.MeshBasicMa
 net.rotation.y = -Math.PI / 2; net.position.set(HALF + 0.35, HW / 2, L / 2); S.add(net);
 
 /* sponsor boards along the deck rail: tap to visit */
-const SP = [
-  {n: 'Silver Palm Capital', u: 'https://silverpalmcapital.com', bg: '#0b0d10', fg: '#d9dde2', f: '600 46px Georgia,serif'},
-  {n: 'KAZAISU', u: 'https://kazaisu.com/', bg: '#0b0b0b', fg: '#ffffff', f: '500 50px Georgia,serif', ls: 10},
+const SP = [   /* My Doctor's Choice, Open Book, Rewyld, Silver Palm Capital (then KAZAISU), as in every game */
+  {n: "My Doctor's Choice", u: 'https://mydrschoice.com/', bg: '#0b0d10', fg: '#ffffff', f: 'italic 600 48px Georgia,serif'},
   {n: 'Open Book', u: 'https://jpd-coder.github.io/OBAC/', bg: '#0b0d10', fg: '#ffffff', f: 'bold 50px Georgia,serif', book: 1},
   {n: 'rewyld', u: 'https://rewyld.ai/', bg: '#050505', fg: '#ffffff', f: '800 58px Arial,sans-serif'},
+  {n: 'Silver Palm Capital', u: 'https://silverpalmcapital.com', bg: '#0b0d10', fg: '#d9dde2', f: '600 46px Georgia,serif'},
+  {n: 'KAZAISU', u: 'https://kazaisu.com/', bg: '#0b0b0b', fg: '#ffffff', f: '500 50px Georgia,serif', ls: 10},
   {n: 'THE CASINO @ DANIA BEACH', u: 'https://casinodaniabeach.com/jai-alai/', bg: '#0d0d0d', fg: '#e9e9e9', f: '600 40px Georgia,serif'}];
 if (!/[?&]dania=1\b/.test(location.search)) { for (let i = SP.length - 1; i >= 0; i--) if (/casino|dania beach/i.test(SP[i].n)) SP.splice(i, 1); }   /* the casino board shows only in the Dania Beach game */
 const pick = [];
