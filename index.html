@@ -2310,7 +2310,9 @@ window.FLFeedback = (function () {
     if (v === 'table' || v === '4d' || v === '3d') { cfg.table = v === '4d' || v === '3d' ? v : true; save(); buildSetup(); show(); return; }                    // Cocktail Table is its own screen: it opens when the match starts
     if (!v && view === 'side' && mode === 'match' && !net.role && window.Table) { var tsc = game ? game.score.slice() : null; cfg.table = true; save(); startDemo(); openTable(tsc); return; }   // cycling modes in a match: Amateur, then Cocktail Table
     cfg.table = false;
-    var order = (PROMO ? ['aerial', 'side'] : ['aerial', 'side', 'vintage', 'retro', 'sixties']).filter(viewOK); if (!v) v = order[(order.indexOf(view) + 1) % order.length];
+    var order = (PROMO ? ['aerial', 'side'] : ['aerial', 'side', 'vintage', 'retro', 'sixties']).filter(viewOK);
+    if (!v && order.indexOf(view) === order.length - 1 && mode === 'match' && !net.role) { var wsc = game ? game.score.slice() : null; startDemo(); modeFirst(wsc); return; }   // past the last mode: round to the first (3D View where the game has it)
+    if (!v) v = order[(order.indexOf(view) + 1) % order.length];
     setView(v); cfg.view = view; save(); trail = []; v3trail.length = 0; v3hits.length = 0;
     for (var i = 0; game && i < 4; i++) { game.players[i]._pose = null; game.players[i]._tip = null; game.players[i]._tipS = null; }
     lastHolder = -99; sidesOn = null; buildSetup(); show();
@@ -2716,8 +2718,8 @@ window.FLFeedback = (function () {
     if (a === 'p2online') { WZ.p2 = 'online'; renderOnline(); wzPaint(); return true; }
     if (a === 'lang-en' || a === 'lang-es') { cfg.lang = a === 'lang-en' ? 'en' : 'es'; save(); wzPaint(); return true; }
     if (a === 'aim-on' || a === 'aim-off') { cfg.guide = a === 'aim-on'; save(); wzPaint(); return true; }
-    if (a === 'league' || a === 'world') { CH.on = false; WZ.champ = false; cfg.youK = cfg.cpuK = 1; if (CH.m) { cfg.level = 'normal'; cfg.pace = 'standard'; } setComp(a); picked = [false, false]; wzShow(4); return true; }
-    if (a === 'champ' || a === 'cup') { var g = a === 'cup' ? 'world' : 'league'; if (g !== CH.g) { CH.g = g; CH.me = -1; CH.m = null; } WZ.champ = true; setComp(CH.g); wzShow(7); return true; }
+    if (a === 'league' || a === 'world') { cfg.table = '3d'; save(); CH.on = false; WZ.champ = false; cfg.youK = cfg.cpuK = 1; if (CH.m) { cfg.level = 'normal'; cfg.pace = 'standard'; } setComp(a); picked = [false, false]; wzShow(4); return true; }
+    if (a === 'champ' || a === 'cup') { cfg.table = '3d'; save(); var g = a === 'cup' ? 'world' : 'league'; if (g !== CH.g) { CH.g = g; CH.me = -1; CH.m = null; } WZ.champ = true; setComp(CH.g); wzShow(7); return true; }
     if (a === 'ex-open') { exOpen(); return true; }
     if (a === 'ch-play') { if (CH.me < 0) { $('chMsg').textContent = 'Pick your team.'; return true; } var cv = $('chView').value; if (cv === 'table' || cv === '4d' || cv === '3d') cfg.table = cv === '4d' || cv === '3d' ? cv : true; else { cfg.table = false; setView(cv); cfg.view = view; } if (CH.g === 'league') { if (EXI >= 0 && CH.me === EXI && EXG) { exUse(); dfStart($('chDraft').value); return true; } if (EXI >= 0 && EX && !EXG && !EX.paid && !exPass) { exTerms(); return true; } dfStart($('chDraft').value); return true; } if (!CH.m) chDraw(CH.me); CH.round = 0; CH.out = false; CH.champ = false; chStart(); return true; }
     if (a === 'hvp') { WZ.hvp = true; hvpAsk(); return true; }
@@ -4295,6 +4297,11 @@ window.FLFeedback = (function () {
     fr.hidden = false; fr.src = 'pro360-3d/index.html?' + q + (window.FL_DANIA ? '&dania=1' : '') + '&emb=1' + (window.FL_MUSIC ? '&mus=1' : ''); FL3D.on = true; FL3D.ok = false;
     FL3D.ready = false; clearTimeout(FL3D.tm); FL3D.tm = setTimeout(function () { if (FL3D.on && !FL3D.ready) fail3D(FL3D.ok ? 'slow' : 'silent'); }, 30000);   // no 3D after 30 s: play the match in Professional view instead of a frozen screen
   }
+  function modeFirst(sc) {                                         // the first mode this game has: 3D View, else the first 2D view of its list
+    if (!PROMO && !HVP && !net.role) { cfg.table = '3d'; save(); open3D(sc); return; }
+    if (PROMO && PROMO.modes && PROMO.modes[0] === '4d' && !net.role && window.Table) { cfg.table = '4d'; save(); openTable(sc); return; }   // Dania: Pro 360 is its first mode
+    cfg.table = false; setView(PROMO && PROMO.modes && viewOK(PROMO.modes[0]) ? PROMO.modes[0] : viewOK('aerial') ? 'aerial' : 'side'); cfg.view = view; save(); startMatch(sc);
+  }
   function fail3D(why) {                                           // 3D View could not start on this device: the same match goes on in Professional view
     if (!FL3D.on) return;
     close3D(); track('3dfail', String(why || '').slice(0, 40));
@@ -4327,7 +4334,9 @@ window.FLFeedback = (function () {
       win: function (w, sc) { chOver(w === 0, sc); },
       menu: function () { PM.on = false; window.Table.close(); startDemo(); wzHome(); },
       home: function () { goHome(); }, back: function () { goBack(); },
-      mode: function (sc) { if (cfg.table !== '4d') { cfg.table = '4d'; save(); openTable(sc || undefined); return; } window.Table.close(); cfg.table = false; var nx = PROMO ? 'aerial' : viewOK('vintage') ? 'vintage' : 'aerial'; setView(nx); cfg.view = view; save(); startMatch(sc || undefined); },   // on to the next mode, same match
+      mode: function (sc) { var was4d = cfg.table === '4d'; window.Table.close(); if (was4d) { cfg.table = false; setView(viewOK('aerial') ? 'aerial' : 'side'); cfg.view = view; save(); startMatch(sc || undefined); return; }   // Pro 360 -> Professional
+        var nx = ['vintage', 'retro', 'sixties'].filter(viewOK)[0]; if (nx) { cfg.table = false; setView(nx); cfg.view = view; save(); startMatch(sc || undefined); return; }   // Cocktail Table -> 90s Throwback
+        modeFirst(sc || undefined); },   // the mode order: 3D View, Pro 360, Professional, Amateur, Cocktail Table, 90s Throwback, 80s Retro, Vintage, then round again
       music: window.FL_MUSIC ? function () { musToggle(); } : null, musicOn: function () { return !!spLive; } } });
     try { musicUI(); } catch (e) { /* no player on this page */ }   // if music is already on, it moves to the 80s list
   }
