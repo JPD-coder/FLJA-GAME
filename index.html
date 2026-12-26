@@ -24,6 +24,15 @@ img { max-width: 100%; }
 .minis button.miniback, .minis button.minilow { font-size: 25px !important; padding-bottom: 3px !important; }
 .minis button#miniPause { font-size: 10px !important; letter-spacing: -1px !important; }
 .minis button.mini.hot { background: #c9a55c !important; color: #0b0c0f !important; border-color: #c9a55c !important; }
+
+/* Play My Skin (only for owners of a skin) */
+#wiz .wz-skin { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 12px 0 2px; }
+#wiz .wz-skinbtn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 5px 14px 5px 5px; border-radius: 999px; border: 2px solid #c9a55c; background: #111216; color: #f2efe6; font: 700 13px/1.1 var(--body); cursor: pointer; }
+#wiz .wz-skinbtn img { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; }
+#wiz .wz-skinbtn span { display: flex; flex-direction: column; align-items: flex-start; text-transform: uppercase; letter-spacing: .06em; }
+#wiz .wz-skinbtn small { font-weight: 500; font-size: 11px; letter-spacing: .02em; text-transform: none; color: #b9bcc5; margin-top: 2px; }
+#wiz .wz-skinbtn[aria-pressed=true] { background: #c9a55c; color: #0b0c0f; }
+#wiz .wz-skinbtn[aria-pressed=true] small { color: #2a2410; }
 </style>
 <script>
 window.FL_BUILD = "20261210054750";
@@ -2483,6 +2492,7 @@ window.FLFeedback = (function () {
         '<div class="wz-vs"><div class="wz-half" id="wzH0" role="img" aria-label="Player 1 team picture"></div><div class="wz-half r" id="wzH1" role="img" aria-label="Player 2 team picture"></div><b aria-hidden="true">VS</b></div>' +
         '<div class="wz-sels"><select class="wz-sel" id="wzT0" aria-label="Team 1"></select><select class="wz-sel" id="wzT1" aria-label="Team 2"></select></div>' +
         '<div class="wz-lab">Select View or Era</div><select class="wz-sel wz-wide" id="wzView" aria-label="Select view or era"></select>' +
+        '<div class="wz-skin" id="wzPlayAs" role="group" aria-label="Play My Skin" hidden></div>' +
         '<div class="wz-play"><button type="button" class="wz-go" data-wz="play">Play Free Now<small>With Ads</small></button><button type="button" class="wz-go alt" data-wz="play">Play Ad Free Now<small>$1.99 per month</small></button></div>' +
         '<p class="wz-msg" id="wzMsg" role="status"></p>' +
       '</section>' +
@@ -4299,7 +4309,7 @@ window.FLFeedback = (function () {
       '&d=' + (cfg.singles ? 0 : 1) + '&me=' + me + '&lv=' + (cfg.level || 'normal') + '&pc=' + (PACE[cfg.pace] || 0.88) + '&hd=' + rebHold().toFixed(2) + '&snd=' + (cfg.sound ? 1 : 0) + '&aim=' + (cfg.guide !== false ? 1 : 0) +
       '&nm=' + encodeURIComponent(shotNames().join('|')) + (score ? '&sc=' + score.join('-') : '') +
       [0, 1].map(function (t) { var k = ['groupers', 'peloteros', 'booties', 'skunk', 'donjuans', 'seamen', 'usa', 'fra', 'esp', 'eus', 'mex', 'phi'][cfg.pick[t]]; return k ? '&k' + t + '=' + k : ''; }).join('');   // each team's own 3D player
-    var AS3D = { '1929 Popeye': 'popeye', '1928 Mickey': 'mickey', '1926 Pooh': 'pooh' }; if (!PROMO && PLAYAS && AS3D[PLAYAS]) q += '&as=' + AS3D[PLAYAS];   // Play As: the skin's own 3D player
+    var AS3D = { '1929 Popeye': 'popeye', '1928 Mickey': 'mickey', '1926 Pooh': 'pooh' }; if (!PROMO && PLAYAS && AS3D[PLAYAS.name]) q += '&as=' + AS3D[PLAYAS.name];   // Play As: the skin's own 3D player
     var fr = $('fl3d');
     if (!fr) { fr = document.createElement('iframe'); fr.id = 'fl3d'; fr.title = '3D View'; fr.setAttribute('allow', 'autoplay; fullscreen'); fr.style.cssText = 'position:fixed;left:0;top:0;width:100vw;height:100vh;height:100dvh;border:0;z-index:2147483000;background:#07090b'; document.body.appendChild(fr); }
     fr.hidden = false; fr.src = 'pro360-3d/index.html?' + q + (window.FL_DANIA ? '&dania=1' : '') + '&emb=1' + (window.FL_MUSIC ? '&mus=1' : ''); FL3D.on = true; FL3D.ok = false;
@@ -5859,16 +5869,22 @@ window.FLFeedback = (function () {
   /* Play As: a Limited Edition Skin the player owns, worn by their own team (team 1) in League Play and World Cup Play */
   var PLAYAS = null, PA_LOOKS = { '1928 Mickey': { skin: '#1e1e20', face: 'hd-m.jpg', look: 1 }, '1926 Pooh': { skin: '#d9a23a', face: 'hd-h.jpg', look: 1 }, '1929 Popeye': { skin: '#e3a07c', face: 'hd-p.jpg', look: 1 } };   /* Santa and The Grinch retired after Christmas */
   function whoT(t) { if (PROMO) return promoWhoT(t); return t === 0 && PLAYAS ? PLAYAS : null; }
+  /* Play My Skin: shown only to a player who owns a skin, in League Play and World Cup Play. Tap to wear it, tap again for the team player */
+  var PA_PICK = ''; try { PA_PICK = localStorage.getItem('flja-playskin') || ''; } catch (e) { }   // remembered: stays on until tapped off
   function paPaint() {
-    var sel = $('wzPlayAs'); if (!sel) return;
-    var own = Object.keys(PA_LOOKS).filter(function (k) { return skHas(k); }), cur = sel.value;
-    sel.innerHTML = '<option value="">' + (own.length ? 'Team Player' : 'Team Player (buy a skin to play as a character)') + '</option>' + own.map(function (k) { return '<option value="' + k + '">' + k + '</option>'; }).join('');
-    sel.value = own.indexOf(cur) >= 0 ? cur : ''; sel.disabled = !own.length;
-    var lb = $('wzPlayAsLab'); if (lb) lb.hidden = !(cfg.comp === 'league' || cfg.comp === 'world');
-    sel.hidden = !(cfg.comp === 'league' || cfg.comp === 'world');
+    var box = $('wzPlayAs'); if (!box) return;
+    var own = Object.keys(PA_LOOKS).filter(function (k) { return skHas(k); });
+    if (own.indexOf(PA_PICK) < 0) PA_PICK = '';
+    box.hidden = !own.length || !(cfg.comp === 'league' || cfg.comp === 'world');
+    if (box.hidden) { box.innerHTML = ''; return; }
+    box.innerHTML = own.map(function (k) { var on = k === PA_PICK; return '<button type="button" class="wz-skinbtn" data-sk="' + k + '" aria-pressed="' + on + '"><img src="' + PA_LOOKS[k].face + '" alt=""><span>' + (on ? 'Playing My Skin' : 'Play My Skin') + '<small>' + k + '</small></span></button>'; }).join('');
   }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('.wz-skinbtn'); if (!b) return;
+    PA_PICK = PA_PICK === b.dataset.sk ? '' : b.dataset.sk; try { localStorage.setItem('flja-playskin', PA_PICK); } catch (e) { } paPaint();
+  });
   function paApply() {
-    var sel = $('wzPlayAs'), k = sel && !sel.hidden ? sel.value : '';
+    var box = $('wzPlayAs'), k = box && !box.hidden ? PA_PICK : '';
     if (!k || !PA_LOOKS[k] || !skHas(k) || !(cfg.comp === 'league' || cfg.comp === 'world')) { PLAYAS = null; return; }
     var L = PA_LOOKS[k]; PLAYAS = { name: k, skin: L.skin, face: L.face, look: L.look }; var im = new Image(); im.src = L.face; PLAYAS._img = im;
     sprSheets = {};                                                // re-tint the sprite sheets for the new look
