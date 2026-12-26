@@ -4458,13 +4458,27 @@ window.FLFeedback = (function () {
       while (wrapped() && k > 0.6) { k -= 0.05; elBar.style.setProperty('--k', k.toFixed(2)); }
     }
   }
+  /* sideways in Amateur and the era views: the court reaches right up to the shot buttons and the joystick column (measured, not guessed), and the court and its
+     round buttons sit in the middle of the screen from top to bottom. Professional keeps its own fit: its court's dark edges tuck under the controls. */
+  var sideDy = 0;
+  function sideFit() {
+    var on = mode === 'match' && sidesOn && !AER && !elPads.hidden, sh = on && document.querySelector('.pad.land .shots'), rh = on && document.querySelector('.pad.land .righthand');
+    if (!sh || !rh || !sh.offsetParent && getComputedStyle(sh).position !== 'fixed') { stage.style.marginLeft = stage.style.marginRight = ''; return false; }
+    var ap = elApp.getBoundingClientRect(), cs = getComputedStyle(elApp), pl = parseFloat(cs.paddingLeft) || 0, pr = parseFloat(cs.paddingRight) || 0;
+    var sr = sh.getBoundingClientRect(), rr2 = rh.getBoundingClientRect();
+    if (!sr.width || !rr2.width) { stage.style.marginLeft = stage.style.marginRight = ''; return false; }
+    stage.style.marginLeft = Math.max(0, Math.round(sr.right + 8 - ap.left - pl)) + 'px';
+    stage.style.marginRight = Math.max(0, Math.round(ap.right - pr - rr2.left + 8)) + 'px';
+    return true;
+  }
   function layout() {
     fitHeader();
+    var fit = sideFit();
     var vh = viewH(), avail;
     var w = stage.clientWidth;
     if (mode === 'match') {
       var below = (elPads.hidden ? 0 : elPads.offsetHeight + 10) + (elAfter.hidden ? 0 : elAfter.offsetHeight + 10);
-      var top = stage.getBoundingClientRect().top + (window.scrollY || 0);
+      var top = stage.getBoundingClientRect().top - sideDy + (window.scrollY || 0);
       avail = vh - top - below - 12;
       // sideways: the control row sits over the crowd strip along the bottom of the picture (an eighth of its height), so the court can grow
       if (sidesOn && !elPads.hidden) avail = Math.min(w / RATIO, (vh - top - elPads.offsetHeight - 8) / (1 - CROWD_H));
@@ -4480,6 +4494,9 @@ window.FLFeedback = (function () {
     var pw = Math.round(cw * dpr), ph = Math.round(cw / RATIO * dpr);
     if (cv.width !== pw || cv.height !== ph) { cv.width = pw; cv.height = ph; }
     if (cw > 0) cssScale = cw / C.W;                              // a hidden court (setup screen) keeps its last size, never zero
+    var dy = 0;                                                    // centre the court and its buttons from top to bottom (Amateur and the eras, sideways)
+    if (fit) { var pb = elPads.getBoundingClientRect().bottom - sideDy; dy = Math.max(0, Math.round((vh - pb - 4) / 2)); }
+    if (dy !== sideDy) { sideDy = dy; stage.style.position = dy ? 'relative' : ''; stage.style.top = dy ? dy + 'px' : ''; elPads.style.top = dy ? dy + 'px' : ''; }
   }
   /* the Serve button sits level with the Cut button on the other side (Two-Wall in the modes without a Cut), and the joystick above it moves up with it (every mode but
      the Cocktail Table, which draws its own controls). Measured from the live layout, so it holds in portrait, landscape and every view. */
