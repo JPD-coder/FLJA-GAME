@@ -718,7 +718,7 @@ function step(dt) {
   }
   if (st.phase === 'rally' || st.phase === 'point') snap(dt);
   st.buffered = Math.max(0, st.buffered - dt);
-  if (me.holding) { st.holdT -= dt; if (st.holdT <= 0) { me.holding = false; me.shot = 'throw'; startThrow(me, false); } }
+  if (me.holding && st.phase === 'rally') { st.holdT -= dt; if (st.holdT <= 0) { me.holding = false; const hb = st.ball; hb.held = null; hb.live = false; hb.v.set(0, -2, 0); point(me.team ? 0 : 1, 'Held too long'); } }   /* the release rule: throw within the pace's time (3 s Easy, 2 s Normal, 1 s Hard) or the ball drops and the other team scores */
   ball.position.copy(b.p);
   /* trail */
   for (let i = TRN - 1; i > 0; i--) { trailPos[i * 3] = trailPos[i * 3 - 3]; trailPos[i * 3 + 1] = trailPos[i * 3 - 2]; trailPos[i * 3 + 2] = trailPos[i * 3 - 1]; }
