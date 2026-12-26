@@ -29,13 +29,14 @@ const cors = { "access-control-allow-origin": "*" };
 const FILE = (Bun.env.STATS_DIR || "/data") + "/stats.json";
 const KEY = Bun.env.STATS_KEY || "";
 type Day = Record<string, number>;
-let stats: { days: Record<string, Day>; users: Record<string, string>; epoch?: string } = { days: {}, users: {} };
+type Stats = { days: Record<string, Day>; users: Record<string, string>; epoch?: string; first?: Record<string, string>; cohort?: Record<string, Day>; tz?: Record<string, number>; ads?: Record<string, Day> };
+let stats: Stats = { days: {}, users: {} };
 try { const f = Bun.file(FILE); if (await f.exists()) { const j = await f.json(); if (j && j.days && j.users) stats = j; } } catch (e) { console.log("stats: starting empty", String(e)); }
 // STATS_PAUSED=1 holds the counter (nothing is recorded) until launch. A new STATS_EPOCH starts the counter again from zero; the old totals are kept in a backup file.
 const PAUSED = (Bun.env.STATS_PAUSED || "") === "1", EPOCH = Bun.env.STATS_EPOCH || "";
 if (EPOCH && stats.epoch !== EPOCH) {
   if (Object.keys(stats.days).length) { try { await Bun.write(FILE.replace(/\.json$/, "") + "-before-" + (stats.epoch || "start").replace(/[^A-Za-z0-9_-]/g, "") + "-" + Date.now() + ".json", JSON.stringify(stats)); } catch (e) { console.log("stats: backup failed", String(e)); } }
-  stats = { days: {}, users: {}, epoch: EPOCH }; try { await Bun.write(FILE, JSON.stringify(stats)); } catch (e) { console.log("stats: could not save", String(e)); }
+  stats = { days: {}, users: {}, epoch: EPOCH, first: {}, cohort: {}, tz: {}, ads: {} }; try { await Bun.write(FILE, JSON.stringify(stats)); } catch (e) { console.log("stats: could not save", String(e)); }
   console.log("stats: started again from zero for " + EPOCH);
 }
 let dirty = false, saving: any = null;
@@ -47,7 +48,12 @@ function save() {
     try { await Bun.write(FILE, JSON.stringify(stats)); } catch (e) { console.log("stats: could not save", String(e)); }
   }, 3000);
 }
-const EVENTS: Record<string, 1> = { visit: 1, start: 1, end: 1 };
+const EVENTS: Record<string, 1> = { visit: 1, start: 1, end: 1, bye: 1, ad: 1, adtap: 1, checkout: 1, champ: 1, school: 1, "3dfail": 1 };
+const MODES: Record<string, string> = { aerial: "Professional", side: "Amateur", vintage: "90s Throwback", retro: "80s Retro", sixties: "Vintage", table: "Cocktail Table", "4d": "Professional 360\u00b0", "3d": "3D View" };
+const GAMES: Record<string, string> = { league: "League Play", champ: "Fantasy League Championship", world: "World Cup Play", cup: "World Cup Championships", dania: "Dania Beach Invitational", hvp: "Hoots vs Peaks", promo: "Promo game" };
+const DEVS: Record<string, 1> = { phone: 1, tablet: 1, desktop: 1 };
+const SPONSORS = ["Silver Palm Capital", "rewyld", "Rewyld", "Open Book", "My Doctor's Choice", "KAZAISU", "The Casino at Dania Beach"];
+const dayDiff = (a: string, b: string) => Math.round((new Date(b + "T12:00:00Z").getTime() - new Date(a + "T12:00:00Z").getTime()) / 86400000);
 const TAGS: Record<string, 1> = { singles: 1, doubles: 1, league: 1, world: 1, cpu: 1, online: 1, local: 1 };
 const seen = new Map<string, { t: number; n: number }>();          // light flood guard per browser id
 function today() { return new Date(Date.now() - 5 * 3600 * 1000).toISOString().slice(0, 10); }   // days roll over at midnight US Eastern (standard time)
@@ -58,19 +64,48 @@ function record(q: URLSearchParams) {
   const now = Date.now(), s = seen.get(u);
   if (s && now - s.t < 60000) { if (++s.n > 40) return; } else { if (seen.size > 20000) seen.clear(); seen.set(u, { t: now, n: 1 }); }
   const d = today(), day = stats.days[d] || (stats.days[d] = {});
-  const add = (k: string) => { day[k] = (day[k] || 0) + 1; };
+  const add = (k: string, v = 1) => { day[k] = (day[k] || 0) + v; };
+  const first = stats.first || (stats.first = {}), cohort = stats.cohort || (stats.cohort = {}), tzs = stats.tz || (stats.tz = {}), ads = stats.ads || (stats.ads = {});
+  const num = (k: string, max: number) => { const v = Math.round(Number(q.get(k))); return isFinite(v) && v > 0 ? Math.min(v, max) : 0; };
   add(e);
   if (stats.users[u] !== d) {                                       // first ping from this browser today
-    if (!stats.users[u]) add("newPlayers");
+    const isNew = !stats.users[u];
+    if (isNew) {
+      add("newPlayers");
+      if (Object.keys(first).length < 300000) first[u] = d;
+      const c = cohort[d] || (cohort[d] = {}); c.n = (c.n || 0) + 1;   // a new cohort member
+      const tz = String(q.get("tz") || "").replace(/[^A-Za-z0-9_\/+-]/g, "").slice(0, 40) || "Unknown"; if (tzs[tz] || Object.keys(tzs).length < 400) tzs[tz] = (tzs[tz] || 0) + 1;
+    } else if (first[u]) {                                          // a returning player: which day after their first visit is this?
+      const k = dayDiff(first[u], d), c = cohort[first[u]];
+      if (c) { if (k === 1) c.d1 = (c.d1 || 0) + 1; if (k === 7) c.d7 = (c.d7 || 0) + 1; if (k === 30) c.d30 = (c.d30 || 0) + 1; if (k >= 1 && k <= 7) c.w1 = (c.w1 || 0) + 1; }
+    }
     if (Object.keys(stats.users).length < 300000 || stats.users[u]) stats.users[u] = d;
     add("players");
+    const dv = String(q.get("dv") || ""); if (DEVS[dv]) add("dev_" + dv);
   }
-  if (e === "start") for (const k of (q.get("k") || "").split(".")) if (TAGS[k]) add("start_" + k);
+  if (e === "start") {
+    for (const k of (q.get("k") || "").split(".")) if (TAGS[k]) add("start_" + k);
+    const m = String(q.get("m") || ""), g = String(q.get("g") || ""), lv = String(q.get("lv") || "");
+    if (MODES[m]) add("mode_" + m); if (GAMES[g]) add("game_" + g); if (lv === "easy" || lv === "normal" || lv === "hard") add("lv_" + lv);
+  }
+  if (e === "end") { const sec = num("s", 7200); if (sec) { add("matchSec", sec); add("matchN"); } }
+  if (e === "bye") { const sec = num("s", 14400); if (sec) { add("sessSec", sec); add("sessN"); } }
+  if (e === "ad" || e === "adtap") { const n = String(q.get("n") || ""); const nm = SPONSORS.find((x) => x.toLowerCase() === n.toLowerCase()); if (nm) { const key = nm === "rewyld" ? "Rewyld" : nm; const a = ads[key] || (ads[key] = {}); a[e === "ad" ? "shown" : "tapped"] = (a[e === "ad" ? "shown" : "tapped"] || 0) + 1; } }
+  if (e === "checkout") { const p = String(q.get("p") || ""); if (p === "skin" || p === "adfree") add("chk_" + p); }
   save();
 }
 const esc = (s: unknown) => String(s).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" } as any)[c]);
 // ---------------------------------------------------------------- revenue (live Stripe payments only; test-mode purchases are left out)
 const AF_MONTHLY = Number(Bun.env.ADFREE_MONTHLY || 1.99), SKIN_EACH = Number(Bun.env.SKIN_EACH || 7.99);
+function revenueNumbers() {
+  const live = (sess: string) => /^cs_live_/.test(sess);
+  const afLive = Object.entries(af.codes).filter(([code]) => Object.entries(af.sessions).some(([se, c]) => c === code && live(se))).map(([, c]) => c);
+  const skLive = Object.values(sk.codes).filter((c) => live(c.session));
+  const skinRev = skLive.reduce((a, c: any) => a + (typeof c.amt === "number" && c.amt > 0 ? c.amt / 100 : SKIN_EACH), 0);
+  let afRev = 0; for (const c of afLive) { const start = new Date(c.at).getTime(), end = c.until && !AF_LIVE.has(c.status) ? c.until : Date.now(); afRev += Math.max(1, Math.ceil((end - start) / (30.44 * 86400000))) * AF_MONTHLY; }
+  const payers = new Set([...afLive.map((c) => c.email || c.cust || c.sub), ...skLive.map((c) => c.email || c.session)]).size;
+  return { total: afRev + skinRev, af: afRev, sk: skinRev, active: afLive.filter((c) => AF_LIVE.has(c.status)).length, skins: skLive.length, payers };
+}
 function revenueHtml() {
   const month = (iso: string) => new Date(new Date(iso).getTime() - 5 * 3600 * 1000).toISOString().slice(0, 7);
   const live = (sess: string) => /^cs_live_/.test(sess);
@@ -97,27 +132,77 @@ function revenueHtml() {
 <div class="w" style="margin-bottom:22px"><table><thead><tr><th>Month</th><th>New ad-free</th><th>Ad-free paying</th><th>Ad-free revenue</th><th>Skins sold</th><th>Skin revenue</th><th>Total</th></tr></thead><tbody>${rows}</tbody></table></div>
 <p style="margin-top:-12px">Live Stripe payments only. Ad-free revenue counts each plan paid for in a month at ${usd(AF_MONTHLY)}; skin revenue uses the amount Stripe charged (${usd(SKIN_EACH)} for sales recorded before amounts were kept). Before Stripe fees and taxes.</p>`;
 }
-function statsPage() {
-  const days = Object.keys(stats.days).sort().reverse(), tot: Day = {};
+function statsSummary() {
+  const days = Object.keys(stats.days).sort(), tot: Day = {};
   for (const d of days) for (const k in stats.days[d]) tot[k] = (tot[k] || 0) + stats.days[d][k];
-  const n = (o: Day, k: string) => (o[k] || 0).toLocaleString("en-US");
+  const t = today(), within = (n: number) => Object.values(stats.users).filter((d) => dayDiff(d, t) < n).length;
+  const dau = (stats.days[t] && stats.days[t].players) || 0, wau = within(7), mau = within(30);
+  const last30 = days.filter((d) => dayDiff(d, t) < 30), avgDau = last30.length ? last30.reduce((a, d) => a + (stats.days[d].players || 0), 0) / last30.length : 0;
+  const rev = revenueNumbers(), playerDays = tot.players || 0;
+  const cohorts = Object.entries(stats.cohort || {}).sort((a, b) => (a[0] < b[0] ? 1 : -1));
+  const ret = (k: "d1" | "d7" | "d30", lag: number) => { let n = 0, r = 0; for (const [d, c] of cohorts) if (dayDiff(d, t) >= lag) { n += c.n || 0; r += c[k] || 0; } return n ? r / n : null; };
+  const players = Object.keys(stats.users).length;
+  return {
+    players, visits: tot.visit || 0, matchesStarted: tot.start || 0, matchesFinished: tot.end || 0,
+    dau, wau, mau, avgDau30: avgDau, stickiness: mau ? avgDau / mau : null,
+    avgSessionMin: tot.sessN ? tot.sessSec / tot.sessN / 60 : null, sessionsPerPlayerDay: playerDays ? (tot.sessN || 0) / playerDays : null,
+    avgMatchMin: tot.matchN ? tot.matchSec / tot.matchN / 60 : null, finishRate: tot.start ? (tot.end || 0) / tot.start : null,
+    retentionD1: ret("d1", 1), retentionD7: ret("d7", 7), retentionD30: ret("d30", 30),
+    revenueTotal: rev.total, revenueAdFree: rev.af, revenueSkins: rev.sk, adFreeActive: rev.active, mrr: rev.active * AF_MONTHLY, skinsSold: rev.skins,
+    arpdau: playerDays ? rev.total / playerDays : null, arppu: rev.payers ? rev.total / rev.payers : null, payers: rev.payers,
+    payerRate: players ? rev.payers / players : null,
+    checkoutsSkin: tot.chk_skin || 0, checkoutsAdFree: tot.chk_adfree || 0, totals: tot, cohorts, days,
+  };
+}
+function statsPage() {
+  const S = statsSummary(), tot = S.totals, days = S.days.slice().reverse();
+  const n = (o: Day, k: string) => (o[k] || 0).toLocaleString("en-US"), fmt = (v: number) => Math.round(v).toLocaleString("en-US");
+  const pct = (v: number | null) => (v == null ? "\u2013" : (v * 100).toFixed(1) + "%"), min = (v: number | null) => (v == null ? "\u2013" : v.toFixed(1) + " min");
+  const usd = (v: number | null) => (v == null ? "\u2013" : "$" + v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
   const card = (label: string, v: string, sub = "") => `<div class="c"><b>${v}</b><span>${label}</span>${sub ? `<i>${sub}</i>` : ""}</div>`;
-  const cols = ["visit", "players", "newPlayers", "start", "end", "start_singles", "start_doubles", "start_league", "start_world", "start_cpu", "start_online", "start_local"];
-  const heads = ["Visits", "Players", "New players", "Matches started", "Matches finished", "Singles", "Doubles", "League", "World Cup", "vs CPU", "Online", "Same phone"];
-  const rows = days.slice(0, 120).map((d) => `<tr><th>${esc(d)}</th>${cols.map((k) => `<td>${n(stats.days[d], k)}</td>`).join("")}</tr>`).join("");
+  const share = (pre: string, names: Record<string, string>) => {
+    const rows = Object.keys(names).map((k) => [names[k], tot[pre + k] || 0] as [string, number]).filter((r) => r[1] > 0).sort((a, b) => b[1] - a[1]);
+    const all = rows.reduce((a, r) => a + r[1], 0);
+    return rows.length ? rows.map((r) => `<tr><th>${esc(r[0])}</th><td>${r[1].toLocaleString("en-US")}</td><td>${pct(all ? r[1] / all : null)}</td></tr>`).join("") : `<tr><th>None yet</th><td></td><td></td></tr>`;
+  };
+  const tzRows = Object.entries(stats.tz || {}).sort((a, b) => b[1] - a[1]).slice(0, 20), tzAll = Object.values(stats.tz || {}).reduce((a, v) => a + v, 0);
+  const region = (tz: string) => { const r = tz.split("/")[0]; return r === "America" ? "Americas" : r; };
+  const regs: Record<string, number> = {}; for (const [tz, v] of Object.entries(stats.tz || {})) regs[region(tz)] = (regs[region(tz)] || 0) + v;
+  const adRows = Object.entries(stats.ads || {}).map(([k, a]) => `<tr><th>${esc(k)}</th><td>${(a.shown || 0).toLocaleString("en-US")}</td><td>${(a.tapped || 0).toLocaleString("en-US")}</td><td>${pct(a.shown ? (a.tapped || 0) / a.shown : null)}</td></tr>`).join("");
+  const cohRows = S.cohorts.slice(0, 60).map(([d, c]) => `<tr><th>${esc(d)}</th><td>${c.n || 0}</td><td>${c.d1 || 0} (${pct(c.n ? (c.d1 || 0) / c.n : null)})</td><td>${c.d7 || 0} (${pct(c.n ? (c.d7 || 0) / c.n : null)})</td><td>${c.d30 || 0} (${pct(c.n ? (c.d30 || 0) / c.n : null)})</td></tr>`).join("");
+  const cols = ["visit", "players", "newPlayers", "start", "end", "sessN", "dev_phone", "dev_tablet", "dev_desktop", "chk_adfree", "chk_skin"];
+  const heads = ["Visits", "Players", "New players", "Matches started", "Matches finished", "Sessions", "Phone", "Tablet", "Desktop", "Ad-free checkouts", "Skin checkouts"];
+  const rows = days.slice(0, 120).map((d) => `<tr><th>${esc(d)}</th>${cols.map((k) => `<td>${n(stats.days[d], k)}</td>`).join("")}<td>${min(stats.days[d].sessN ? stats.days[d].sessSec / stats.days[d].sessN / 60 : null)}</td></tr>`).join("");
+  const tbl = (h: string[], body: string) => `<div class="w"><table><thead><tr>${h.map((x) => `<th>${x}</th>`).join("")}</tr></thead><tbody>${body}</tbody></table></div>`;
+  const none = (k: number) => `<tr><th>None yet</th>${"<td></td>".repeat(k)}</tr>`;
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Fantasy League Jai Alai stats</title><style>
 body{margin:0;background:#0b0c0f;color:#f1efe8;font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:20px max(16px,env(safe-area-inset-right)) 40px max(16px,env(safe-area-inset-left))}
 h1{font-size:22px;margin:0 0 4px}p{color:#9a9da6;margin:0 0 18px}
 .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:22px}
 .c{background:#14161b;border:1px solid #262a33;border-radius:8px;padding:14px;display:flex;flex-direction:column;gap:2px}
-.c b{font-size:30px;font-variant-numeric:tabular-nums}.c span{color:#9a9da6;font-size:12px;letter-spacing:.08em;text-transform:uppercase}.c i{color:#c9a55c;font-style:normal;font-size:12px}
-.w{overflow-x:auto;border:1px solid #262a33;border-radius:8px}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+.c b{font-size:26px;font-variant-numeric:tabular-nums}.c span{color:#9a9da6;font-size:12px;letter-spacing:.08em;text-transform:uppercase}.c i{color:#c9a55c;font-style:normal;font-size:12px}
+.w{overflow-x:auto;border:1px solid #262a33;border-radius:8px;margin-bottom:22px}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
 th,td{padding:8px 12px;text-align:right;white-space:nowrap;border-bottom:1px solid #1d2027}th:first-child{text-align:left}thead th{color:#9a9da6;font-size:12px;letter-spacing:.06em;text-transform:uppercase;font-weight:600}
-h2{font-size:15px;margin:0 0 8px;color:#c9a55c;letter-spacing:.08em;text-transform:uppercase}
-</style></head><body><h1>Fantasy League Jai Alai</h1><p>Play counter for the game. Online right now: ${clients.size}. Days are US Eastern.${PAUSED ? ' <b style="color:#ff6b6b">Counting is on hold until launch: nothing is recorded yet.</b>' : ""}</p>
-<div class="g">${card("Players (all time)", Object.keys(stats.users).length.toLocaleString("en-US"), "unique browsers")}${card("Visits", n(tot, "visit"), "times the game was opened")}${card("Matches started", n(tot, "start"))}${card("Matches finished", n(tot, "end"))}${card("Singles", n(tot, "start_singles"))}${card("Doubles", n(tot, "start_doubles"))}${card("Online matches", n(tot, "start_online"))}</div>
+h2{font-size:15px;margin:0 0 8px;color:#c9a55c;letter-spacing:.08em;text-transform:uppercase}.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:0 16px}a{color:#c9a55c}
+</style></head><body><h1>Fantasy League Jai Alai</h1><p>Anonymous play counter (no names, emails or IP addresses). Online right now: ${clients.size}. Days are US Eastern.${PAUSED ? ' <b style="color:#ff6b6b">Counting is on hold until launch: nothing is recorded yet.</b>' : ""} Export for a buyer's data room: <a href="/stats.csv?key=${encodeURIComponent(KEY)}">daily CSV</a> \u00b7 <a href="/stats.json?key=${encodeURIComponent(KEY)}">JSON</a></p>
+<h2>Players</h2><div class="g">${card("Players (all time)", fmt(S.players), "unique browsers")}${card("Daily active", fmt(S.dau), "today")}${card("Weekly active", fmt(S.wau), "last 7 days")}${card("Monthly active", fmt(S.mau), "last 30 days")}${card("Stickiness", pct(S.stickiness), "avg daily \u00f7 monthly")}${card("Visits", n(tot, "visit"))}</div>
+<h2>Retention</h2><div class="g">${card("Day 1", pct(S.retentionD1), "came back the next day")}${card("Day 7", pct(S.retentionD7), "came back a week later")}${card("Day 30", pct(S.retentionD30), "came back a month later")}</div>
+<h2>Engagement</h2><div class="g">${card("Avg session", min(S.avgSessionMin), "time on the page per visit")}${card("Sessions per player", S.sessionsPerPlayerDay == null ? "\u2013" : S.sessionsPerPlayerDay.toFixed(2), "per active day")}${card("Matches started", n(tot, "start"))}${card("Matches finished", n(tot, "end"), pct(S.finishRate) + " finish rate")}${card("Avg match", min(S.avgMatchMin))}</div>
 ${revenueHtml()}
-<h2>By day</h2><div class="w"><table><thead><tr><th>Day</th>${heads.map((h) => `<th>${h}</th>`).join("")}</tr></thead><tbody>${rows || `<tr><th>No plays recorded yet</th>${cols.map(() => "<td></td>").join("")}</tr>`}</tbody></table></div></body></html>`;
+<h2>Monetization</h2><div class="g">${card("Revenue per daily player", usd(S.arpdau), "ARPDAU")}${card("Revenue per payer", usd(S.arppu), "ARPPU")}${card("Paying players", fmt(S.payers), pct(S.payerRate) + " of players")}${card("Ad-free checkouts opened", fmt(S.checkoutsAdFree))}${card("Skin checkouts opened", fmt(S.checkoutsSkin))}</div>
+<div class="two"><div><h2>Modes played</h2>${tbl(["Mode", "Matches", "Share"], share("mode_", MODES))}</div><div><h2>Games played</h2>${tbl(["Game", "Matches", "Share"], share("game_", GAMES))}</div>
+<div><h2>Devices</h2>${tbl(["Device", "Player-days", "Share"], share("dev_", { phone: "Phone", tablet: "Tablet", desktop: "Desktop" }))}</div><div><h2>Difficulty</h2>${tbl(["Level", "Matches", "Share"], share("lv_", { easy: "Easy", normal: "Normal", hard: "Hard" }))}</div>
+<div><h2>Regions (new players)</h2>${tbl(["Region", "Players", "Share"], Object.entries(regs).sort((a, b) => b[1] - a[1]).map(([r, v]) => `<tr><th>${esc(r)}</th><td>${v}</td><td>${pct(tzAll ? v / tzAll : null)}</td></tr>`).join("") || none(2))}</div>
+<div><h2>Top time zones</h2>${tbl(["Time zone", "Players", "Share"], tzRows.map(([z, v]) => `<tr><th>${esc(z)}</th><td>${v}</td><td>${pct(tzAll ? v / tzAll : null)}</td></tr>`).join("") || none(2))}</div></div>
+<h2>Sponsor pop-ups</h2>${tbl(["Sponsor", "Shown", "Tapped", "Tap rate"], adRows || none(3))}
+<h2>Retention by first day</h2>${tbl(["First played", "New players", "Day 1", "Day 7", "Day 30"], cohRows || none(4))}
+<h2>By day</h2>${tbl(["Day", ...heads, "Avg session"], rows || none(cols.length + 1))}</body></html>`;
+}
+function statsCsv() {
+  const cols = ["visit", "players", "newPlayers", "start", "end", "matchSec", "matchN", "sessSec", "sessN", "dev_phone", "dev_tablet", "dev_desktop", "chk_adfree", "chk_skin", ...Object.keys(MODES).map((m) => "mode_" + m), ...Object.keys(GAMES).map((g) => "game_" + g)];
+  const lines = ["day," + cols.join(",") + ",cohort_new,d1,d7,d30"];
+  for (const d of Object.keys(stats.days).sort()) { const c = (stats.cohort || {})[d] || {}; lines.push(d + "," + cols.map((k) => stats.days[d][k] || 0).join(",") + "," + [c.n || 0, c.d1 || 0, c.d7 || 0, c.d30 || 0].join(",")); }
+  return lines.join("\n") + "\n";
 }
 
 // ---------------------------------------------------------------- tester feedback
@@ -442,6 +527,12 @@ Bun.serve<Data>({
       return new Response(avatarsPage(k), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
     }
     if (url.pathname === "/t") { record(url.searchParams); return new Response(null, { status: 204, headers: { ...cors, "cache-control": "no-store" } }); }
+    if (url.pathname === "/stats.csv" || url.pathname === "/stats.json") {
+      if (!KEY || url.searchParams.get("key") !== KEY) return new Response("Not found", { status: 404 });
+      if (url.pathname === "/stats.csv") return new Response(statsCsv(), { headers: { "content-type": "text/csv; charset=utf-8", "content-disposition": 'attachment; filename="fantasy-league-jai-alai-stats.csv"', "cache-control": "no-store" } });
+      const S: any = statsSummary(); delete S.totals; S.cohorts = Object.fromEntries(S.cohorts); S.days = stats.days; S.regions = stats.tz; S.sponsors = stats.ads; S.generated = new Date().toISOString();
+      return new Response(JSON.stringify(S, null, 2), { headers: { "content-type": "application/json", "cache-control": "no-store" } });
+    }
     if (url.pathname === "/stats") {
       if (!KEY || url.searchParams.get("key") !== KEY) return new Response("Not found", { status: 404 });
       return new Response(statsPage(), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });

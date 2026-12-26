@@ -2292,13 +2292,24 @@ window.FLFeedback = (function () {
   }
   function badge(r) { return r.logo ? '<img' + (r.flagImg ? ' class="flagimg"' : '') + ' src="' + r.logo + '" alt="">' : '<span class="flag" aria-hidden="true">' + r.flag + '</span>'; }
   /* anonymous play counter: only the standalone (GitHub) copy sets FL_STATS; a random id in this browser stands for one player */
-  function track(e, tags) {
+  function track(e, tags, extra) {
     var url = window.FL_STATS; if (!url || (window.claude && window.claude.use)) return;
     var id = '';
     try { id = localStorage.getItem('flja-id') || ''; if (!id) { id = Math.random().toString(36).slice(2, 10) + Date.now().toString(36); localStorage.setItem('flja-id', id); } }
     catch (x) { id = track.tmp || (track.tmp = Math.random().toString(36).slice(2, 10) + 'tmp'); }
-    try { fetch(url + '?e=' + e + '&u=' + id + (tags ? '&k=' + tags : ''), { mode: 'no-cors', keepalive: true, cache: 'no-store' }).catch(function () { /* counter unreachable: play on */ }); } catch (x) { /* ignore */ }
+    var q = '';
+    if (extra) for (var k in extra) if (extra[k] != null && extra[k] !== '') q += '&' + k + '=' + encodeURIComponent(String(extra[k]).slice(0, 40));
+    try { fetch(url + '?e=' + e + '&u=' + id + (tags ? '&k=' + tags : '') + q + '&dv=' + trackDev() + '&tz=' + encodeURIComponent(trackTz()), { mode: 'no-cors', keepalive: true, cache: 'no-store' }).catch(function () { /* counter unreachable: play on */ }); } catch (x) { /* ignore */ }
   }
+  /* anonymous extras for the counter: the kind of device and the phone's time zone setting (a region, never a location), never names or addresses */
+  function trackDev() { var ua = navigator.userAgent || '', t = navigator.maxTouchPoints > 1; return /iPad|Tablet/i.test(ua) || (t && /Macintosh/.test(ua)) ? 'tablet' : /Mobi|iPhone|Android/i.test(ua) ? 'phone' : 'desktop'; }
+  function trackTz() { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (x) { return ''; } }
+  function trackGame() { return PROMO && PROMO.dania ? 'dania' : PROMO ? 'promo' : CH.on ? (CH.g === 'world' ? 'cup' : 'champ') : (cfg.comp || 'league'); }
+  var trackT0 = 0, trackVis = Date.now(), trackSec = 0;              // time on the page while it is in front, sent when it goes to the background
+  function trackBye() { if (trackVis) { trackSec += (Date.now() - trackVis) / 1000; trackVis = 0; } if (trackSec >= 5) track('bye', null, { s: Math.min(14400, Math.round(trackSec)) }); trackSec = 0; }
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') trackBye(); else trackVis = Date.now(); });
+  window.addEventListener('pagehide', trackBye);
+  window.FLtrack = function (e, tags, extra) { track(e, tags, extra); };
   if (!window.FL_INGAME && !window.FL_GOSTEP) track('visit');   // moving between the games inside the page is not a new visit
   var FACE_KEY = 'flja-face', faceImg = null;
   function setFace(url) {
@@ -2756,6 +2767,7 @@ window.FLFeedback = (function () {
     if (a === 'skin-agree' && WZ.skin === 'Expansion Team') { exAgree(); return true; }
     if (a === 'skin-agree') {                                      // agreement accepted: on to the Stripe checkout page (set window.FL_STRIPE to its address)
       var su = window.FL_STRIPE; if (!su) { $('wzTNote').textContent = 'Checkout is not open yet. Please check back soon.'; return true; }
+      track('checkout', null, { p: 'skin', n: WZ.skin });
       try { window.open(su + (su.indexOf('?') < 0 ? '?' : '&') + 'client_reference_id=' + encodeURIComponent(String(WZ.skin).replace(/[^A-Za-z0-9]/g, '_') + (WZ.ref ? '_' + WZ.ref : '')), '_blank', 'noopener'); } catch (e) { location.href = su; }
       $('wzTerms').hidden = true; return true;
     }
@@ -4085,7 +4097,7 @@ window.FLFeedback = (function () {
   function startMatch(score) {
     if (window.FLFeedback && !net.role) window.FLFeedback.played(view);
     mode = 'match'; paused = false; trail = []; fxReset(); moveTip(); held = [{}, {}, {}, {}]; throwQ = [0, 0, 0, 0]; hardQ = [0, 0, 0, 0]; chg = [0, 0, 0, 0];
-    if (net.role !== 'guest') track('start', (cfg.singles ? 'singles' : 'doubles') + '.' + cfg.comp + '.' + (net.role ? 'online' : cfg.seats[0] && cfg.seats[2] ? 'local' : 'cpu'));
+    if (net.role !== 'guest') { trackT0 = Date.now(); track('start', (cfg.singles ? 'singles' : 'doubles') + '.' + cfg.comp + '.' + (net.role ? 'online' : cfg.seats[0] && cfg.seats[2] ? 'local' : 'cpu'), { m: view, g: trackGame(), lv: cfg.level }); }
     if (net.role) {                                               // online: each person runs a whole team; the host is team 1
       seatsNow = net.role === 'host' ? [1, 0, 0, 0] : [0, 0, 1, 0]; solo = net.role === 'host' ? 0 : 1; soloBoth = [true, true];
       game = Core.newGame({ seats: [1, 1, 1, 1], solo: [true, true], level: cfg.level, target: cfg.target, rebHold: rebHold(), aimK: aimK(), singles: !!cfg.singles, firstServe: 0 });   // the host is Player 1 and serves first
@@ -4240,7 +4252,7 @@ window.FLFeedback = (function () {
   function adCheckout(btn) {
     var su = window.FL_STRIPE_ADFREE;
     if (!su) { adNote('Ad-free checkout opens soon. Play free for now!'); return; }
-    location.href = su + (su.indexOf('?') < 0 ? '?' : '&') + 'client_reference_id=' + encodeURIComponent(adId());
+    track('checkout', null, { p: 'adfree' }); location.href = su + (su.indexOf('?') < 0 ? '?' : '&') + 'client_reference_id=' + encodeURIComponent(adId());
   }
   function adStore(j) { try { localStorage.setItem('flja-adfree', JSON.stringify({ code: j.code, active: !!j.active, until: j.until || 0, at: Date.now() })); } catch (e) { /* ignore */ } window.FL_ADFREE = !!j.active; if (j.active) window.FL_ADS = 0; }
   function adApply(code) {
@@ -4341,7 +4353,7 @@ window.FLFeedback = (function () {
   function open3D(score) {
     var tm = [0, 1].map(function (t) { var r = ROSTER[cfg.pick[t]] || ROSTER[t], k = r.kit || {}, nk = k.nk || {}; return { n: cfg.names[t] || r.name, c: nk.helm || r.ui || k.jersey || '#f2efe6' }; });
     if (window.FLFeedback) window.FLFeedback.played('3d');
-    track('start', (cfg.singles ? 'singles' : 'doubles') + '.' + cfg.comp + '.3d');
+    trackT0 = Date.now(); track('start', (cfg.singles ? 'singles' : 'doubles') + '.' + cfg.comp + '.cpu', { m: '3d', g: trackGame(), lv: cfg.level });
     var se = cfg.seats || [1, 0], me = se[0] ? 'f' : se[1] ? 'b' : 'f';   // in doubles you play the court you picked; the CPU plays your partner
     var q = 't0=' + encodeURIComponent(tm[0].n) + '&t1=' + encodeURIComponent(tm[1].n) + '&c0=' + encodeURIComponent(tm[0].c) + '&c1=' + encodeURIComponent(tm[1].c) + '&to=' + (cfg.target || 7) +
       '&d=' + (cfg.singles ? 0 : 1) + '&me=' + me + '&lv=' + (cfg.level || 'normal') + '&pc=' + (PACE[cfg.pace] || 0.88) + '&hd=' + rebHold().toFixed(2) + '&snd=' + (cfg.sound ? 1 : 0) + '&aim=' + (cfg.guide !== false ? 1 : 0) +
@@ -4387,7 +4399,7 @@ window.FLFeedback = (function () {
     if (m.t === 'alive' || m.t === 'ready') { FL3D.ok = true; if (m.t === 'ready') { FL3D.ready = true; clearTimeout(FL3D.tm); } }
     else if (m.t === 'fail') fail3D(m.why || 'fail');
     else if (m.t === 'point') pmPoint(m.w);
-    else if (m.t === 'win') { chOver(m.w === 0, m.sc); if (CH.on) setTimeout(close3D, 2300); }   // the bracket shows next
+    else if (m.t === 'win') { track('end', null, { s: trackT0 ? Math.min(7200, Math.round((Date.now() - trackT0) / 1000)) : '', m: '3d', g: trackGame() }); chOver(m.w === 0, m.sc); if (CH.on) setTimeout(close3D, 2300); }   // the bracket shows next
     else if (m.t === 'menu') { close3D(); PM.on = false; startDemo(); wzHome(); }
     else if (m.t === 'back') { close3D(); goBack(); }
     else if (m.t === 'mode') { close3D(); modeGo(modeNext(m.sc, '3d'), m.sc || undefined); }   // 3D View is last: round to Professional, same match
@@ -4397,10 +4409,10 @@ window.FLFeedback = (function () {
     if (window.FLFeedback) window.FLFeedback.played('table');
     var tblTeam = function (t) { var r = ROSTER[cfg.pick[t]] || ROSTER[t], k = r.kit || {}, nk = k.nk || {};
       return { n: cfg.names[t] || r.name, face: whoT(t) ? whoT(t).face : null, skin: whoT(t) ? whoT(t).skin || null : null, one: !!PROMO, logo: r.crest || r.logo, c1: PROMO && promoWhoT(t).solo ? '#c8102e' : nk.helm || r.ui || k.jersey || '#f2efe6', c2: PROMO && promoWhoT(t).solo ? '#f4f4f0' : nk.belt || k.sash || '#c9a55c' }; }; window.__tblTeam = tblTeam; var tm = [0, 1].map(tblTeam);   // USA wears its crest, the other countries their flag, Hooters and Twin Peaks their own marks
-    track('start', (cfg.singles ? 'singles' : 'doubles') + '.' + cfg.comp + (cfg.table === '4d' ? '.4d' : '.table'));
+    trackT0 = Date.now(); track('start', (cfg.singles ? 'singles' : 'doubles') + '.' + cfg.comp + '.cpu', { m: cfg.table === '4d' ? '4d' : 'table', g: trackGame(), lv: cfg.level });
     window.Table.open({ teams: tm, singles: !!cfg.singles, target: cfg.target, level: cfg.level, pace: PACE[cfg.pace] || 0.88, rebHold: rebHold(), aimK: aimK(), sound: !!cfg.sound, names: shotNames(), score: score || null, intro: false, d4: cfg.table === '4d', guide: cfg.guide !== false, ads: window.FL_ADS ? adEvery() : 0, hooks: {
       point: function (w) { pmPoint(w); },
-      win: function (w, sc) { chOver(w === 0, sc); },
+      win: function (w, sc) { track('end', null, { s: trackT0 ? Math.min(7200, Math.round((Date.now() - trackT0) / 1000)) : '', m: cfg.table === '4d' ? '4d' : 'table', g: trackGame() }); chOver(w === 0, sc); },
       menu: function () { PM.on = false; window.Table.close(); startDemo(); wzHome(); },
       home: function () { goHome(); }, back: function () { goBack(); },
       mode: function (sc) { var from = cfg.table === '4d' ? '4d' : 'table'; window.Table.close(); modeGo(modeNext(sc, from), sc || undefined); },   // the one mode order
@@ -5049,7 +5061,7 @@ window.FLFeedback = (function () {
     } else if (ev === 'catch') burst(b.x, b.y, 6, { v: 150, life: 0.3, c: ['#efe2b8', '#ffffff'], s: 3.5, add: true });
     else if (ev === 'whack' && game.whack) { var wt = game.players[game.whack.i]; burst(wt.x, C.FEET - 120, 10, { v: 230, life: 0.35, c: ['#ff4b3e', '#ffffff', '#ffd23f'], s: 4, add: true }); fx.shake = Math.max(fx.shake, 4); call('\ud83d\udca5', '#ff4b3e', wt.x, C.FEET - 240); }
     else if (ev === 'point' || ev === 'win') {
-      if (ev === 'win' && mode === 'match' && net.role !== 'guest') track('end');
+      if (ev === 'win' && mode === 'match' && net.role !== 'guest') track('end', null, { s: trackT0 ? Math.min(7200, Math.round((Date.now() - trackT0) / 1000)) : '', m: view, g: trackGame() });
       var w = game.msg.winner;
       fx.cheer = 1; fx.pulse[w] = 1;
       for (i = 0; i < 12; i++) fx.flashes.push({ x: Math.random() * C.W, y: 850 + Math.random() * 35, life: 0.16, wait: Math.random() * 1.6 });
@@ -5863,7 +5875,7 @@ window.FLFeedback = (function () {
     $('court').appendChild(el); ad.el = el;
     el.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
     $('adSkip').addEventListener('click', function () { adHide(); });
-    $('adMore').addEventListener('click', function () { adHide(); if (!paused) togglePause(); });   // the match waits, paused, while they look
+    $('adMore').addEventListener('click', function () { if (ad.cur) track('adtap', null, { n: ad.cur.name }); adHide(); if (!paused) togglePause(); });   // the match waits, paused, while they look
     ad.img = new Image(); ad.img.src = 'fronton6.jpg';
   }
   function adFrom(sp) {
@@ -5896,7 +5908,7 @@ window.FLFeedback = (function () {
       g.drawImage(im, im.naturalWidth * sp.crop[0] / 100, im.naturalHeight * sp.crop[1] / 100, sw, sh, (lg.width - sw * k) / 2, (lg.height - sh * k) / 2, sw * k, sh * k);
     }
     else { g.fillStyle = '#fff'; g.font = '700 44px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(sp.name, lg.width / 2, lg.height / 2, lg.width - 30); }
-    lg.setAttribute('aria-label', sp.name); $('adLine').textContent = sp.line;
+    lg.setAttribute('aria-label', sp.name); $('adLine').textContent = sp.line; track('ad', null, { n: sp.name });
     $('adMore').href = sp.href || $(sp.link || sp.spot).href;
     clearTimeout(ad.tm); el.hidden = false; el.style.transition = 'none'; el.style.opacity = '0.25'; adPose(sp, true); void el.offsetWidth;
     el.style.transition = 'transform .5s cubic-bezier(.2,.9,.3,1.15), opacity .3s'; el.style.opacity = '1'; adPose(sp, false);
@@ -7150,7 +7162,7 @@ window.Table = (function () {
     var dt = Math.min(0.05, (now - last) / 1000 || 0); last = now; T += dt;
     var vq = window.visualViewport; if (window.innerWidth !== sw0 || window.innerHeight !== sh0 || (vq && (Math.abs(vq.width - vw) > 1 && Math.abs(vq.height - vh) > 1))) layout();
     if (!bg) paintBg();
-    if (adv.due && game && mode === 'play' && game.phase === 'serve' && !tip) { adv.due = false; adv.on = true; adv.t = AD_SECS; var al = []; ADS.forEach(function (x, j) { if (!window.FL_NOCASINO(x.n)) al.push(j); }); adv.i = al[adv.n++ % al.length]; }
+    if (adv.due && game && mode === 'play' && game.phase === 'serve' && !tip) { adv.due = false; adv.on = true; adv.t = AD_SECS; var al = []; ADS.forEach(function (x, j) { if (!window.FL_NOCASINO(x.n)) al.push(j); }); adv.i = al[adv.n++ % al.length]; if (window.FLtrack) window.FLtrack('ad', null, { n: ADS[adv.i].n }); }
     if (adv.on && !paused) { adv.t -= dt; if (adv.t <= 0) adv.on = false; }
     if (game && mode !== 'intro' && !paused && !tip && !adv.on) {
       var me = mine(), inp = { dir: 0, lat: 0 };
@@ -7414,7 +7426,7 @@ window.Table = (function (T2) {
   }
   var adBox = null;
   function adLinks(on) {                                             /* a real link sits over each sponsor mark, so a touch opens the sponsor's page and the match waits */
-    if (!adBox) { adBox = document.createElement('div'); adBox.id = 'fourdAds'; adBox.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;z-index:10021'; ADZ.forEach(function (z) { var a = document.createElement('a'); a.href = z.u; a.target = '_blank'; a.rel = 'noopener'; a.setAttribute('aria-label', z.n + ' website'); a.title = z.n; a.style.cssText = 'position:fixed;display:none;touch-action:manipulation;-webkit-tap-highlight-color:rgba(212,175,85,.35);border-radius:6px'; a.addEventListener('click', function () { if (mode === 'play') paused = true; }); adBox.appendChild(a); z.el = a; }); document.body.appendChild(adBox); }
+    if (!adBox) { adBox = document.createElement('div'); adBox.id = 'fourdAds'; adBox.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;z-index:10021'; ADZ.forEach(function (z) { var a = document.createElement('a'); a.href = z.u; a.target = '_blank'; a.rel = 'noopener'; a.setAttribute('aria-label', z.n + ' website'); a.title = z.n; a.style.cssText = 'position:fixed;display:none;touch-action:manipulation;-webkit-tap-highlight-color:rgba(212,175,85,.35);border-radius:6px'; a.addEventListener('click', function () { if (window.FLtrack) window.FLtrack('adtap', null, { n: z.n }); if (mode === 'play') paused = true; }); adBox.appendChild(a); z.el = a; }); document.body.appendChild(adBox); }
     ADZ.forEach(function (z) {
       var c = null; if (on && !window.FL_NOCASINO(z.n)) { c = z.w === 's' ? [P3(0, z.h1, z.a), P3(0, z.h1, z.b), P3(0, z.h0, z.a), P3(0, z.h0, z.b)] : [P3(z.a, z.h1, C.FRONT - 1), P3(z.b, z.h1, C.FRONT - 1), P3(z.a, z.h0, C.FRONT - 1), P3(z.b, z.h0, C.FRONT - 1)]; if (!c[0] || !c[1] || !c[2] || !c[3]) c = null; }
       if (c) { var x0 = Math.max(0, Math.min(c[0].x, c[1].x, c[2].x, c[3].x)), x1 = Math.min(W, Math.max(c[0].x, c[1].x, c[2].x, c[3].x)), y0 = Math.max(L.top + 74, Math.min(c[0].y, c[1].y, c[2].y, c[3].y)), y1 = Math.min(H * 0.56, Math.max(c[0].y, c[1].y, c[2].y, c[3].y)); if (x1 - x0 < 16 || y1 - y0 < 10) c = null; else { z.el.style.left = x0 + 'px'; z.el.style.top = y0 + 'px'; z.el.style.width = (x1 - x0) + 'px'; z.el.style.height = (y1 - y0) + 'px'; } }
