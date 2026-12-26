@@ -2502,7 +2502,7 @@ window.FLFeedback = (function () {
       '<section class="wz-step" id="wz7" hidden>' + wzTop(4, 'Fantasy League Championship') +
         '<div class="wz-sels"><select class="wz-sel" id="chTeam" aria-label="Your team"></select><select class="wz-sel" id="chView" aria-label="Select view or era"></select></div>' +
         '<button type="button" class="wz-go alt ch-exp" id="chExp" data-wz="ex-open"></button>' +
-        '<select class="wz-sel wz-wide" id="chDraft" aria-label="Draft" style="margin-top:10px"></select>' +
+        '<div class="wz-lab" id="chDraftLab">Draft Options</div><select class="wz-sel wz-wide" id="chDraft" aria-label="Draft options"></select>' +
         '<div id="chBr"></div>' +
         '<div class="wz-play"><button type="button" class="wz-go" data-wz="ch-play">Play Free Now<small>With Ads</small></button><button type="button" class="wz-go alt" data-wz="ch-play">Play Ad Free Now<small>$1.99 per month</small></button></div>' +
         '<p class="wz-msg" id="chMsg" role="status"></p>' +
@@ -3526,8 +3526,8 @@ window.FLFeedback = (function () {
     var curV = cfg.table === '3d' ? '3d' : cfg.table === '4d' ? '4d' : cfg.table ? 'table' : view;
     $('chView').innerHTML = [['aerial', 'Professional'], ['side', 'Amateur'], ['vintage', '90s Throwback'], ['retro', '80s Retro'], ['sixties', 'Vintage'], ['table', 'Cocktail Table'], ['4d', 'Professional 360\u00b0 View'], ['3d', '3D View']].filter(function (m) { return m[0] === 'table' || m[0] === '3d' || m[0] === '4d' || viewOK(m[0]); }).map(function (m) { return '<option value="' + m[0] + '"' + (m[0] === curV ? ' selected' : '') + '>' + m[1] + '</option>'; }).join('');
     var xb = $('chExp'); xb.hidden = CH.g !== 'league' || !window.FL_ON('expansion'); xb.innerHTML = EX ? 'Edit Expansion Team<small>' + esc(EX.name) + ' \u00b7 ' + esc(EX.code || '') + '</small>' : 'Buy an Expansion Team<small>$499 per year</small>';
-    var dd = $('chDraft'), sv = dfLoad(); dd.hidden = CH.g !== 'league';
-    dd.innerHTML = '<option value="live">Live Draft \u00b7 You Pick Your Roster</option><option value="skip">Skip Draft \u00b7 CPU Picks All Rosters</option>' + (sv ? '<option value="saved">My Saved Team \u00b7 ' + esc(ROSTER[sv.me] ? ROSTER[sv.me].name : '') + ' (' + esc(sv.at || '') + ')</option>' : '');
+    var dd = $('chDraft'), sv = dfLoad(); dd.hidden = CH.g !== 'league'; $('chDraftLab').hidden = dd.hidden;
+    dd.innerHTML = '<option value="live">Live Draft \u00b7 You Pick Your Roster</option><option value="skip">Pick for Me \u00b7 CPU Picks All Rosters</option>' + (sv ? '<option value="saved">My Saved Team \u00b7 ' + esc(ROSTER[sv.me] ? ROSTER[sv.me].name : '') + ' (' + esc(sv.at || '') + ')</option>' : '');
     $('chBr').innerHTML = CH.me >= 0 ? chBracket() : '';
     $('chMsg').textContent = '';
   }
