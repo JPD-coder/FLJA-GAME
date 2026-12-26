@@ -7164,7 +7164,7 @@ window.Table = (function () {
     if (!cv) { cv = document.createElement('canvas'); cv.id = 'tableCv'; cv.style.cssText = 'position:fixed;left:0;top:0;z-index:10020;display:block;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;background:#07070a'; document.body.appendChild(cv); }
     cv.hidden = false; cv.style.display = 'block'; ctx = cv.getContext('2d');
     if (!bound) { bound = true; cv.addEventListener('pointerdown', down); cv.addEventListener('pointermove', move); cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); window.addEventListener('keydown', kd, true); window.addEventListener('keyup', ku, true); }
-    FLOOR.forEach(function (f) { load(f[0]); }); load('brand.png'); load('fronton6.jpg'); load(window.FL_PIC('court-view.jpg')); load(O.teams[0].logo); load(O.teams[1].logo); if (O.teams[0].face) load(O.teams[0].face); if (O.teams[1].face) load(O.teams[1].face);
+    FLOOR.forEach(function (f) { load(f[0]); }); load('brand.png'); load('fronton6.jpg'); load('side4.jpg'); load(window.FL_PIC('court-view.jpg')); load(O.teams[0].logo); load(O.teams[1].logo); if (O.teams[0].face) load(O.teams[0].face); if (O.teams[1].face) load(O.teams[1].face);
     layout(); game = null; mode = 'intro'; keys = {}; joy.id = null; joy.x = joy.y = 0;
     tip = false; if (!O.intro) { newMatch(O.score); tip = !tipShown; tipShown = true; }   // opened from the game: the how-to card first, every time
     if (!running) { running = true; last = performance.now(); raf = requestAnimationFrame(frame); }
@@ -7381,18 +7381,15 @@ window.Table = (function (T2) {
     flat0();
   }
   var FT = null, ST = null, FTK = '';
-  var ADZ = [{ n: 'Silver Palm Capital', u: 'https://silverpalmcapital.com', w: 's', a: 747, b: 1000, h0: 341, h1: 511 }, { n: 'KAZAISU', u: 'https://kazaisu.com/', w: 's', a: 1000, b: 1249, h0: 341, h1: 511 },
-    { n: 'Open Book', u: 'https://jpd-coder.github.io/OBAC/', w: 's', a: 1310, b: 1550, h0: 341, h1: 511 }, { n: 'Rewyld', u: 'https://rewyld.ai/', w: 's', a: 1550, b: 1806, h0: 341, h1: 511 },
+  var ADZ = [{ n: 'Silver Palm Capital', u: 'https://silverpalmcapital.com', w: 's', a: 220, b: 580, h0: 341, h1: 508 }, { n: 'KAZAISU', u: 'https://kazaisu.com/', w: 's', a: 625, b: 985, h0: 341, h1: 508 },
+    { n: 'Open Book', u: 'https://jpd-coder.github.io/OBAC/', w: 's', a: 1031, b: 1391, h0: 341, h1: 508 }, { n: 'Rewyld', u: 'https://rewyld.ai/', w: 's', a: 1436, b: 1796, h0: 341, h1: 508 },
     { n: 'The Casino at Dania Beach', u: 'https://casinodaniabeach.com/jai-alai/', w: 'f', a: 126, b: 432, h0: 130, h1: 218 }];
   function walls() {                                                 /* the wall pictures, made once: the house marks moved to the middle of the front wall, Open Book added to the side wall */
     var im, g, t, tg;
     var cvn = window.FL_PIC('court-view.jpg'); if (FT && FTK !== cvn) FT = null;      // the front wall shows the casino only in the Dania Beach game
     if (!FT && ok(img[cvn])) { try { im = img[cvn]; FTK = cvn; FT = document.createElement('canvas'); FT.width = 698; FT.height = 390; g = FT.getContext('2d'); g.drawImage(im, 652, 50, 698, 390, 0, 0, 698, 390);
 } catch (e) { FT = null; } }
-    if (!ST && ok(img['fronton6.jpg'])) { try { im = img['fronton6.jpg']; ST = document.createElement('canvas'); ST.width = 1746; ST.height = 563; g = ST.getContext('2d'); g.drawImage(im, 132, 92, 1746, 563, 0, 0, 1746, 563);
-      var pn = document.createElement('canvas'); pn.width = 512; pn.height = 192; pn.getContext('2d').drawImage(ST, 60, 8, 512, 192, 0, 0, 512, 192); g.drawImage(ST, 620, 8, 512, 192, 60, 8, 512, 192); g.drawImage(pn, 610, 8);   /* the Silver Palm Capital and KAZAISU panel moves up the wall, into the open slot the camera faces */
-      g.save(); g.translate(1214, 105); g.scale(0.42, 0.42); g.fillStyle = '#fff'; for (var sd = -1; sd <= 1; sd += 2) { g.beginPath(); g.moveTo(sd * 4, -30); g.quadraticCurveTo(sd * 28, -46, sd * 56, -34); g.lineTo(sd * 56, 28); g.quadraticCurveTo(sd * 28, 16, sd * 4, 34); g.closePath(); g.fill(); }
-      g.font = 'bold 70px Georgia,"Times New Roman",serif'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText('Open Book', 76, 4, 370); g.restore(); } catch (e) { ST = null; } }
+    if (!ST && ok(img['side4.jpg'])) { try { im = img['side4.jpg']; ST = document.createElement('canvas'); ST.width = 1746; ST.height = 563; g = ST.getContext('2d'); g.drawImage(im, 0, 0, 1746, 563); } catch (e) { ST = null; } }   /* the side wall: four sponsor boards spread from line 14 to line 1, one logo each, all the same size */
   }
   var adBox = null;
   function adLinks(on) {                                             /* a real link sits over each sponsor mark, so a touch opens the sponsor's page and the match waits */
