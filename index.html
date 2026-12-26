@@ -18,7 +18,17 @@ img { max-width: 100%; }
 [hidden] { display: none !important; }
 
 /* the small controls: round symbol buttons, the same as 3D View */
-.minis { justify-content: center !important; align-items: center !important; gap: 8px !important; margin-top: 12px !important; padding-top: 4px !important; padding-bottom: 6px !important; }
+.minis { justify-content: center !important; align-items: center !important; gap: 8px !important; }
+.pad.land .minis { margin-top: 6px !important; padding: 0 !important; min-height: 0 !important; }
+.pad.land .minis button.mini { width: 32px !important; height: 32px !important; min-height: 32px !important; font-size: 17px !important; }
+.pad.land .minis button.miniback { font-size: 23px !important; }
+.pad.tall .minis { display: grid !important; grid-template-columns: repeat(3, 38px); gap: 10px !important; justify-content: center !important; padding: 8px 6px !important; }
+.pad.tall .minis .minibrk { display: none !important; }
+.pad.tall .minis button.mini { width: 38px !important; height: 38px !important; min-height: 38px !important; }
+.pad.tall .minis .minilow { display: inline-flex !important; order: -1; }
+.pad.tall .minis .miniback:not(.minilow) { display: none !important; }
+p.hint.rotate { display: none !important; }   /* no Turn your phone messages: the player picks the view */
+
 .minis button.mini { flex: 0 0 auto !important; width: 36px !important; height: 36px !important; min-height: 36px !important; padding: 0 !important; border-radius: 50% !important; border: 2px solid #cfcfcf !important; background: rgba(8,8,10,.88) !important; color: #f2efe6 !important; font: 700 19px/1 system-ui, Arial, sans-serif !important; letter-spacing: 0 !important; display: inline-flex !important; align-items: center; justify-content: center; }
 .minis button.mini[hidden] { display: none !important; }
 .minis button.miniback, .minis button.minilow { font-size: 25px !important; padding-bottom: 3px !important; }
@@ -4540,7 +4550,7 @@ window.FLFeedback = (function () {
   /* a phone's browser bars slide away after the page has been measured, and that does not always fire a resize: the court then stays small with empty room under it.
      So the visible height is watched directly, and the court is fitted again whenever it changes. */
   if (window.visualViewport) window.visualViewport.addEventListener('resize', onResize);
-  window.addEventListener('orientationchange', function () { setTimeout(onResize, 250); });
+  window.addEventListener('orientationchange', function () { setTimeout(onResize, 250); setTimeout(onResize, 800); setTimeout(onResize, 1600); });   // iPhones report the new size late
   /* Every view except Pro 360 and Cocktail Table is played sideways: on a phone held upright the match waits behind a card asking to turn it, and carries on once it is turned. */
   var rotPaused = false;
   function rotCard() {
@@ -4564,7 +4574,7 @@ window.FLFeedback = (function () {
     var T4 = window.Table, tOpen = !!(T4 && T4.isOpen && T4.isOpen()), t4d = tOpen && !!(T4.is4d && T4.is4d()), touch = false;
     try { touch = window.matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window; } catch (e) { touch = false; }
     var upright = window.innerHeight > window.innerWidth * 1.05;
-    var need = touch && upright && !tOpen && mode === 'match' && !!game && game.phase !== 'over';   // Cocktail Table and Pro 360 play either way up
+    var need = false;   // no Turn Your Phone: every view plays either way up, and the player picks the view
     var el = need ? rotCard() : $('rotGate');
     if (el && el.hidden === need) el.hidden = !need;
     if (need) {
@@ -6237,7 +6247,8 @@ window.FLFeedback = (function () {
         if (dir && latIn && !jx) { dir *= 0.7071; latIn *= 0.7071; }   // keys: a diagonal is no faster than straight
         var jz = joyRead(src, 'z');
         if (!latIn && jz) latIn = jz;
-        if (!latIn && !jz && !jx && drag && drag.z != null && game.lat && mode === 'match' && (soloBoth[i >> 1] ? game.act[i >> 1] === i : humans()[0] === i)) { var dzz = drag.z - game.players[i].z; latIn = Math.abs(dzz) > 0.012 ? Math.max(-1, Math.min(1, dzz / 0.07)) : 0; }   // Pro: he comes across to the finger as well if (solo >= 0 && (i >> 1) === solo) curLat = latIn;
+        if (!latIn && !jz && !jx && drag && drag.z != null && game.lat && mode === 'match' && (soloBoth[i >> 1] ? game.act[i >> 1] === i : humans()[0] === i)) { var dzz = drag.z - game.players[i].z; latIn = Math.abs(dzz) > 0.012 ? Math.max(-1, Math.min(1, dzz / 0.07)) : 0; }   // Pro: he comes across to the finger as well
+        if (solo >= 0 && (i >> 1) === solo) curLat = latIn;
         inputs.push({ dir: dir, lat: latIn, throw: !!throwQ[i], hard: hardQ[i] | 0, fight: !!fightQ[i], speed: !!speedQ[i] });   // in play a plain throw (key or court tap) is a rebota; a serve ignores the shot
         game.players[i].pw = 0;
       }
@@ -6804,7 +6815,8 @@ window.Table = (function () {
   var sw0 = 0, sh0 = 0;
   var vw = 0, vh = 0, dpr = 1, turn = 0, ox = 0, W = 0, H = 0, L = {};
   function layout() {
-    var vv = window.visualViewport, de = document.documentElement; vw = Math.max(vv && vv.width ? vv.width : 0, de.clientWidth || 0) || window.innerWidth; vh = Math.max(vv && vv.height ? vv.height : 0, de.clientHeight || 0) || window.innerHeight; sw0 = window.innerWidth; sh0 = window.innerHeight;   // a turned phone can leave innerWidth behind dpr = Math.min(window.devicePixelRatio || 1, 2.5); turn = 0; ox = 0;
+    var vv = window.visualViewport, de = document.documentElement; vw = Math.max(vv && vv.width ? vv.width : 0, de.clientWidth || 0) || window.innerWidth; vh = Math.max(vv && vv.height ? vv.height : 0, de.clientHeight || 0) || window.innerHeight; sw0 = window.innerWidth; sh0 = window.innerHeight;   // a turned phone can leave innerWidth behind
+    dpr = Math.min(window.devicePixelRatio || 1, 2.5); turn = 0; ox = 0;
     if (vw > vh && TOUCH) { var a = (screen.orientation && typeof screen.orientation.angle === 'number') ? screen.orientation.angle : (typeof window.orientation === 'number' ? window.orientation : 90); turn = (a === 270 || a === -90) ? 2 : 1; W = vh; H = vw; }
     else if (vw > vh) { W = Math.min(vw, Math.round(vh * 0.52)); H = vh; ox = Math.round((vw - W) / 2); }
     else { W = vw; H = vh; }
