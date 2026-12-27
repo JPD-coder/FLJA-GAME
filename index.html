@@ -3303,7 +3303,8 @@ window.FLFeedback = (function () {
     chAfter();
     if (won && CH.round === 2) CH.champ = true;
     track('champ', (CH.champ ? 'won' : CH.out ? 'out' : 'advance') + '.' + CH.round);
-    setTimeout(function () { chBoard(); }, 2400);                  // the winning call is seen first
+    var tok = CH.tok = (CH.tok || 0) + 1;
+    setTimeout(function () { if (CH.on && CH.tok === tok) chBoard(); }, 2400);   // the winning call is seen first; never shown once the player has left the tournament
   }
   function chName(k) { var n = ROSTER[k].name; return n === 'USA' ? 'Team USA' : n; }
   function chTitle() { return CH.g === 'world' ? 'World Cup Championships' : 'Fantasy League Championship'; }
@@ -3584,14 +3585,14 @@ window.FLFeedback = (function () {
     $('chMsg').textContent = '';
   }
   function goHome() {                                             // Home: close whatever game is up and go back to Choose Where to Play
-    PM.on = false; PM.open = false; CH.on = false; CH.busy = false; cfg.youK = cfg.cpuK = 1;
+    PM.on = false; PM.open = false; CH.on = false; CH.busy = false; CH.tok = (CH.tok || 0) + 1; cfg.youK = cfg.cpuK = 1;
     ['pmBoard', 'pmRules', 'chBoard', 'dfBox'].forEach(function (id) { var e = $(id); if (e) e.hidden = true; });
     if (window.Table && window.Table.isOpen()) window.Table.close();
     if (PROMO && window.FL_NAV) { window.FL_NAV('step3'); return; }
     startDemo(); if (WZ) wzShow(3);
   }
   function goBack() {                                             // Back: leave the match for the page it was set up on (Step 4 of 4)
-    PM.on = false; PM.open = false; CH.on = false; CH.busy = false; cfg.youK = cfg.cpuK = 1;
+    PM.on = false; PM.open = false; CH.on = false; CH.busy = false; CH.tok = (CH.tok || 0) + 1; cfg.youK = cfg.cpuK = 1;
     ['pmBoard', 'pmRules', 'chBoard', 'dfBox'].forEach(function (id) { var e = $(id); if (e) e.hidden = true; });
     if (window.Table && window.Table.isOpen()) window.Table.close();
     startDemo(); if (!PROMO) wzHome();                            // Celebrity, All Star and Dania: startDemo brings their own Step 4 page back
@@ -4020,7 +4021,7 @@ window.FLFeedback = (function () {
     document.documentElement.classList.toggle('inplay', mode === 'match' && !paused);
     var m = mode === 'match', over = m && game.phase === 'over';
     if (wantSides() !== sidesOn) buildPads();
-    elSetup.hidden = m; elPads.hidden = !m || over || !humans().length; elAfter.hidden = !over || net.role === 'guest';
+    elSetup.hidden = m; elPads.hidden = !m || over || !humans().length; elAfter.hidden = !over || net.role === 'guest' || CH.on;   // a tournament match ends on its own bracket board, not Rematch
     $('btnPause').hidden = !m || over || net.role === 'guest'; $('btnSetup').hidden = !m; $('btnBack').hidden = !m;
     $('btnPause').textContent = paused ? 'Resume' : 'Pause';
     $('btnPause').classList.toggle('hot', paused);                // while the match is held, the way back is the brightest thing on screen
