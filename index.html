@@ -5586,7 +5586,7 @@ window.FLFeedback = (function () {
     ctx.globalAlpha = 1;
     if (v3flash > 0) { v3flash -= fdt; var bgf = ctx.createLinearGradient(0, C.H - 150, 0, C.H); bgf.addColorStop(0, 'rgba(201,165,92,0)'); bgf.addColorStop(1, 'rgba(201,165,92,' + Math.max(0, v3flash * 1.4) + ')'); ctx.fillStyle = bgf; ctx.fillRect(0, C.H - 150, C.W, 150); }
     if (fx.call) { var cq = v3p(fx.call.x, fx.call.y, v3lat); ctx.globalAlpha = Math.min(1, fx.call.life * 3); ctx.font = '900 ' + Math.max(40, 13 / cssScale) + 'px ' + DISPLAY; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(0,0,0,.8)'; var cX = Math.max(260, Math.min(C.W - 260, cq.X)), cY = Math.max(120, cq.Y - 30); ctx.strokeText(fx.call.t, cX, cY); ctx.fillStyle = fx.call.c; ctx.fillText(fx.call.t, cX, cY); ctx.globalAlpha = 1; }
-    ctx.save(); ctx.translate(AER ? (sidesOn ? 10 + 46 / cssScale : 10) : 20, 50); ctx.scale(AER ? 0.74 : 0.56, AER ? 0.74 : 0.56); ctx.translate(-712, -70); drawBoard(); ctx.restore();
+    ctx.save(); ctx.translate(AER ? (sidesOn ? 10 + 46 / cssScale : 10) : 20, AER ? Math.max(50, Math.round(Math.max(32, 10 / cssScale) * 1.4) + 16) : 50); ctx.scale(AER ? 0.74 : 0.56, AER ? 0.74 : 0.56); ctx.translate(-712, -70); drawBoard(); ctx.restore();   // Professional: the scoreboard always sits clear below the ad ticker
     drawTicker();
   }
 
