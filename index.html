@@ -1112,7 +1112,7 @@ body.wiz.pv-setup #bar, body.wiz .app:has(#setup:not([hidden])) #bar { display: 
       <p class="guide-note">Each shot shows where it will go on the wall and floor; red means a fault. The aim moves slower on Easy pace and faster on Hard. In 3D View, Professional 360&#176; View and Cocktail Table the buttons sit the same way: Serve on its own until the serve is made, then the shots in a ring on the left with Fight and Speed in the middle and Side Wall under them, and the joystick on the right.</p>
       <h3>3. Run and Catch</h3>
       <p class="guide-p">Push the joystick under your right thumb to run: a nudge walks, a full push runs. You can also hold a finger on the court to run to that spot, or use the arrow keys on a keyboard. Any ball that passes one of your players is caught, from the floor up to a full stretch overhead, on the fly or after one bounce; only a ball well over his head goes by.</p>
-      <p class="guide-p"><b>Modes and views.</b> Every game starts on Professional. Tap &#8644; Mode during a match to move to the next one; the score carries over. They come in this order:</p>
+      <p class="guide-p"><b>Modes and views.</b> Every game starts on Professional. Tap &#916; Mode during a match to move to the next one; the score carries over. They come in this order:</p>
       <ul class="guide-list"><li>Professional</li><li>Amateur</li><li>90s Throwback</li><li>80s Retro</li><li>Vintage</li><li>Cocktail Table</li><li>Professional 360&#176; View</li><li>3D View</li></ul>
       <p class="guide-p">The Dania Beach Invitational plays in Professional, Amateur, Cocktail Table and Professional 360&#176; View.</p>
       <h3>4. Score</h3>
@@ -1134,7 +1134,7 @@ body.wiz.pv-setup #bar, body.wiz .app:has(#setup:not([hidden])) #bar { display: 
       <h3>7. Limited Edition Skins</h3>
       <p class="guide-p">Each skin is $7.99, one time. It unlocks on your device as soon as payment goes through, and you get a skin code (SK-XXXX-XXXX) to unlock it on another device: enter it on the Limited Edition Skins page. Your Avatar is built from your photos, and we email you when it is ready.</p>
       <h3>8. Music</h3>
-      <p class="guide-p">On the hosted game, tap &#9834; Music in the round buttons (<span style="white-space:nowrap">&#8249; Back</span>, <span style="white-space:nowrap">&#10074;&#10074; Pause</span>, <span style="white-space:nowrap">&#8644; Mode</span>, <span style="white-space:nowrap">&#9834; Music</span>) to play that mode's playlist, and tap it again to pause. On some phones the first tap only wakes the player: tap once more. The button lights and its record spins while a song plays. Changing modes switches to that mode's playlist. While it plays the ball and crowd sounds stand down so the music is clear. Spotify only plays full songs when you are signed in to Spotify in that browser: sign in once at spotify.com, otherwise you hear 30-second previews.</p>
+      <p class="guide-p">On the hosted game, tap &#9834; Music in the round buttons (<span style="white-space:nowrap">&#8249; Back</span>, <span style="white-space:nowrap">&#10074;&#10074; Pause</span>, <span style="white-space:nowrap">&#916; Mode</span>, <span style="white-space:nowrap">&#9834; Music</span>) to play that mode's playlist, and tap it again to pause. On some phones the first tap only wakes the player: tap once more. The button lights and its record spins while a song plays. Changing modes switches to that mode's playlist. While it plays the ball and crowd sounds stand down so the music is clear. Spotify only plays full songs when you are signed in to Spotify in that browser: sign in once at spotify.com, otherwise you hear 30-second previews.</p>
       <h3>9. Feedback</h3>
       <p class="guide-p">If you have any comments or suggestions, we would appreciate them: tap Feedback on the main menu or email jpd@usjaialai.com. Players who help us troubleshoot and send great feedback to make the game better may be rewarded with free play and skins. Thank you for playing and for helping us improve Fantasy League Jai Alai!</p>
     </div>
@@ -3849,7 +3849,7 @@ window.FLFeedback = (function () {
       var box = function (only) { return '<div class="shotbox" data-box="' + only + '"><div class="shots">' + four(only) + '</div><div class="shot-label">' + (cfg.singles ? 'Singles' : only % 2 ? 'Back Court' : 'Front Court') + '</div></div>'; };
       var minis = '<div class="minis"><button type="button" class="mini miniback" data-mini="back" aria-label="Back to Choose Where to Play">\u2039</button>' +
         '<button type="button" class="mini" id="miniPause" data-mini="pause" aria-label="Pause"' + (net.role === 'guest' ? ' hidden' : '') + '>\u275a\u275a</button>' +
-        (MULTI && !window.FL_VIEW3 ? '<button type="button" class="mini" data-mini="view" aria-label="Change mode">\u21c4</button>' : '') +
+        (MULTI && !window.FL_VIEW3 ? '<button type="button" class="mini" data-mini="view" aria-label="Change mode">\u0394</button>' : '') +
         (window.FL_MUSIC && MUSIC[eraView()] ? '<button type="button" class="mini' + (spLive ? ' hot spinning' : '') + '" id="miniMusic" data-mini="music" aria-label="Music">\u266a</button>' : '') +
         '</div>';   // Back, Pause, Mode, Music: 
       // one player, either way up: the shots stand in a column on the left, movement and the serve on the right,
@@ -7073,7 +7073,7 @@ window.Table = (function () {
       ctx.globalAlpha = k === 'music' && !h.music ? 0.35 : 1; ctx.fillStyle = on ? GOLD : hit ? '#2a2c36' : 'rgba(8,8,10,.88)'; ctx.beginPath(); ctx.arc(cx2, cy2, rd, 0, 6.3); ctx.fill(); ctx.strokeStyle = '#cfcfcf'; ctx.lineWidth = 1.6; ctx.stroke();
       ctx.fillStyle = on ? '#0b0c0f' : '#f2efe6'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       if (k === 'pause') { if (paused) { ctx.beginPath(); ctx.moveTo(cx2 - rd * 0.28, cy2 - rd * 0.4); ctx.lineTo(cx2 + rd * 0.42, cy2); ctx.lineTo(cx2 - rd * 0.28, cy2 + rd * 0.4); ctx.closePath(); ctx.fill(); } else { ctx.fillRect(cx2 - rd * 0.34, cy2 - rd * 0.4, rd * 0.22, rd * 0.8); ctx.fillRect(cx2 + rd * 0.12, cy2 - rd * 0.4, rd * 0.22, rd * 0.8); } }
-      else { ctx.font = '700 ' + (k === 'back' ? rd * 1.6 : rd * 1.05) + 'px system-ui,Arial,sans-serif'; ctx.fillText({ back: '\u2039', menu: '\u2630', mode: '\u21c4', music: '\u266a' }[k], cx2, cy2 + (k === 'back' ? -rd * 0.12 : rd * 0.04)); }
+      else { ctx.font = '700 ' + (k === 'back' ? rd * 1.6 : rd * 1.05) + 'px system-ui,Arial,sans-serif'; ctx.fillText({ back: '\u2039', menu: '\u2630', mode: '\u0394', music: '\u266a' }[k], cx2, cy2 + (k === 'back' ? -rd * 0.12 : rd * 0.04)); }
       ctx.globalAlpha = 1; }
   }
   function drawControls() {
@@ -7622,7 +7622,7 @@ window.Table = (function (T2) {
       ctx.fillStyle = hit ? 'rgba(212,175,85,.9)' : 'rgba(7,8,12,.78)'; if (b.round) { ctx.beginPath(); ctx.arc(b.x + b.w / 2, b.y + b.h / 2, b.w / 2, 0, 6.3); } else rr(ctx, b.x, b.y, b.w, b.h, 13); ctx.fill(); ctx.strokeStyle = on ? GOLD : 'rgba(242,239,230,.75)'; ctx.lineWidth = 1.5; ctx.stroke();
       ctx.fillStyle = hit ? '#0b0c0f' : on ? GOLD : '#f2efe6'; ctx.textAlign = 'center';
       if (k === 'pause') { if (paused) { ctx.beginPath(); ctx.moveTo(b.x + 14, b.y + 10); ctx.lineTo(b.x + 26, b.y + 18); ctx.lineTo(b.x + 14, b.y + 26); ctx.closePath(); ctx.fill(); } else { ctx.fillRect(b.x + 12, b.y + 11, 4, 14); ctx.fillRect(b.x + 20, b.y + 11, 4, 14); } }
-      else { ctx.textBaseline = 'middle'; ctx.font = (k === 'back' ? '700 34px ' : '700 22px ') + 'system-ui,Arial,sans-serif'; ctx.fillText({ back: '\u2039', menu: '\u2630', mode: '\u21c4', music: '\u266a' }[k], b.x + b.w / 2, b.y + b.h / 2 + (k === 'back' ? -3 : 1)); } }   // symbols, not words
+      else { ctx.textBaseline = 'middle'; ctx.font = (k === 'back' ? '700 34px ' : '700 22px ') + 'system-ui,Arial,sans-serif'; ctx.fillText({ back: '\u2039', menu: '\u2630', mode: '\u0394', music: '\u266a' }[k], b.x + b.w / 2, b.y + b.h / 2 + (k === 'back' ? -3 : 1)); } }   // symbols, not words
     if (call) { var al = Math.min(1, call.life / 0.3, (call.full - call.life) / 0.15 + 0.2), yy = H * (L.tall ? 0.27 : 0.36), ts = Math.min(30, W * 0.07);
       ctx.save(); ctx.globalAlpha = Math.max(0, al); fit(call.t, W * 0.7, ts * 1.12, 'italic 900 ', DISP); var tw = ctx.measureText(call.t).width;
       ctx.fillStyle = 'rgba(7,8,12,.72)'; ctx.fillRect(0, yy - ts * 0.8, Math.max(tw, 120) + 34, ts * (call.sub ? 2.25 : 1.6)); ctx.fillStyle = call.c; ctx.fillRect(0, yy - ts * 0.8, 5, ts * (call.sub ? 2.25 : 1.6));
