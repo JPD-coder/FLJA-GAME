@@ -2124,7 +2124,7 @@ window.FLFeedback = (function () {
       box = document.createElement('div'); box.id = 'musicBox';
       box.innerHTML = '<div class="mus-top"><span id="musLab"></span>' +
         '<a id="musOpen" target="_blank" rel="noopener" aria-label="Open the playlist in Spotify" title="Open in Spotify"><img src="spotify.png" alt="Spotify"></a>' +
-        '<button type="button" id="musPlay" aria-label="Play">\u25b6</button>' +
+        '<button type="button" id="musPlay" aria-label="Play">\u25b6\ufe0e</button>' +
         '<button type="button" id="musMin" aria-label="Show or hide the track list">\u25bc</button>' +
         '<button type="button" id="musX" aria-label="Stop and close the player">\u00d7</button></div>' +
         '<span class="mus-lab"><span class="rec" aria-hidden="true"></span><span id="musBarLab"></span></span>' +
@@ -2165,7 +2165,7 @@ window.FLFeedback = (function () {
     var box = musBuild(); if (!box) return;
     if (box.getAttribute('data-id') !== id) {                      // a different era: hand the player its playlist
       box.setAttribute('data-id', id);
-      if (spCtl) { spEnsure(id); $('musPlay').textContent = '\u25b6'; $('musPlay').setAttribute('aria-label', 'Play'); }
+      if (spCtl) { spEnsure(id); $('musPlay').textContent = '\u25b6\ufe0e'; $('musPlay').setAttribute('aria-label', 'Play'); }
       else if ($('musEmbed') && $('musEmbed').firstChild) { $('musEmbed').innerHTML = ''; spFallback(); }
     }
     $('musLab').textContent = key + ' playlist'; if ($('musBarLab')) $('musBarLab').textContent = key + ' music';
@@ -2227,7 +2227,7 @@ window.FLFeedback = (function () {
       if ($('musMin')) $('musMin').textContent = '\u25bc';
       if (spCtl) { try { spCtl.pause(); } catch (e) { /* the player is gone */ } }
       else if ($('musEmbed')) { $('musEmbed').innerHTML = ''; box.removeAttribute('data-id'); }
-      if ($('musPlay')) { $('musPlay').textContent = '\u25b6'; $('musPlay').setAttribute('aria-label', 'Play'); }
+      if ($('musPlay')) { $('musPlay').textContent = '\u25b6\ufe0e'; $('musPlay').setAttribute('aria-label', 'Play'); }
     }
     var mm = $('miniMusic'); if (mm) { mm.classList.remove('hot'); mm.classList.remove('spinning'); }
     musicOn = false; musDuck = false; unlock();                    // the game's own sound comes back
