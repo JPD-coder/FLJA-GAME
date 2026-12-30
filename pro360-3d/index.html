@@ -296,8 +296,10 @@ async function makeRig(gltf, base) {
   const pocket = new THREE.Vector3(...rig.pocket).sub(new THREE.Vector3(...rig.bones[5][1]));
   B.pelvis.userData.y0 = B.pelvis.position.y;
   const spH = new THREE.Vector3(...rig.bones[1][1]), pa = geo.attributes.position; let bz = Infinity;   /* where the number goes: the middle of the upper back */
-  for (let i = 0; i < pa.count; i++) { const x = pa.getX(i), y = pa.getY(i); if (Math.abs(x - spH.x) < 0.07 && y > spH.y + 0.1 && y < spH.y + 0.3) bz = Math.min(bz, pa.getZ(i)); }
-  const back = new THREE.Vector3(spH.x, spH.y + 0.2, (isFinite(bz) ? bz : spH.z - 0.12) - 0.012).sub(spH);
+  /* skins (Popeye, Mickey, Pooh, Benny) carry it lower, so it sits on the upper back and never on the collar */
+  const ny = ['popeye', 'mickey', 'pooh', 'benny'].includes(base) ? Math.min(spH.y + 0.2, rig.bones[3][1][1] - 0.11) : spH.y + 0.2;
+  for (let i = 0; i < pa.count; i++) { const x = pa.getX(i), y = pa.getY(i); if (Math.abs(x - spH.x) < 0.07 && y > ny - 0.1 && y < ny + 0.1) bz = Math.min(bz, pa.getZ(i)); }
+  const back = new THREE.Vector3(spH.x, ny, (isFinite(bz) ? bz : spH.z - 0.12) - 0.012).sub(spH);
   if (base === 'groupers') addBelt(geo, si, B.pelvis, new THREE.Vector3(...rig.bones[0][1]), 0.122, 0.026, '#f6c41c', '#111');   /* a crisp belt band in place of the painted one */
   return {sm, B, pocket, back, minY: -0.858};
 }
