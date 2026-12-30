@@ -301,7 +301,10 @@ async function makeRig(gltf, base) {
   for (let i = 0; i < pa.count; i++) { const x = pa.getX(i), y = pa.getY(i); if (Math.abs(x - spH.x) < 0.07 && y > ny - 0.1 && y < ny + 0.1) bz = Math.min(bz, pa.getZ(i)); }
   const back = new THREE.Vector3(spH.x, ny, (isFinite(bz) ? bz : spH.z - 0.12) - 0.012).sub(spH);
   if (base === 'groupers') addBelt(geo, si, B.pelvis, new THREE.Vector3(...rig.bones[0][1]), 0.122, 0.026, '#f6c41c', '#111');   /* a crisp belt band in place of the painted one */
-  return {sm, B, pocket, back: ['popeye', 'mickey', 'pooh', 'benny'].includes(base) ? null : back, minY: -0.858};   /* skins wear no number on the back */
+  let chest = null;   /* Popeye's shirt carries the Fantasy League club logo, as in his skin picture */
+  if (base === 'popeye') { let fz = -Infinity; const cy = spH.y + 0.07; for (let i = 0; i < pa.count; i++) { const x = pa.getX(i), y = pa.getY(i); if (Math.abs(x - spH.x) < 0.06 && Math.abs(y - cy) < 0.06) fz = Math.max(fz, pa.getZ(i)); }
+    if (isFinite(fz)) chest = new THREE.Vector3(spH.x, cy, fz + 0.01).sub(spH); }
+  return {sm, B, pocket, back: ['popeye', 'mickey', 'pooh', 'benny'].includes(base) ? null : back, chest, minY: -0.858};   /* skins wear no number on the back */
 }
 
 const loader = new GLTFLoader();
@@ -330,6 +333,11 @@ class Player {
       const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace;
       const pl = new THREE.Mesh(new THREE.PlaneGeometry(0.2, 0.2), new THREE.MeshBasicMaterial({map: tx, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2}));
       pl.rotation.y = Math.PI; pl.position.copy(rig.back); rig.B.spine.add(pl); }
+    if (rig.chest) { const tx = new THREE.TextureLoader().load('../brand.png'); tx.colorSpace = THREE.SRGBColorSpace;
+      const cl = new THREE.Mesh(new THREE.PlaneGeometry(0.2, 0.215), new THREE.MeshBasicMaterial({map: tx, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2}));
+      const bk = new THREE.Mesh(new THREE.CircleGeometry(0.13, 40), new THREE.MeshStandardMaterial({color: 0x111113, roughness: 0.9, polygonOffset: true, polygonOffsetFactor: -1}));   /* covers the model's own blurred print */
+      bk.scale.set(1, 1.08, 1); bk.position.copy(rig.chest).z -= 0.002; rig.B.spine.add(bk);
+      cl.position.copy(rig.chest); rig.B.spine.add(cl); }
     this.root = new THREE.Group(); this.fig = new THREE.Group(); this.root.add(this.fig);
     const k = 1.5 * 1.86 / 1.716;   /* 50% bigger than life so they read from the back-wall camera */ this.fig.scale.setScalar(k); this.fig.rotation.y = Math.PI; this.fig.position.y = 0.858 * k;
     this.fig.add(rig.sm);
