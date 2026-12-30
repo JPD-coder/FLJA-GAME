@@ -35,6 +35,7 @@ function gzipped(file, st) {
 createServer((req, res) => {
   let path;
   try { path = decodeURIComponent(new URL(req.url, "http://x").pathname); } catch { res.writeHead(400).end(); return; }
+  if (path === "/merch") { res.writeHead(302, { location: "https://usjaialai.com", "cache-control": "no-store" }).end(); return; }   // the Merch Store button: counted in the request log, then on to the store
   if (path === "/healthz") { res.writeHead(200, { "content-type": "text/plain" }).end("ok"); return; }
   if (path === "/favicon.ico") path = "/icon-192.png";
   if (path.endsWith("/")) path += "index.html";
