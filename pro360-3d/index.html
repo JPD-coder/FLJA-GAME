@@ -301,7 +301,7 @@ async function makeRig(gltf, base) {
   for (let i = 0; i < pa.count; i++) { const x = pa.getX(i), y = pa.getY(i); if (Math.abs(x - spH.x) < 0.07 && y > ny - 0.1 && y < ny + 0.1) bz = Math.min(bz, pa.getZ(i)); }
   const back = new THREE.Vector3(spH.x, ny, (isFinite(bz) ? bz : spH.z - 0.12) - 0.012).sub(spH);
   if (base === 'groupers') addBelt(geo, si, B.pelvis, new THREE.Vector3(...rig.bones[0][1]), 0.122, 0.026, '#f6c41c', '#111');   /* a crisp belt band in place of the painted one */
-  return {sm, B, pocket, back, minY: -0.858};
+  return {sm, B, pocket, back: ['popeye', 'mickey', 'pooh', 'benny'].includes(base) ? null : back, minY: -0.858};   /* skins wear no number on the back */
 }
 
 const loader = new GLTFLoader();
@@ -324,7 +324,7 @@ const loadG = u => new Promise((ok, no) => loader.load(u, ok, undefined, no));
 class Player {
   constructor(rig, team, cpu, role = 's') {
     this.r = rig; this.team = team; this.cpu = cpu; this.role = role;
-    { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), n = role === 'b' ? '2' : '1';   /* jersey number: 1 front court, 2 back court, in the team's color */
+    if (rig.back) { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), n = role === 'b' ? '2' : '1';   /* jersey number: 1 front court, 2 back court, in the team's color */
       g.font = '900 112px Arial Black, Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
       g.lineWidth = 16; g.strokeStyle = '#111'; g.strokeText(n, 64, 70); g.lineWidth = 6; g.strokeStyle = '#fff'; g.strokeText(n, 64, 70); g.fillStyle = TC[team]; g.fillText(n, 64, 70);
       const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace;
